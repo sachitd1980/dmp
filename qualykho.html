@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Quản lý Kho & Báo giá Thiết bị Cân Điện Tử</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           THIẾT KẾ CSS NỘI TUYẾN & DỰ PHÒNG (ĐẢM BẢO CHẠY MƯỢT CẢ KHI OFFLINE)
+           Phong cách: Chữ to, rõ nét, tương phản cao cho nhân viên văn phòng & trung niên
+           ========================================================================== */
+        :root {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --border-color: #cbd5e1;
+            --blue-primary: #2563eb;
+            --blue-hover: #1d4ed8;
+            --green-excel: #16a34a;
+            --green-hover: #15803d;
+            --red-delete: #dc2626;
+            --red-hover: #b91c1c;
+            --teal-in: #0d9488;
+            --amber-out: #d97706;
+            --indigo-quote: #4f46e5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-size: 16px;
+            line-height: 1.5;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Tùy chỉnh thanh cuộn rõ ràng, dễ kéo */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Nút bấm chuẩn công thái học (Chữ đậm, vùng bấm lớn, hiệu ứng rõ) */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            border-radius: 0.625rem;
+            padding: 0.65rem 1.15rem;
+            font-size: 0.975rem;
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+            border: 1px solid transparent;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .btn-action:active {
+            transform: translateY(1px);
+        }
+
+        /* Màu sắc đặc trưng theo yêu cầu */
+        .btn-add-blue {
+            background-color: var(--blue-primary);
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.25);
+        }
+        .btn-add-blue:hover {
+            background-color: var(--blue-hover);
+        }
+
+        .btn-excel-green {
+            background-color: var(--green-excel);
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(22, 163, 74, 0.25);
+        }
+        .btn-excel-green:hover {
+            background-color: var(--green-hover);
+        }
+
+        .btn-delete-red {
+            background-color: var(--red-delete);
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(220, 38, 38, 0.2);
+        }
+        .btn-delete-red:hover {
+            background-color: var(--red-hover);
+        }
+
+        /* Bảng dữ liệu chính: Chữ to, đường kẻ rõ ràng */
+        .inventory-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .inventory-table th {
+            background-color: #1e293b;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 14px 16px;
+            border-bottom: 2px solid #0f172a;
+            white-space: nowrap;
+        }
+        .inventory-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #cbd5e1;
+            vertical-align: middle;
+            font-size: 1rem;
+        }
+        .inventory-table tbody tr {
+            background-color: #ffffff;
+            transition: background-color 0.15s ease;
+        }
+        .inventory-table tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* Dòng cảnh báo tồn kho thấp (< 5) */
+        .inventory-table tbody tr.row-low-stock {
+            background-color: #fef2f2;
+        }
+        .inventory-table tbody tr.row-low-stock:hover {
+            background-color: #fee2e2;
+        }
+
+        /* Nhấp nháy nhẹ cho huy hiệu cảnh báo đỏ */
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+            50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+        }
+        .badge-low-stock {
+            animation: pulse-red 2s infinite;
+        }
+
+        /* Ô nhập liệu rõ ràng */
+        .form-input-lg {
+            width: 100%;
+            padding: 0.7rem 0.95rem;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #0f172a;
+            background-color: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.625rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .form-input-lg:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        /* Chế độ In Báo Giá A4 */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printableQuotationArea, #printableQuotationArea * {
+                visibility: visible;
+            }
+            #printableQuotationArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==========================================================================
+         1. THANH TIÊU ĐỀ TRÊN CÙNG (HEADER)
+         ========================================================================== -->
+    <header class="bg-slate-900 text-white shadow-lg border-b-4 border-blue-600 no-print">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <!-- Logo & Tên Phần Mềm -->
+            <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0 border-2 border-blue-400">
+                    <!-- Icon Cân Điện Tử Công Nghiệp SVG -->
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="3" y="3" width="18" height="7" rx="1.5" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 6.5h4m4 0h2M12 10v7m-6 4h12M5 17h14l2 4H3l2-4z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                            HỆ THỐNG QUẢN LÝ KHO & BÁO GIÁ THIẾT BỊ CÂN ĐIỆN TỬ
+                        </h1>
+                        <span class="bg-blue-700 text-blue-100 text-xs font-bold px-2.5 py-1 rounded-full border border-blue-400">
+                            PRO v2.5 • LƯU TỰ ĐỘNG
+                        </span>
+                    </div>
+                    <p class="text-slate-300 text-sm sm:text-base mt-0.5 font-medium">
+                        Quản lý tồn kho Loadcell, Đầu cân, Cân bàn & Hệ thống trạm cân • Báo giá nhanh Đại lý • Dành cho 4 nhân sự
+                    </p>
+                </div>
+            </div>
+
+            <!-- Cụm Nút Sao Lưu, Khôi Phục & Nhật Ký Nhập Xuất -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Nút Xem Nhật Ký Nhập Xuất -->
+                <button onclick="openHistoryModal()" class="btn-action bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-sm sm:text-base py-2 px-3.5" title="Xem lịch sử các lần Nhập kho & Xuất bán">
+                    <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Sổ Nhập/Xuất</span>
+                    <span id="historyCountBadge" class="bg-amber-500 text-slate-950 font-extrabold text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <!-- Nút Sao lưu (.JSON) -->
+                <button onclick="backupDataJson()" class="btn-action bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400 text-sm sm:text-base py-2 px-3.5" title="Tải file sao lưu .json về máy tính để cất giữ hoặc chuyển sang máy khác">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Sao lưu (.json)</span>
+                </button>
+
+                <!-- Nút Khôi phục (.JSON) -->
+                <label class="btn-action bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 text-sm sm:text-base py-2 px-3.5 cursor-pointer" title="Nạp dữ liệu từ file .json đã sao lưu trước đó">
+                    <svg class="w-5 h-5 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Khôi phục (.json)</span>
+                    <input type="file" id="restoreJsonInput" accept=".json" class="hidden" onchange="handleRestoreJsonFile(event)">
+                </label>
+
+                <!-- Nút Khôi phục Dữ liệu mẫu -->
+                <button onclick="openResetSampleModal()" class="btn-action bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-sm py-2 px-3" title="Khôi phục lại 5 mặt hàng mẫu ban đầu">
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span class="hidden xl:inline">Dữ liệu mẫu</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         NỘI DUNG CHÍNH
+         ========================================================================== -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 no-print">
+
+        <!-- ======================================================================
+             2. THẺ THỐNG KÊ TỔNG QUAN (4 KPI CARDS TRÊN CÙNG)
+             ====================================================================== -->
+        <section aria-label="Thống kê tổng quan kho hàng" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            <!-- Thẻ 1: Tổng Giá Trị Tồn Kho (Giá vốn) -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600">
+                        TỔNG GIÁ TRỊ TỒN KHO (GIÁ VỐN)
+                    </p>
+                    <p id="kpiTotalCostValue" class="text-2xl sm:text-3xl font-extrabold text-blue-700 mt-1.5 tracking-tight">
+                        0 ₫
+                    </p>
+                    <p class="text-sm font-medium text-slate-600 mt-1">
+                        Vốn hàng hóa thực tế đang lưu kho
+                    </p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Thẻ 2: Tổng Giá Trị Theo Giá Báo Đại Lý -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600">
+                        GIÁ TRỊ XUẤT BÁN ĐẠI LÝ DỰ KIẾN
+                    </p>
+                    <p id="kpiTotalDealerValue" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1.5 tracking-tight">
+                        0 ₫
+                    </p>
+                    <p id="kpiExpectedProfit" class="text-sm font-semibold text-emerald-800 mt-1">
+                        Lợi nhuận gộp dự kiến: +0 ₫
+                    </p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Thẻ 3: Tổng Mã Thiết Bị & Tổng Số Lượng -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-bold uppercase tracking-wider text-slate-600">
+                        QUY MÔ DANH MỤC & ĐƠN VỊ TỒN
+                    </p>
+                    <div class="flex items-baseline gap-2 mt-1.5">
+                        <span id="kpiTotalSkus" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                        <span class="text-base font-bold text-slate-600">mã hàng</span>
+                        <span class="text-slate-300 font-bold">•</span>
+                        <span id="kpiTotalUnits" class="text-2xl font-extrabold text-indigo-700">0</span>
+                        <span class="text-base font-bold text-slate-600">đơn vị</span>
+                    </div>
+                    <p class="text-sm font-medium text-slate-600 mt-1">
+                        Tự động đồng bộ trên trình duyệt
+                    </p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Thẻ 4: Cảnh Báo Tồn Kho Thấp (< 5 cái) - Bấm vào để lọc ngay -->
+            <div id="kpiLowStockCard" onclick="toggleQuickLowStockFilter()" title="Nhấn vào đây để lọc xem ngay các mã hàng sắp hết (< 5)" class="bg-white rounded-2xl p-5 shadow-sm border-2 border-red-300 hover:border-red-500 cursor-pointer transition-all flex items-center justify-between">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+                        <p class="text-sm font-bold uppercase tracking-wider text-red-700">
+                            CẢNH BÁO TỒN KHO THẤP (&lt; 5)
+                        </p>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-1.5">
+                        <span id="kpiLowStockCount" class="text-2xl sm:text-3xl font-extrabold text-red-600">0</span>
+                        <span class="text-base font-bold text-red-700">mã cần nhập thêm</span>
+                    </div>
+                    <p id="kpiLowStockHint" class="text-sm font-semibold text-red-700 underline mt-1">
+                        Nhấn để lọc xem các mã sắp hết
+                    </p>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             3. THANH CÔNG CỤ TÌM KIẾM, BỘ LỌC & NÚT HÀNH ĐỘNG CHÍNH
+             ====================================================================== -->
+        <section aria-label="Công cụ tìm kiếm, lọc và thao tác" class="bg-white rounded-2xl p-5 shadow-sm border-2 border-slate-200 space-y-4">
+            <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-4">
+                
+                <!-- Khu vực Tìm kiếm tức thì & Bộ lọc -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 flex-1">
+                    <!-- Ô tìm kiếm từ khóa tức thì -->
+                    <div class="sm:col-span-2 lg:col-span-5 relative">
+                        <label for="searchInput" class="block text-sm font-bold text-slate-700 mb-1">
+                            Tìm kiếm nhanh (Gõ mã hàng, tên thiết bị, hãng, thông số):
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 pointer-events-none">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                            </span>
+                            <input
+                                type="text"
+                                id="searchInput"
+                                oninput="handleFilterChange()"
+                                placeholder="VD: Zemic, Keli 80 tấn, A9P, Ohaus, IP68..."
+                                class="form-input-lg pl-11 pr-10"
+                            >
+                            <button
+                                id="clearSearchBtn"
+                                onclick="clearSearchInput()"
+                                class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-red-600"
+                                title="Xóa từ khóa tìm kiếm"
+                            >
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bộ lọc Danh mục thiết bị -->
+                    <div class="lg:col-span-4">
+                        <label for="categoryFilter" class="block text-sm font-bold text-slate-700 mb-1">
+                            Lọc theo Danh mục thiết bị:
+                        </label>
+                        <select id="categoryFilter" onchange="handleFilterChange()" class="form-input-lg cursor-pointer">
+                            <option value="ALL">-- Tất cả danh mục thiết bị --</option>
+                            <option value="Loadcell (Cảm biến lực)">Loadcell (Cảm biến lực)</option>
+                            <option value="Hệ thống Cân trạm trộn / Cân xe tải">Hệ thống Cân trạm trộn / Cân xe tải</option>
+                            <option value="Đầu cân (Indicator)">Đầu cân (Indicator)</option>
+                            <option value="Cân bàn & Cân sàn">Cân bàn & Cân sàn</option>
+                            <option value="Phụ kiện & Hộp nối">Phụ kiện & Hộp nối</option>
+                        </select>
+                    </div>
+
+                    <!-- Bộ lọc Trạng thái tồn kho -->
+                    <div class="lg:col-span-3">
+                        <label for="stockStatusFilter" class="block text-sm font-bold text-slate-700 mb-1">
+                            Lọc theo Trạng thái tồn kho:
+                        </label>
+                        <select id="stockStatusFilter" onchange="handleFilterChange()" class="form-input-lg cursor-pointer">
+                            <option value="ALL">-- Tất cả trạng thái tồn --</option>
+                            <option value="SAFE">✅ Còn hàng đủ (&gt;= 5)</option>
+                            <option value="LOW">⚠️ Sắp hết hàng (&lt; 5)</option>
+                            <option value="OUT">🚨 Đã hết hàng (0)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Khu vực Các nút Hành động chính (Phân biệt rõ màu sắc) -->
+                <div class="flex flex-wrap items-end gap-3 pt-1 xl:pt-6 shrink-0">
+                    <!-- 1. NÚT THÊM MỚI - MÀU XANH DƯƠNG -->
+                    <button onclick="openEquipmentModal()" class="btn-action btn-add-blue text-base py-3 px-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Thêm Thiết Bị Mới</span>
+                    </button>
+
+                    <!-- 2. NÚT BÁO GIÁ ĐẠI LÝ NHANH - MÀU TÍM INDIGO -->
+                    <button onclick="openQuotationModal()" class="btn-action bg-indigo-600 hover:bg-indigo-700 text-white text-base py-3 px-4 shadow">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Báo Giá Đại Lý</span>
+                        <span id="quoteCartBadge" class="bg-amber-400 text-slate-950 font-extrabold text-sm px-2.5 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <!-- 3. NÚT XUẤT EXCEL (.CSV UTF-8 BOM) - MÀU XANH LÁ -->
+                    <button onclick="exportInventoryToExcelCsv()" class="btn-action btn-excel-green text-base py-3 px-5" title="Xuất bảng tồn kho ra file Excel (.CSV chuẩn tiếng Việt có dấu)">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Xuất Excel (.CSV)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dòng trạng thái kết quả lọc & Sắp xếp nhanh -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 text-sm sm:text-base">
+                <div class="flex items-center gap-2 font-semibold text-slate-700">
+                    <span id="filterSummaryText">Đang hiển thị tất cả thiết bị trong kho</span>
+                    <button id="resetFilterBtn" onclick="resetAllFilters()" class="hidden text-blue-600 hover:text-blue-800 font-bold underline ml-2">
+                        [Xóa bộ lọc, xem tất cả]
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="sortBySelect" class="font-bold text-slate-700">Sắp xếp theo:</label>
+                    <select id="sortBySelect" onchange="handleFilterChange()" class="border-2 border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-slate-800 bg-slate-50 cursor-pointer focus:outline-none focus:border-blue-600">
+                        <option value="DEFAULT">Mặc định (Mới cập nhật)</option>
+                        <option value="VALUE_DESC">Tổng giá trị tồn: Cao → Thấp</option>
+                        <option value="STOCK_ASC">Số lượng tồn: Ít nhất lên đầu</option>
+                        <option value="PRICE_DESC">Đơn giá đại lý: Cao → Thấp</option>
+                        <option value="NAME_ASC">Tên thiết bị: A → Z</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             4. BẢNG DỮ LIỆU TỒN KHO CHÍNH (Ở GIỮA)
+             ====================================================================== -->
+        <section aria-label="Bảng dữ liệu tồn kho thiết bị cân điện tử" class="bg-white rounded-2xl shadow-sm border-2 border-slate-300 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="inventory-table">
+                    <thead>
+                        <tr>
+                            <th class="text-left w-40">Mã Hàng / Hãng</th>
+                            <th class="text-left min-w-[290px]">Tên Thiết Bị &amp; Thông Số Kỹ Thuật</th>
+                            <th class="text-left">Danh Mục</th>
+                            <th class="text-center">ĐVT</th>
+                            <th class="text-right">Giá Vốn Nhập</th>
+                            <th class="text-right">Giá Báo Đại Lý</th>
+                            <th class="text-center min-w-[140px]">Số Lượng Tồn</th>
+                            <th class="text-right min-w-[165px]">Tổng Giá Trị Tồn</th>
+                            <th class="text-center min-w-[300px]">Nghiệp Vụ Kho &amp; Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- Dữ liệu được render tự động bằng JavaScript -->
+                    </tbody>
+                    <!-- Dòng Tổng Cộng Chân Bảng -->
+                    <tfoot class="bg-slate-100 border-t-2 border-slate-400 font-extrabold text-slate-900 text-base">
+                        <tr>
+                            <td colspan="6" class="text-right py-4 px-4 uppercase tracking-wide text-slate-700">
+                                TỔNG CỘNG THEO DANH SÁCH ĐANG HIỂN THỊ:
+                            </td>
+                            <td id="tableFootTotalQty" class="text-center py-4 px-4 text-lg text-slate-900">
+                                0
+                            </td>
+                            <td id="tableFootTotalValue" class="text-right py-4 px-4 text-lg text-blue-800 whitespace-nowrap">
+                                0 ₫
+                            </td>
+                            <td class="py-4 px-4 text-center text-sm font-semibold text-slate-600">
+                                Tự động cảnh báo đỏ nếu tồn &lt; 5
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+        <!-- Chú thích hướng dẫn nhanh dưới bảng dành cho nhân viên mới -->
+        <section class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-slate-800">
+            <div class="flex items-start gap-3">
+                <span class="text-2xl">💡</span>
+                <div class="text-sm sm:text-base">
+                    <p class="font-bold text-blue-950">Mẹo sử dụng nhanh hàng ngày cho 4 nhân sự kho &amp; kinh doanh:</p>
+                    <p class="text-slate-700 mt-0.5">
+                        • Bấm nút <span class="inline-block bg-teal-600 text-white font-bold text-xs px-2 py-0.5 rounded">+ Nhập</span> hoặc <span class="inline-block bg-amber-600 text-white font-bold text-xs px-2 py-0.5 rounded">- Xuất</span> trên từng dòng để cộng/trừ tồn kho chỉ trong 2 giây. Mọi thay đổi được <strong>lưu tự động</strong> vào máy.
+                        • Các mã hàng có <strong>tồn kho dưới 5 cái</strong> sẽ tự động tô nền đỏ và hiện nhãn <span class="text-red-600 font-bold">⚠️ Sắp hết</span> để bộ phận mua hàng kịp thời đặt thêm.
+                    </p>
+                </div>
+            </div>
+            <div class="text-right shrink-0">
+                <span id="lastSavedStatus" class="inline-flex items-center gap-1.5 bg-white border border-blue-300 text-blue-900 font-bold text-sm px-3.5 py-2 rounded-xl shadow-sm">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    Đã lưu an toàn vào trình duyệt
+                </span>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================================================
+         CHÂN TRANG (FOOTER)
+         ========================================================================== -->
+    <footer class="bg-white border-t border-slate-300 py-4 px-6 text-center text-slate-600 text-sm font-medium no-print">
+        <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>© Hệ thống Quản lý Kho &amp; Báo giá Thiết bị Cân Điện Tử • Hoạt động độc lập 100% Offline trên trình duyệt</p>
+            <p id="liveClockDisplay" class="font-bold text-slate-800"></p>
+        </div>
+    </footer>
+
+    <!-- ==========================================================================
+         CỬA SỔ POP-UP 1: THÊM MỚI / CHỈNH SỬA THIẾT BỊ (CRUD MODAL)
+         ========================================================================== -->
+    <div id="equipmentModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border-2 border-slate-300 overflow-hidden my-8">
+            <!-- Tiêu đề Pop-up -->
+            <div id="equipmentModalHeader" class="bg-blue-600 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <h2 id="equipmentModalTitle" class="text-xl font-extrabold tracking-tight">
+                        THÊM THIẾT BỊ CÂN ĐIỆN TỬ MỚI
+                    </h2>
+                </div>
+                <button onclick="closeEquipmentModal()" class="text-white/80 hover:text-white p-1 rounded-lg">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Biểu mẫu nhập liệu -->
+            <form id="equipmentForm" onsubmit="saveEquipmentForm(event)" class="p-6 space-y-5">
+                <input type="hidden" id="editItemId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <!-- Mã thiết bị (SKU) -->
+                    <div class="sm:col-span-5">
+                        <label for="itemSku" class="block text-base font-bold text-slate-800 mb-1">
+                            Mã thiết bị (SKU) <span class="text-red-600">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="itemSku"
+                            required
+                            placeholder="VD: LC-ZEMIC-HM9B-30T"
+                            class="form-input-lg uppercase font-bold"
+                        >
+                    </div>
+
+                    <!-- Hãng sản xuất -->
+                    <div class="sm:col-span-4">
+                        <label for="itemBrand" class="block text-base font-bold text-slate-800 mb-1">
+                            Hãng sản xuất <span class="text-red-600">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="itemBrand"
+                            list="brandSuggestions"
+                            required
+                            placeholder="VD: Zemic, Keli, Ohaus..."
+                            class="form-input-lg"
+                        >
+                        <datalist id="brandSuggestions">
+                            <option value="Zemic (Hà Lan)">
+                            <option value="Keli Sensing">
+                            <option value="Yaohua">
+                            <option value="Ohaus (Mỹ)">
+                            <option value="Mettler Toledo">
+                            <option value="CAS (Hàn Quốc)">
+                            <option value="AND (Nhật Bản)">
+                            <option value="Amcells">
+                        </datalist>
+                    </div>
+
+                    <!-- Đơn vị tính -->
+                    <div class="sm:col-span-3">
+                        <label for="itemUnit" class="block text-base font-bold text-slate-800 mb-1">
+                            Đơn vị tính <span class="text-red-600">*</span>
+                        </label>
+                        <select id="itemUnit" required class="form-input-lg cursor-pointer">
+                            <option value="Cái">Cái</option>
+                            <option value="Bộ">Bộ</option>
+                            <option value="Bộ (4 cục)">Bộ (4 cục)</option>
+                            <option value="Bộ (8 cục)">Bộ (8 cục)</option>
+                            <option value="Hệ thống">Hệ thống</option>
+                            <option value="Chiếc">Chiếc</option>
+                            <option value="Cuộn">Cuộn</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <!-- Tên thiết bị -->
+                    <div class="sm:col-span-8">
+                        <label for="itemName" class="block text-base font-bold text-slate-800 mb-1">
+                            Tên thiết bị cân điện tử <span class="text-red-600">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="itemName"
+                            required
+                            placeholder="VD: Bộ Cảm Biến Lực Loadcell Zemic HM9B 30 Tấn"
+                            class="form-input-lg font-bold"
+                        >
+                    </div>
+
+                    <!-- Danh mục -->
+                    <div class="sm:col-span-4">
+                        <label for="itemCategory" class="block text-base font-bold text-slate-800 mb-1">
+                            Danh mục thiết bị <span class="text-red-600">*</span>
+                        </label>
+                        <select id="itemCategory" required class="form-input-lg cursor-pointer">
+                            <option value="Loadcell (Cảm biến lực)">Loadcell (Cảm biến lực)</option>
+                            <option value="Hệ thống Cân trạm trộn / Cân xe tải">Hệ thống Cân trạm trộn / Cân xe tải</option>
+                            <option value="Đầu cân (Indicator)">Đầu cân (Indicator)</option>
+                            <option value="Cân bàn & Cân sàn">Cân bàn & Cân sàn</option>
+                            <option value="Phụ kiện & Hộp nối">Phụ kiện & Hộp nối</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Thông số kỹ thuật / Ghi chú -->
+                <div>
+                    <label for="itemSpecs" class="block text-base font-bold text-slate-800 mb-1">
+                        Thông số kỹ thuật / Vị trí kệ kho / Ghi chú bảo hành:
+                    </label>
+                    <input
+                        type="text"
+                        id="itemSpecs"
+                        placeholder="VD: Chuẩn OIML C3, chống nước IP68, Tín hiệu Digital RS485, Kệ A2 - Bảo hành 24 tháng"
+                        class="form-input-lg"
+                    >
+                </div>
+
+                <!-- Số lượng & Đơn giá (Có hiển thị số tiền định dạng chấm phân cách trực tiếp) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border-2 border-slate-200">
+                    <!-- Số lượng tồn kho -->
+                    <div>
+                        <label for="itemQuantity" class="block text-base font-bold text-slate-800 mb-1">
+                            Số lượng tồn kho <span class="text-red-600">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="itemQuantity"
+                            min="0"
+                            step="1"
+                            required
+                            oninput="updateFormPricePreview()"
+                            placeholder="0"
+                            class="form-input-lg font-extrabold text-xl text-center"
+                        >
+                        <p id="formStockWarningPreview" class="text-xs font-bold text-slate-500 mt-1">
+                            Dưới 5 sẽ tự động bật cảnh báo đỏ
+                        </p>
+                    </div>
+
+                    <!-- Giá vốn nhập (VNĐ) -->
+                    <div>
+                        <label for="itemCostPrice" class="block text-base font-bold text-slate-800 mb-1">
+                            Giá vốn nhập (VNĐ) <span class="text-red-600">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="itemCostPrice"
+                            min="0"
+                            step="1000"
+                            required
+                            oninput="updateFormPricePreview()"
+                            placeholder="VD: 48000000"
+                            class="form-input-lg font-extrabold text-blue-700"
+                        >
+                        <p id="costPricePreview" class="text-sm font-bold text-blue-700 mt-1">
+                            0 ₫
+                        </p>
+                    </div>
+
+                    <!-- Giá báo đại lý (VNĐ) -->
+                    <div>
+                        <label for="itemDealerPrice" class="block text-base font-bold text-slate-800 mb-1">
+                            Giá báo Đại lý (VNĐ) <span class="text-red-600">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="itemDealerPrice"
+                            min="0"
+                            step="1000"
+                            required
+                            oninput="updateFormPricePreview()"
+                            placeholder="VD: 54500000"
+                            class="form-input-lg font-extrabold text-emerald-700"
+                        >
+                        <p id="dealerPricePreview" class="text-sm font-bold text-emerald-700 mt-1">
+                            0 ₫
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Thanh tổng kết giá trị tồn kho của mặt hàng đang nhập -->
+                <div class="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-slate-700">Thành tiền tổng giá trị tồn kho mã hàng này:</span>
+                    <span id="formTotalInventoryValuePreview" class="text-xl font-extrabold text-blue-800">0 ₫</span>
+                </div>
+
+                <!-- Nút Lưu / Hủy -->
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeEquipmentModal()" class="btn-action bg-slate-200 hover:bg-slate-300 text-slate-800 px-6 py-3">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit" class="btn-action btn-add-blue px-8 py-3 text-base">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Lưu Thông Tin Thiết Bị</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         CỬA SỔ POP-UP 2: NHẬP KHO / XUẤT BÁN NHANH (QUICK STOCK IN / OUT)
+         ========================================================================== -->
+    <div id="stockAdjustModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border-2 border-slate-300 overflow-hidden">
+            <div id="stockAdjustHeader" class="bg-teal-600 text-white px-6 py-4 flex items-center justify-between">
+                <h2 id="stockAdjustTitle" class="text-xl font-extrabold">
+                    NHẬP KHO NHANH THIẾT BỊ
+                </h2>
+                <button onclick="closeStockAdjustModal()" class="text-white/80 hover:text-white">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form onsubmit="confirmStockAdjustment(event)" class="p-6 space-y-5">
+                <input type="hidden" id="adjustItemId">
+                <input type="hidden" id="adjustMode"> <!-- 'IN' hoặc 'OUT' -->
+
+                <!-- Thông tin thiết bị đang thao tác -->
+                <div class="bg-slate-100 p-4 rounded-xl border border-slate-300">
+                    <span id="adjustItemSku" class="inline-block bg-slate-800 text-white font-bold text-xs px-2.5 py-1 rounded mb-1"></span>
+                    <p id="adjustItemName" class="text-lg font-extrabold text-slate-900"></p>
+                    <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-300 text-base">
+                        <span class="font-semibold text-slate-700">Tồn kho hiện tại:</span>
+                        <span id="adjustCurrentStock" class="font-extrabold text-xl text-blue-700">0</span>
+                    </div>
+                </div>
+
+                <!-- Nhập số lượng cần Nhập hoặc Xuất -->
+                <div>
+                    <label for="adjustQtyInput" id="adjustQtyLabel" class="block text-base font-bold text-slate-800 mb-2">
+                        Nhập số lượng:
+                    </label>
+                    <div class="flex items-center gap-3">
+                        <input
+                            type="number"
+                            id="adjustQtyInput"
+                            min="1"
+                            step="1"
+                            value="1"
+                            required
+                            oninput="updateStockAdjustPreview()"
+                            class="form-input-lg text-center text-2xl font-extrabold"
+                        >
+                    </div>
+                    <!-- Các nút chọn nhanh số lượng -->
+                    <div class="flex flex-wrap items-center gap-2 mt-2.5">
+                        <span class="text-sm font-bold text-slate-600">Chọn nhanh:</span>
+                        <button type="button" onclick="setQuickAdjustQty(1)" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">+1</button>
+                        <button type="button" onclick="setQuickAdjustQty(2)" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">+2</button>
+                        <button type="button" onclick="setQuickAdjustQty(5)" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">+5</button>
+                        <button type="button" onclick="setQuickAdjustQty(10)" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">+10</button>
+                        <button type="button" onclick="setQuickAdjustQty(20)" class="px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-sm">+20</button>
+                    </div>
+                </div>
+
+                <!-- Ghi chú Đối tác / Đại lý / Lý do -->
+                <div>
+                    <label for="adjustNoteInput" class="block text-base font-bold text-slate-800 mb-1">
+                        Ghi chú Đại lý / Phiếu nhập xuất (Lưu vào sổ nhật ký):
+                    </label>
+                    <input
+                        type="text"
+                        id="adjustNoteInput"
+                        placeholder="VD: Xuất bán Đại lý Cân Điện Tử Minh Phát / Nhập lô hàng Keli..."
+                        class="form-input-lg"
+                    >
+                </div>
+
+                <!-- Dự kiến tồn kho sau khi thực hiện -->
+                <div id="adjustResultBox" class="bg-blue-50 border-2 border-blue-200 rounded-xl p-3.5 flex items-center justify-between">
+                    <span class="font-bold text-slate-800">Tồn kho sau khi cập nhật:</span>
+                    <span id="adjustNewStockPreview" class="text-2xl font-extrabold text-blue-800">0</span>
+                </div>
+                <p id="adjustErrorMsg" class="hidden text-red-600 font-bold text-sm bg-red-50 p-3 rounded-lg border border-red-300"></p>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="closeStockAdjustModal()" class="btn-action bg-slate-200 hover:bg-slate-300 text-slate-800 px-5 py-2.5">
+                        Đóng
+                    </button>
+                    <button type="submit" id="adjustSubmitBtn" class="btn-action bg-teal-600 hover:bg-teal-700 text-white px-7 py-2.5 text-base">
+                        Xác Nhận Cập Nhật Kho
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         CỬA SỔ POP-UP 3: HỘP THOẠI XÁC NHẬN XÓA (DELETE CONFIRMATION MODAL)
+         ========================================================================== -->
+    <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-red-300 overflow-hidden">
+            <div class="bg-red-600 text-white px-6 py-4 flex items-center gap-3">
+                <svg class="w-8 h-8 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <h2 class="text-xl font-extrabold">XÁC NHẬN XÓA THIẾT BỊ</h2>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-base text-slate-700 font-medium">
+                    Bạn có chắc chắn muốn xóa mã thiết bị cân điện tử dưới đây khỏi danh sách kho không?
+                </p>
+                <div class="bg-red-50 border-2 border-red-200 rounded-xl p-4">
+                    <p id="deleteTargetSku" class="text-xs font-extrabold uppercase bg-red-200 text-red-900 inline-block px-2 py-0.5 rounded"></p>
+                    <p id="deleteTargetName" class="text-lg font-extrabold text-slate-900 mt-1"></p>
+                    <p id="deleteTargetValue" class="text-sm font-bold text-red-700 mt-1"></p>
+                </div>
+                <p class="text-sm text-slate-600">
+                    Lưu ý: Thao tác này sẽ xóa mã hàng khỏi bảng tồn kho hiện tại.
+                </p>
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeDeleteModal()" class="btn-action bg-slate-200 hover:bg-slate-300 text-slate-800 px-5 py-2.5">
+                        Không xóa (Quay lại)
+                    </button>
+                    <button type="button" onclick="confirmDeleteItem()" class="btn-action btn-delete-red px-6 py-2.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span>Đồng Ý Xóa Vĩnh Viễn</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         CỬA SỔ POP-UP 4: LẬP BÁO GIÁ NHANH ĐẠI LÝ & IN BÁO GIÁ A4
+         ========================================================================== -->
+    <div id="quotationModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl border-2 border-slate-300 overflow-hidden my-8">
+            <!-- Thanh tiêu đề (Không in khi bấm In A4) -->
+            <div class="bg-indigo-700 text-white px-6 py-4 flex items-center justify-between no-print">
+                <div class="flex items-center gap-3">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <h2 class="text-xl font-extrabold">PHIẾU BÁO GIÁ NHANH THIẾT BỊ CÂN ĐIỆN TỬ CHO ĐẠI LÝ</h2>
+                </div>
+                <button onclick="closeQuotationModal()" class="text-white/80 hover:text-white">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Vùng thêm nhanh thiết bị vào báo giá & Điền thông tin khách hàng (Không in) -->
+            <div class="p-6 bg-slate-50 border-b-2 border-slate-200 space-y-4 no-print">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Tên Đại lý / Khách hàng nhận báo giá:</label>
+                        <input type="text" id="quoteCustomerName" oninput="renderQuotationPreview()" placeholder="VD: Đại lý Cân Điện Tử Hoàng Gia" class="form-input-lg py-2 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Số điện thoại / Khu vực:</label>
+                        <input type="text" id="quoteCustomerPhone" oninput="renderQuotationPreview()" placeholder="VD: 0909.xxx.xxx - TP. Hồ Chí Minh" class="form-input-lg py-2 text-base">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Chiết khấu thêm (%) / Thuế VAT:</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="quoteDiscountPercent" min="0" max="50" value="0" oninput="renderQuotationPreview()" class="form-input-lg py-2 text-base w-1/2" title="Phần trăm chiết khấu giảm giá">
+                            <select id="quoteVatPercent" onchange="renderQuotationPreview()" class="form-input-lg py-2 text-base w-1/2 cursor-pointer">
+                                <option value="0">Chưa VAT (0%)</option>
+                                <option value="8">VAT 8%</option>
+                                <option value="10">VAT 10%</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chọn thêm mặt hàng từ kho vào báo giá -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+                    <select id="quoteAddSelect" class="form-input-lg py-2 text-base flex-1 cursor-pointer">
+                        <!-- Render bằng JS -->
+                    </select>
+                    <button type="button" onclick="addSelectedToQuote()" class="btn-action bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-5">
+                        + Thêm vào Bảng Báo Giá
+                    </button>
+                    <button type="button" onclick="clearAllQuoteItems()" class="btn-action bg-slate-200 hover:bg-red-100 text-slate-700 hover:text-red-700 py-2.5 px-4">
+                        Làm mới phiếu
+                    </button>
+                </div>
+            </div>
+
+            <!-- VÙNG BẢN IN BÁO GIÁ CHUẨN A4 -->
+            <div id="printableQuotationArea" class="p-6 sm:p-8 bg-white space-y-6">
+                <!-- Đầu thư báo giá -->
+                <div class="flex flex-col sm:flex-row justify-between items-start border-b-2 border-slate-800 pb-4 gap-4">
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900 uppercase">
+                            TRUNG TÂM PHÂN PHỐI THIẾT BỊ CÂN ĐIỆN TỬ CHÍNH HÃNG
+                        </h3>
+                        <p class="text-sm font-semibold text-slate-700 mt-1">
+                            Chuyên cung cấp Sỉ &amp; Đại lý: Loadcell Zemic, Keli, Đầu cân Yaohua, Ohaus, Mettler Toledo, Trạm cân 30T-120T
+                        </p>
+                        <p class="text-sm text-slate-600">
+                            Cam kết hàng chính hãng chuẩn OIML • Bảo hành 12 - 24 tháng • Hỗ trợ kỹ thuật 24/7
+                        </p>
+                    </div>
+                    <div class="text-left sm:text-right shrink-0">
+                        <span class="inline-block bg-slate-900 text-white font-extrabold text-sm px-3 py-1 rounded uppercase">
+                            BẢNG BÁO GIÁ ĐẠI LÝ
+                        </span>
+                        <p id="quoteDateDisplay" class="text-sm font-bold text-slate-700 mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Thông tin người nhận -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-300 text-base">
+                    <div>
+                        <span class="font-bold text-slate-700">Kính gửi Đại lý / Quý khách: </span>
+                        <span id="printCustomerName" class="font-extrabold text-slate-900">Quý Đại lý Đối tác</span>
+                    </div>
+                    <div>
+                        <span class="font-bold text-slate-700">Liên hệ / Khu vực: </span>
+                        <span id="printCustomerPhone" class="font-semibold text-slate-900">---</span>
+                    </div>
+                </div>
+
+                <!-- Bảng chi tiết thiết bị báo giá -->
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-slate-400 text-sm sm:text-base">
+                        <thead>
+                            <tr class="bg-slate-800 text-white">
+                                <th class="border border-slate-400 py-2.5 px-3 text-center w-12">STT</th>
+                                <th class="border border-slate-400 py-2.5 px-3 text-left">Mã &amp; Tên Thiết Bị Cân Điện Tử</th>
+                                <th class="border border-slate-400 py-2.5 px-3 text-center w-24">ĐVT</th>
+                                <th class="border border-slate-400 py-2.5 px-3 text-center w-28">Số Lượng</th>
+                                <th class="border border-slate-400 py-2.5 px-3 text-right w-40">Đơn Giá Đại Lý</th>
+                                <th class="border border-slate-400 py-2.5 px-3 text-right w-44">Thành Tiền (VNĐ)</th>
+                                <th class="border border-slate-400 py-2.5 px-2 text-center w-16 no-print">Xóa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quoteTableBody">
+                            <!-- Render bằng JS -->
+                        </tbody>
+                        <tfoot id="quoteTableFoot" class="bg-slate-100 font-bold text-base">
+                            <!-- Tổng tiền báo giá -->
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Ghi chú chân báo giá -->
+                <div class="text-sm text-slate-700 space-y-1 pt-2">
+                    <p class="font-bold">Điều khoản &amp; Cam kết báo giá:</p>
+                    <p>1. Hàng mới 100%, đầy đủ CO/CQ, bảo hành tiêu chuẩn chính hãng từ 12 - 24 tháng.</p>
+                    <p>2. Giao hàng nhanh toàn quốc, hỗ trợ hướng dẫn hiệu chuẩn (Calibration) từ xa cho kỹ thuật viên đại lý.</p>
+                </div>
+            </div>
+
+            <!-- Chân Pop-up Báo giá (Các nút thao tác) -->
+            <div class="bg-slate-100 px-6 py-4 border-t border-slate-300 flex flex-wrap items-center justify-between gap-3 no-print">
+                <button type="button" onclick="copyQuotationTextForZalo()" class="btn-action bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-5">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    <span>Copy Nội Dung Gửi Zalo / Email</span>
+                </button>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="closeQuotationModal()" class="btn-action bg-slate-300 hover:bg-slate-400 text-slate-800 py-2.5 px-5">
+                        Đóng
+                    </button>
+                    <button type="button" onclick="window.print()" class="btn-action bg-blue-600 hover:bg-blue-700 text-white py-2.5 px-6">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                        </svg>
+                        <span>In Báo Giá / Xuất PDF (A4)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         CỬA SỔ POP-UP 5: SỔ NHẬT KÝ NHẬP / XUẤT KHO
+         ========================================================================== -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto no-print">
+        <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border-2 border-slate-300 overflow-hidden my-8">
+            <div class="bg-slate-800 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h2 class="text-xl font-extrabold">SỔ NHẬT KÝ NHẬP KHO &amp; XUẤT BÁN GẦN ĐÂY</h2>
+                </div>
+                <button onclick="closeHistoryModal()" class="text-white/80 hover:text-white">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-6 max-h-[65vh] overflow-y-auto">
+                <table class="w-full border-collapse text-base">
+                    <thead>
+                        <tr class="bg-slate-200 text-slate-800 font-bold border-b-2 border-slate-300">
+                            <th class="py-3 px-3 text-left">Thời gian</th>
+                            <th class="py-3 px-3 text-center">Loại</th>
+                            <th class="py-3 px-3 text-left">Thiết bị cân</th>
+                            <th class="py-3 px-3 text-center">Số lượng</th>
+                            <th class="py-3 px-3 text-center">Tồn sau GD</th>
+                            <th class="py-3 px-3 text-left">Ghi chú / Đại lý</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Render bằng JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-slate-100 px-6 py-3.5 border-t border-slate-300 flex items-center justify-between">
+                <button onclick="clearHistoryLog()" class="text-sm font-bold text-red-600 hover:underline">
+                    Xóa lịch sử nhật ký
+                </button>
+                <button onclick="closeHistoryModal()" class="btn-action bg-slate-800 text-white py-2 px-6">
+                    Đóng Sổ Nhật Ký
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         CỬA SỔ POP-UP 6: XÁC NHẬN KHÔI PHỤC DỮ LIỆU MẪU
+         ========================================================================== -->
+    <div id="resetSampleModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border-2 border-slate-300 overflow-hidden">
+            <div class="bg-slate-800 text-white px-6 py-4">
+                <h2 class="text-xl font-extrabold">KHÔI PHỤC 5 DỮ LIỆU MẪU BAN ĐẦU</h2>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-base text-slate-700 font-medium">
+                    Bạn có muốn nạp lại <strong>5 mặt hàng thiết bị cân điện tử mẫu (tổng giá trị hơn 2,15 tỷ đồng)</strong> như lúc mới mở phần mềm không?
+                </p>
+                <p class="text-sm text-amber-800 bg-amber-50 p-3 rounded-lg border border-amber-300 font-semibold">
+                    Gợi ý: Bạn có thể bấm "Sao lưu (.json)" trước nếu muốn giữ lại dữ liệu hiện tại.
+                </p>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button onclick="closeResetSampleModal()" class="btn-action bg-slate-200 hover:bg-slate-300 text-slate-800 px-5 py-2.5">
+                        Hủy
+                    </button>
+                    <button onclick="confirmResetToSampleData()" class="btn-action btn-add-blue px-6 py-2.5">
+                        Đồng Ý Nạp Lại Mẫu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         THÔNG BÁO NỔI (TOAST NOTIFICATION)
+         ========================================================================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-md w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+    <!-- ==========================================================================
+         MÃ NGUỒN JAVASCRIPT NGHIỆP VỤ (HOÀN CHỈNH 100%)
+         ========================================================================== -->
+    <script>
+        /**
+         * KHÓA LƯU TRỮ LOCALSTORAGE
+         */
+        const STORAGE_KEY_INVENTORY = 'CAN_DIEN_TU_INVENTORY_V25';
+        const STORAGE_KEY_HISTORY   = 'CAN_DIEN_TU_HISTORY_V25';
+        const STORAGE_KEY_QUOTATION = 'CAN_DIEN_TU_QUOTE_CART_V25';
+
+        /**
+         * 5 DÒNG DỮ LIỆU MẪU THỰC TẾ NGÀNH CÂN ĐIỆN TỬ (TỔNG GIÁ TRỊ TỒN KHO: 2.154.800.000 VNĐ > 2 TỶ ĐỒNG)
+         * Bao gồm cả các mặt hàng tồn kho >= 5 và < 5 để thấy ngay tính năng cảnh báo đỏ tự động.
+         */
+        const DEFAULT_SAMPLE_INVENTORY = [
+            {
+                id: 'ITEM-1001',
+                sku: 'TRAM-CAN-80T-KELI',
+                name: 'Hệ Thống Thiết Bị Điện Cân Cầu Xe Tải 80 Tấn Keli Kỹ Thuật Số QS-D',
+                brand: 'Keli Sensing',
+                category: 'Hệ thống Cân trạm trộn / Cân xe tải',
+                unit: 'Hệ thống',
+                quantity: 15,
+                costPrice: 65000000,   // 15 * 65.000.000 = 975.000.000 đ
+                dealerPrice: 74000000,
+                specs: 'Trọn bộ 8 Loadcell Keli QS-D 30T Digital RS485 + Đầu cân D2008FA + Hộp nối Inox (Kệ Khu A1)',
+                updatedAt: '2026-11-12T08:00:00.000Z'
+            },
+            {
+                id: 'ITEM-1002',
+                sku: 'LC-ZEMIC-HM9B-30T',
+                name: 'Bộ Cảm Biến Lực Loadcell Zemic HM9B 30 Tấn (Chuẩn OIML R60 C3, IP68)',
+                brand: 'Zemic (Hà Lan)',
+                category: 'Loadcell (Cảm biến lực)',
+                unit: 'Bộ (8 cục)',
+                quantity: 12,
+                costPrice: 48000000,   // 12 * 48.000.000 = 576.000.000 đ
+                dealerPrice: 54500000,
+                specs: 'Hợp kim thép mạ Niken chống ăn mòn, cáp chống chuột cắn 16m, chuyên dùng cho trạm cân 60-80 tấn (Kệ Khu A2)',
+                updatedAt: '2026-11-12T08:05:00.000Z'
+            },
+            {
+                id: 'ITEM-1003',
+                sku: 'SCALE-OHAUS-D3000',
+                name: 'Cân Bàn Công Nghiệp Ohaus Defender 3000 i-D33 (500kg x 50g, Bàn Inox 304)',
+                brand: 'Ohaus (Mỹ)',
+                category: 'Cân bàn & Cân sàn',
+                unit: 'Bộ',
+                quantity: 35,
+                costPrice: 14500000,   // 35 * 14.500.000 = 507.500.000 đ
+                dealerPrice: 16800000,
+                specs: 'Khung bàn 60x80cm mặt Inox 304 dày 2mm, màn hình LED đổi màu kiểm tra trọng lượng HI-OK-LO (Kệ Khu B1)',
+                updatedAt: '2026-11-12T08:10:00.000Z'
+            },
+            {
+                id: 'ITEM-1004',
+                sku: 'BOX-METTLER-PDX8',
+                name: 'Bộ Chuyển Đổi Kỹ Thuật Số & Hộp Nối Chống Sét 8 Cổng Mettler Toledo PDX',
+                brand: 'Mettler Toledo',
+                category: 'Phụ kiện & Hộp nối',
+                unit: 'Bộ',
+                quantity: 3,           // < 5: TỰ ĐỘNG BẬT CẢNH BÁO ĐỎ SẮP HẾT HÀNG
+                costPrice: 26500000,   // 3 * 26.500.000 = 79.500.000 đ
+                dealerPrice: 31000000,
+                specs: 'Vỏ Inox 316L chuẩn IP69K, chống sét lan truyền trực tiếp, tự chẩn đoán lỗi từng cảm biến (Tủ Kính C1)',
+                updatedAt: '2026-11-12T08:15:00.000Z'
+            },
+            {
+                id: 'ITEM-1005',
+                sku: 'IND-YAOHUA-A9P',
+                name: 'Đầu Cân Hiển Thị Số Yaohua XK3190-A9P (Tích Hợp Máy In Phiếu Nhiệt)',
+                brand: 'Yaohua',
+                category: 'Đầu cân (Indicator)',
+                unit: 'Cái',
+                quantity: 4,           // < 5: TỰ ĐỘNG BẬT CẢNH BÁO ĐỎ SẮP HẾT HÀNG
+                costPrice: 4200000,    // 4 * 4.200.000 = 16.800.000 đ
+                dealerPrice: 4850000,
+                specs: 'Màn hình LED 7 đoạn siêu sáng, có sẵn ắc quy 12V7Ah và cổng RS232 kết nối bảng đèn phụ (Tủ Kính C2)',
+                updatedAt: '2026-11-12T08:20:00.000Z'
+            }
+        ];
+
+        const DEFAULT_SAMPLE_HISTORY = [
+            {
+                id: 'HIST-1',
+                timestamp: '12/11/2026 08:15',
+                type: 'OUT',
+                sku: 'IND-YAOHUA-A9P',
+                name: 'Đầu Cân Hiển Thị Số Yaohua XK3190-A9P',
+                qty: 2,
+                afterStock: 4,
+                note: 'Xuất giao Đại lý Cân Điện Tử Minh Phát - Bình Dương'
+            },
+            {
+                id: 'HIST-2',
+                timestamp: '11/11/2026 16:30',
+                type: 'IN',
+                sku: 'TRAM-CAN-80T-KELI',
+                name: 'Hệ Thống Thiết Bị Điện Cân Cầu Xe Tải 80 Tấn Keli Kỹ Thuật Số QS-D',
+                qty: 5,
+                afterStock: 15,
+                note: 'Nhập kho lô hàng container tháng 11'
+            }
+        ];
+
+        /**
+         * BIẾN TRẠNG THÁI TOÀN CỤC CỦA ỨNG DỤNG
+         */
+        let inventoryList = [];
+        let historyList = [];
+        let quotationCart = [];
+        let pendingDeleteItemId = null;
+
+        /**
+         * HÀM TIỆN ÍCH: ĐỊNH DẠNG SỐ TIỀN VNĐ CÓ DẤU CHẤM PHÂN CÁCH HÀNG NGHÌN (VD: 1.500.000 ₫)
+         */
+        function formatCurrencyVND(amount) {
+            const num = Number(amount) || 0;
+            return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ₫';
+        }
+
+        function formatNumberDot(amount) {
+            const num = Number(amount) || 0;
+            return num.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        /**
+         * HÀM TIỆN ÍCH: CHỐNG LỖI XSS KHI HIỂN THỊ DỮ LIỆU NGƯỜI DÙNG NHẬP
+         */
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /**
+         * KHỞI TẠO PHẦN MỀM KHI MỞ TRANG
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAllDataFromLocalStorage();
+            renderAllViews();
+            startLiveClock();
+        });
+
+        /**
+         * ĐỌC & LƯU DỮ LIỆU VÀO LOCALSTORAGE
+         */
+        function loadAllDataFromLocalStorage() {
+            try {
+                const savedInv = localStorage.getItem(STORAGE_KEY_INVENTORY);
+                if (savedInv) {
+                    const parsed = JSON.parse(savedInv);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        inventoryList = parsed;
+                    } else {
+                        inventoryList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_INVENTORY));
+                    }
+                } else {
+                    inventoryList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_INVENTORY));
+                    saveInventoryToLocalStorage(false);
+                }
+
+                const savedHist = localStorage.getItem(STORAGE_KEY_HISTORY);
+                if (savedHist) {
+                    historyList = JSON.parse(savedHist) || [];
+                } else {
+                    historyList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_HISTORY));
+                    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyList));
+                }
+
+                const savedQuote = localStorage.getItem(STORAGE_KEY_QUOTATION);
+                if (savedQuote) {
+                    quotationCart = JSON.parse(savedQuote) || [];
+                } else {
+                    // Tạo sẵn 2 dòng mẫu trong giỏ báo giá để người dùng mở lên thấy ngay
+                    quotationCart = [
+                        { itemId: 'ITEM-1002', qty: 1 },
+                        { itemId: 'ITEM-1005', qty: 2 }
+                    ];
+                }
+            } catch (err) {
+                console.error('Lỗi đọc LocalStorage, dùng dữ liệu mẫu:', err);
+                inventoryList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_INVENTORY));
+                historyList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_HISTORY));
+            }
+        }
+
+        function saveInventoryToLocalStorage(showStatusUpdate = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY_INVENTORY, JSON.stringify(inventoryList));
+                localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyList));
+                localStorage.setItem(STORAGE_KEY_QUOTATION, JSON.stringify(quotationCart));
+
+                if (showStatusUpdate) {
+                    const statusEl = document.getElementById('lastSavedStatus');
+                    if (statusEl) {
+                        const nowStr = new Date().toLocaleTimeString('vi-VN');
+                        statusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Đã tự động lưu lúc ${nowStr}`;
+                    }
+                }
+            } catch (err) {
+                showToast('Không thể lưu vào bộ nhớ trình duyệt. Hãy xuất file Sao lưu (.json)!', 'error');
+            }
+        }
+
+        /**
+         * CẬP NHẬT TOÀN BỘ GIAO DIỆN (THẺ KPI + BẢNG + HUY HIỆU)
+         */
+        function renderAllViews() {
+            renderKpiSummaryCards();
+            renderInventoryTable();
+            updateTopBadges();
+        }
+
+        /**
+         * 1. TÍNH TOÁN & HIỂN THỊ 4 THẺ THỐNG KÊ TỔNG QUAN (KPI CARDS)
+         */
+        function renderKpiSummaryCards() {
+            let totalCostValue = 0;
+            let totalDealerValue = 0;
+            let totalUnits = 0;
+            let lowStockCount = 0;
+
+            inventoryList.forEach(item => {
+                const qty = Number(item.quantity) || 0;
+                const cost = Number(item.costPrice) || 0;
+                const dealer = Number(item.dealerPrice) || 0;
+
+                totalCostValue += qty * cost;
+                totalDealerValue += qty * dealer;
+                totalUnits += qty;
+
+                if (qty < 5) {
+                    lowStockCount++;
+                }
+            });
+
+            const expectedProfit = totalDealerValue - totalCostValue;
+
+            document.getElementById('kpiTotalCostValue').textContent = formatCurrencyVND(totalCostValue);
+            document.getElementById('kpiTotalDealerValue').textContent = formatCurrencyVND(totalDealerValue);
+            document.getElementById('kpiExpectedProfit').textContent = `Lợi nhuận gộp dự kiến: +${formatCurrencyVND(expectedProfit)}`;
+            document.getElementById('kpiTotalSkus').textContent = formatNumberDot(inventoryList.length);
+            document.getElementById('kpiTotalUnits').textContent = formatNumberDot(totalUnits);
+            document.getElementById('kpiLowStockCount').textContent = lowStockCount;
+
+            const lowCard = document.getElementById('kpiLowStockCard');
+            const lowHint = document.getElementById('kpiLowStockHint');
+            const stockFilter = document.getElementById('stockStatusFilter').value;
+
+            if (lowStockCount > 0) {
+                lowCard.className = 'bg-red-50 rounded-2xl p-5 shadow-sm border-2 border-red-500 hover:bg-red-100 cursor-pointer transition-all flex items-center justify-between';
+                lowHint.textContent = stockFilter === 'LOW'
+                    ? 'Đang lọc hiển thị các mã sắp hết (Nhấn để bỏ lọc)'
+                    : 'Nhấn vào đây để lọc xem ngay các mã < 5';
+            } else {
+                lowCard.className = 'bg-white rounded-2xl p-5 shadow-sm border-2 border-emerald-300 cursor-pointer transition-all flex items-center justify-between';
+                lowHint.textContent = 'Tuyệt vời! Tất cả mã hàng đều đủ tồn kho (>= 5)';
+            }
+        }
+
+        /**
+         * 2. LỌC, SẮP XẾP VÀ HIỂN THỊ BẢNG DỮ LIỆU CHÍNH
+         */
+        function getFilteredAndSortedInventory() {
+            const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const stockStatus = document.getElementById('stockStatusFilter').value;
+            const sortBy = document.getElementById('sortBySelect').value;
+
+            // Hiển thị / ẩn nút X xóa tìm kiếm
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (keyword.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            let filtered = inventoryList.filter(item => {
+                // Lọc theo từ khóa (Mã SKU, Tên, Hãng, Thông số)
+                if (keyword) {
+                    const matchSku = (item.sku || '').toLowerCase().includes(keyword);
+                    const matchName = (item.name || '').toLowerCase().includes(keyword);
+                    const matchBrand = (item.brand || '').toLowerCase().includes(keyword);
+                    const matchSpecs = (item.specs || '').toLowerCase().includes(keyword);
+                    if (!matchSku && !matchName && !matchBrand && !matchSpecs) {
+                        return false;
+                    }
+                }
+
+                // Lọc theo Danh mục
+                if (category !== 'ALL' && item.category !== category) {
+                    return false;
+                }
+
+                // Lọc theo Trạng thái tồn kho
+                const qty = Number(item.quantity) || 0;
+                if (stockStatus === 'SAFE' && qty < 5) return false;
+                if (stockStatus === 'LOW' && qty >= 5) return false;
+                if (stockStatus === 'OUT' && qty !== 0) return false;
+
+                return true;
+            });
+
+            // Sắp xếp
+            filtered.sort((a, b) => {
+                if (sortBy === 'VALUE_DESC') {
+                    return (b.quantity * b.costPrice) - (a.quantity * a.costPrice);
+                }
+                if (sortBy === 'STOCK_ASC') {
+                    return a.quantity - b.quantity;
+                }
+                if (sortBy === 'PRICE_DESC') {
+                    return b.dealerPrice - a.dealerPrice;
+                }
+                if (sortBy === 'NAME_ASC') {
+                    return a.name.localeCompare(b.name, 'vi');
+                }
+                return 0; // Mặc định giữ thứ tự
+            });
+
+            return filtered;
+        }
+
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryTableBody');
+            const filtered = getFilteredAndSortedInventory();
+
+            // Cập nhật thông báo kết quả lọc
+            const keyword = (document.getElementById('searchInput').value || '').trim();
+            const category = document.getElementById('categoryFilter').value;
+            const stockStatus = document.getElementById('stockStatusFilter').value;
+            const isFiltering = keyword !== '' || category !== 'ALL' || stockStatus !== 'ALL';
+
+            const summaryTextEl = document.getElementById('filterSummaryText');
+            const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+            if (isFiltering) {
+                summaryTextEl.innerHTML = `Tìm thấy <strong class="text-blue-700 text-lg">${filtered.length}</strong> / ${inventoryList.length} mã thiết bị phù hợp với bộ lọc`;
+                resetFilterBtn.classList.remove('hidden');
+            } else {
+                summaryTextEl.innerHTML = `Đang hiển thị toàn bộ <strong class="text-slate-900">${inventoryList.length}</strong> mã thiết bị trong kho`;
+                resetFilterBtn.classList.add('hidden');
+            }
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-12 text-center">
+                            <div class="max-w-md mx-auto space-y-3">
+                                <div class="text-4xl">🔍</div>
+                                <p class="text-lg font-bold text-slate-800">Không tìm thấy thiết bị cân điện tử nào phù hợp!</p>
+                                <p class="text-sm text-slate-600">Hãy thử xóa từ khóa tìm kiếm hoặc chọn lại danh mục "Tất cả danh mục".</p>
+                                <button onclick="resetAllFilters()" class="btn-action btn-add-blue mt-2">
+                                    Xem lại toàn bộ kho hàng
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('tableFootTotalQty').textContent = '0';
+                document.getElementById('tableFootTotalValue').textContent = '0 ₫';
+                return;
+            }
+
+            let sumFilteredQty = 0;
+            let sumFilteredValue = 0;
+
+            tbody.innerHTML = filtered.map(item => {
+                const qty = Number(item.quantity) || 0;
+                const cost = Number(item.costPrice) || 0;
+                const dealer = Number(item.dealerPrice) || 0;
+                const totalRowValue = qty * cost;
+
+                sumFilteredQty += qty;
+                sumFilteredValue += totalRowValue;
+
+                const isLowStock = qty < 5;
+                const isOutStock = qty === 0;
+
+                // Thiết kế huy hiệu tồn kho nổi bật (Đỏ rực nếu < 5)
+                let stockBadgeHtml = '';
+                if (isOutStock) {
+                    stockBadgeHtml = `
+                        <div class="inline-flex flex-col items-center">
+                            <span class="badge-low-stock bg-red-600 text-white font-extrabold text-lg px-3.5 py-1 rounded-xl shadow">
+                                0
+                            </span>
+                            <span class="text-xs font-extrabold text-red-700 uppercase mt-1 flex items-center gap-0.5">
+                                🚨 HẾT HÀNG
+                            </span>
+                        </div>
+                    `;
+                } else if (isLowStock) {
+                    stockBadgeHtml = `
+                        <div class="inline-flex flex-col items-center">
+                            <span class="badge-low-stock bg-red-600 text-white font-extrabold text-lg px-3.5 py-1 rounded-xl shadow">
+                                ${formatNumberDot(qty)}
+                            </span>
+                            <span class="text-xs font-extrabold text-red-700 uppercase mt-1 flex items-center gap-0.5">
+                                ⚠️ Sắp hết (&lt;5)
+                            </span>
+                        </div>
+                    `;
+                } else {
+                    stockBadgeHtml = `
+                        <div class="inline-flex flex-col items-center">
+                            <span class="bg-emerald-100 text-emerald-900 border border-emerald-400 font-extrabold text-lg px-3.5 py-1 rounded-xl">
+                                ${formatNumberDot(qty)}
+                            </span>
+                            <span class="text-xs font-semibold text-emerald-800 mt-1">
+                                Đủ hàng
+                            </span>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <tr class="${isLowStock ? 'row-low-stock' : ''}">
+                        <!-- Cột 1: Mã SKU & Hãng -->
+                        <td class="align-top">
+                            <span class="inline-block bg-slate-800 text-white font-extrabold text-sm px-2.5 py-1 rounded-md tracking-wide">
+                                ${escapeHtml(item.sku)}
+                            </span>
+                            <div class="text-sm font-bold text-slate-700 mt-1.5">
+                                Hãng: <span class="text-blue-800">${escapeHtml(item.brand)}</span>
+                            </div>
+                        </td>
+
+                        <!-- Cột 2: Tên thiết bị & Thông số -->
+                        <td class="align-top">
+                            <div class="font-extrabold text-slate-900 text-base sm:text-lg leading-snug">
+                                ${escapeHtml(item.name)}
+                            </div>
+                            ${item.specs ? `
+                                <div class="text-sm font-medium text-slate-600 mt-1 bg-slate-100/80 px-2.5 py-1 rounded-lg border border-slate-200">
+                                    📌 ${escapeHtml(item.specs)}
+                                </div>
+                            ` : ''}
+                        </td>
+
+                        <!-- Cột 3: Danh mục -->
+                        <td class=" whitespace-nowrap">
+                            <span class="inline-block bg-blue-50 text-blue-900 border border-blue-200 font-bold text-sm px-3 py-1 rounded-full">
+                                ${escapeHtml(item.category)}
+                            </span>
+                        </td>
+
+                        <!-- Cột 4: Đơn vị tính -->
+                        <td class="text-center font-bold text-slate-800 whitespace-nowrap">
+                            ${escapeHtml(item.unit)}
+                        </td>
+
+                        <!-- Cột 5: Giá vốn nhập -->
+                        <td class="text-right font-bold text-slate-800 whitespace-nowrap">
+                            ${formatCurrencyVND(cost)}
+                        </td>
+
+                        <!-- Cột 6: Giá báo đại lý -->
+                        <td class="text-right font-extrabold text-emerald-700 whitespace-nowrap">
+                            ${formatCurrencyVND(dealer)}
+                        </td>
+
+                        <!-- Cột 7: Số lượng tồn kho (Cảnh báo đỏ nếu < 5) -->
+                        <td class="text-center">
+                            ${stockBadgeHtml}
+                        </td>
+
+                        <!-- Cột 8: Tổng giá trị tồn -->
+                        <td class="text-right font-extrabold text-blue-900 text-base sm:text-lg whitespace-nowrap">
+                            ${formatCurrencyVND(totalRowValue)}
+                        </td>
+
+                        <!-- Cột 9: Cụm nút Nghiệp vụ nhanh -->
+                        <td class="text-center">
+                            <div class="flex flex-wrap items-center justify-center gap-1.5">
+                                <!-- Nút Nhập kho nhanh -->
+                                <button
+                                    onclick="openStockAdjustModal('${item.id}', 'IN')"
+                                    class="px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-xs transition cursor-pointer"
+                                    title="Nhập thêm hàng vào kho"
+                                >
+                                    + Nhập kho
+                                </button>
+
+                                <!-- Nút Xuất bán nhanh -->
+                                <button
+                                    onclick="openStockAdjustModal('${item.id}', 'OUT')"
+                                    class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-xs transition cursor-pointer"
+                                    title="Xuất bán hàng cho đại lý / khách hàng"
+                                >
+                                    - Xuất bán
+                                </button>
+
+                                <!-- Nút Đưa vào Báo giá -->
+                                <button
+                                    onclick="quickAddItemToQuote('${item.id}')"
+                                    class="px-2.5 py-2 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border border-indigo-300 font-bold text-sm transition cursor-pointer"
+                                    title="Thêm thiết bị này vào Phiếu Báo Giá Đại Lý"
+                                >
+                                    🛒 Báo giá
+                                </button>
+
+                                <!-- Nút Sửa -->
+                                <button
+                                    onclick="openEquipmentModal('${item.id}')"
+                                    class="px-2.5 py-2 rounded-lg bg-slate-200 hover:bg-blue-600 hover:text-white text-slate-800 font-bold text-sm transition cursor-pointer"
+                                    title="Chỉnh sửa thông tin, giá tiền"
+                                >
+                                    ✏️ Sửa
+                                </button>
+
+                                <!-- Nút Xóa (Màu Đỏ) -->
+                                <button
+                                    onclick="openDeleteModal('${item.id}')"
+                                    class="px-2.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition cursor-pointer"
+                                    title="Xóa mã hàng này"
+                                >
+                                    🗑️ Xóa
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('tableFootTotalQty').textContent = formatNumberDot(sumFilteredQty) + ' đơn vị';
+            document.getElementById('tableFootTotalValue').textContent = formatCurrencyVND(sumFilteredValue);
+        }
+
+        function handleFilterChange() {
+            renderInventoryTable();
+            renderKpiSummaryCards();
+        }
+
+        function clearSearchInput() {
+            document.getElementById('searchInput').value = '';
+            handleFilterChange();
+            document.getElementById('searchInput').focus();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = 'ALL';
+            document.getElementById('stockStatusFilter').value = 'ALL';
+            document.getElementById('sortBySelect').value = 'DEFAULT';
+            handleFilterChange();
+        }
+
+        function toggleQuickLowStockFilter() {
+            const select = document.getElementById('stockStatusFilter');
+            if (select.value === 'LOW') {
+                select.value = 'ALL';
+                showToast('Đã hiển thị lại toàn bộ kho hàng', 'info');
+            } else {
+                select.value = 'LOW';
+                showToast('Đang lọc các mã thiết bị sắp hết hàng (Tồn kho < 5)', 'warning');
+            }
+            handleFilterChange();
+        }
+
+        /**
+         * 3. NGHIỆP VỤ THÊM MỚI & CHỈNH SỬA THIẾT BỊ (CRUD)
+         */
+        function openEquipmentModal(editId = null) {
+            const modal = document.getElementById('equipmentModal');
+            const titleEl = document.getElementById('equipmentModalTitle');
+            const form = document.getElementById('equipmentForm');
+            form.reset();
+
+            if (editId) {
+                const item = inventoryList.find(x => x.id === editId);
+                if (!item) return;
+
+                titleEl.textContent = 'CHỈNH SỬA THÔNG TIN THIẾT BỊ CÂN ĐIỆN TỬ';
+                document.getElementById('editItemId').value = item.id;
+                document.getElementById('itemSku').value = item.sku;
+                document.getElementById('itemBrand').value = item.brand;
+                document.getElementById('itemUnit').value = item.unit;
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemCategory').value = item.category;
+                document.getElementById('itemSpecs').value = item.specs || '';
+                document.getElementById('itemQuantity').value = item.quantity;
+                document.getElementById('itemCostPrice').value = item.costPrice;
+                document.getElementById('itemDealerPrice').value = item.dealerPrice;
+            } else {
+                titleEl.textContent = 'THÊM THIẾT BỊ CÂN ĐIỆN TỬ MỚI VÀO KHO';
+                document.getElementById('editItemId').value = '';
+                document.getElementById('itemQuantity').value = 10;
+                document.getElementById('itemCostPrice').value = '';
+                document.getElementById('itemDealerPrice').value = '';
+            }
+
+            updateFormPricePreview();
+            modal.classList.remove('hidden');
+            setTimeout(() => document.getElementById('itemSku').focus(), 50);
+        }
+
+        function closeEquipmentModal() {
+            document.getElementById('equipmentModal').classList.add('hidden');
+        }
+
+        function updateFormPricePreview() {
+            const qty = Number(document.getElementById('itemQuantity').value) || 0;
+            const cost = Number(document.getElementById('itemCostPrice').value) || 0;
+            const dealer = Number(document.getElementById('itemDealerPrice').value) || 0;
+
+            document.getElementById('costPricePreview').textContent = 'Định dạng: ' + formatCurrencyVND(cost);
+            document.getElementById('dealerPricePreview').textContent = 'Định dạng: ' + formatCurrencyVND(dealer);
+            document.getElementById('formTotalInventoryValuePreview').textContent = formatCurrencyVND(qty * cost);
+
+            const stockWarn = document.getElementById('formStockWarningPreview');
+            if (qty < 5) {
+                stockWarn.textContent = '⚠️ Số lượng < 5: Sẽ bật cảnh báo đỏ trên bảng!';
+                stockWarn.className = 'text-xs font-extrabold text-red-600 mt-1';
+            } else {
+                stockWarn.textContent = '✅ Số lượng tồn kho an toàn (>= 5)';
+                stockWarn.className = 'text-xs font-bold text-emerald-700 mt-1';
+            }
+        }
+
+        function saveEquipmentForm(event) {
+            event.preventDefault();
+
+            const editId = document.getElementById('editItemId').value;
+            const sku = document.getElementById('itemSku').value.trim().toUpperCase();
+            const brand = document.getElementById('itemBrand').value.trim();
+            const unit = document.getElementById('itemUnit').value;
+            const name = document.getElementById('itemName').value.trim();
+            const category = document.getElementById('itemCategory').value;
+            const specs = document.getElementById('itemSpecs').value.trim();
+            const quantity = Math.max(0, parseInt(document.getElementById('itemQuantity').value, 10) || 0);
+            const costPrice = Math.max(0, Number(document.getElementById('itemCostPrice').value) || 0);
+            const dealerPrice = Math.max(0, Number(document.getElementById('itemDealerPrice').value) || 0);
+
+            // Kiểm tra trùng mã SKU
+            const duplicateSku = inventoryList.find(x => x.sku.toUpperCase() === sku && x.id !== editId);
+            if (duplicateSku) {
+                showToast(`Mã thiết bị "${sku}" đã tồn tại trong kho! Vui lòng đặt mã khác.`, 'error');
+                return;
+            }
+
+            if (editId) {
+                const idx = inventoryList.findIndex(x => x.id === editId);
+                if (idx !== -1) {
+                    inventoryList[idx] = {
+                        ...inventoryList[idx],
+                        sku,
+                        brand,
+                        unit,
+                        name,
+                        category,
+                        specs,
+                        quantity,
+                        costPrice,
+                        dealerPrice,
+                        updatedAt: new Date().toISOString()
+                    };
+                    showToast(`Đã cập nhật thiết bị "${name}" thành công!`, 'success');
+                }
+            } else {
+                const newItem = {
+                    id: 'ITEM-' + Date.now(),
+                    sku,
+                    brand,
+                    unit,
+                    name,
+                    category,
+                    specs,
+                    quantity,
+                    costPrice,
+                    dealerPrice,
+                    updatedAt: new Date().toISOString()
+                };
+                inventoryList.unshift(newItem);
+                addHistoryRecord('IN', sku, name, quantity, quantity, 'Thêm mã thiết bị mới vào kho');
+                showToast(`Đã thêm mới "${name}" vào kho!`, 'success');
+            }
+
+            saveInventoryToLocalStorage();
+            renderAllViews();
+            closeEquipmentModal();
+        }
+
+        /**
+         * 4. NGHIỆP VỤ XÓA THIẾT BỊ (CÓ HỘP THOẠI XÁC NHẬN RÕ RÀNG)
+         */
+        function openDeleteModal(itemId) {
+            const item = inventoryList.find(x => x.id === itemId);
+            if (!item) return;
+
+            pendingDeleteItemId = itemId;
+            document.getElementById('deleteTargetSku').textContent = item.sku + ' • ' + item.brand;
+            document.getElementById('deleteTargetName').textContent = item.name;
+            document.getElementById('deleteTargetValue').textContent =
+                `Hiện đang tồn: ${item.quantity} ${item.unit} (Giá trị tồn: ${formatCurrencyVND(item.quantity * item.costPrice)})`;
+
+            document.getElementById('deleteConfirmModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteItemId = null;
+            document.getElementById('deleteConfirmModal').classList.add('hidden');
+        }
+
+        function confirmDeleteItem() {
+            if (!pendingDeleteItemId) return;
+            const item = inventoryList.find(x => x.id === pendingDeleteItemId);
+            if (item) {
+                inventoryList = inventoryList.filter(x => x.id !== pendingDeleteItemId);
+                quotationCart = quotationCart.filter(q => q.itemId !== pendingDeleteItemId);
+                saveInventoryToLocalStorage();
+                renderAllViews();
+                showToast(`Đã xóa mã thiết bị "${item.sku}" khỏi kho!`, 'info');
+            }
+            closeDeleteModal();
+        }
+
+        /**
+         * 5. NGHIỆP VỤ ĐẶC THÙ: NHẬP KHO & XUẤT BÁN NHANH TỪNG MÃ HÀNG
+         */
+        function openStockAdjustModal(itemId, mode) {
+            const item = inventoryList.find(x => x.id === itemId);
+            if (!item) return;
+
+            document.getElementById('adjustItemId').value = item.id;
+            document.getElementById('adjustMode').value = mode;
+            document.getElementById('adjustItemSku').textContent = `${item.sku} • ${item.brand}`;
+            document.getElementById('adjustItemName').textContent = item.name;
+            document.getElementById('adjustCurrentStock').textContent = `${item.quantity} ${item.unit}`;
+            document.getElementById('adjustQtyInput').value = 1;
+            document.getElementById('adjustNoteInput').value = '';
+            document.getElementById('adjustErrorMsg').classList.add('hidden');
+
+            const header = document.getElementById('stockAdjustHeader');
+            const title = document.getElementById('stockAdjustTitle');
+            const label = document.getElementById('adjustQtyLabel');
+            const submitBtn = document.getElementById('adjustSubmitBtn');
+
+            if (mode === 'IN') {
+                header.className = 'bg-teal-600 text-white px-6 py-4 flex items-center justify-between';
+                title.textContent = '➕ NHẬP KHO NHANH THIẾT BỊ';
+                label.textContent = `Số lượng nhập thêm (${item.unit}):`;
+                submitBtn.className = 'btn-action bg-teal-600 hover:bg-teal-700 text-white px-7 py-2.5 text-base';
+                submitBtn.textContent = 'Xác Nhận Nhập Kho';
+            } else {
+                header.className = 'bg-amber-600 text-white px-6 py-4 flex items-center justify-between';
+                title.textContent = '➖ XUẤT BÁN NHANH CHO ĐẠI LÝ';
+                label.textContent = `Số lượng xuất bán (${item.unit}):`;
+                submitBtn.className = 'btn-action bg-amber-600 hover:bg-amber-700 text-white px-7 py-2.5 text-base';
+                submitBtn.textContent = 'Xác Nhận Xuất Bán';
+            }
+
+            updateStockAdjustPreview();
+            document.getElementById('stockAdjustModal').classList.remove('hidden');
+            setTimeout(() => {
+                const input = document.getElementById('adjustQtyInput');
+                input.focus();
+                input.select();
+            }, 50);
+        }
+
+        function closeStockAdjustModal() {
+            document.getElementById('stockAdjustModal').classList.add('hidden');
+        }
+
+        function setQuickAdjustQty(amount) {
+            document.getElementById('adjustQtyInput').value = amount;
+            updateStockAdjustPreview();
+        }
+
+        function updateStockAdjustPreview() {
+            const itemId = document.getElementById('adjustItemId').value;
+            const mode = document.getElementById('adjustMode').value;
+            const qty = Math.max(0, parseInt(document.getElementById('adjustQtyInput').value, 10) || 0);
+            const item = inventoryList.find(x => x.id === itemId);
+            if (!item) return;
+
+            const current = Number(item.quantity) || 0;
+            const newStock = mode === 'IN' ? current + qty : current - qty;
+            const previewEl = document.getElementById('adjustNewStockPreview');
+            const errorEl = document.getElementById('adjustErrorMsg');
+
+            previewEl.textContent = `${newStock} ${item.unit}`;
+
+            if (mode === 'OUT' && newStock < 0) {
+                previewEl.className = 'text-2xl font-extrabold text-red-600';
+                errorEl.textContent = `⚠️ Không đủ tồn kho để xuất! Trong kho chỉ còn ${current} ${item.unit}.`;
+                errorEl.classList.remove('hidden');
+            } else {
+                previewEl.className = newStock < 5
+                    ? 'text-2xl font-extrabold text-amber-700'
+                    : 'text-2xl font-extrabold text-blue-800';
+                errorEl.classList.add('hidden');
+            }
+        }
+
+        function confirmStockAdjustment(event) {
+            event.preventDefault();
+
+            const itemId = document.getElementById('adjustItemId').value;
+            const mode = document.getElementById('adjustMode').value;
+            const qty = parseInt(document.getElementById('adjustQtyInput').value, 10) || 0;
+            const note = document.getElementById('adjustNoteInput').value.trim();
+
+            if (qty <= 0) {
+                showToast('Số lượng phải lớn hơn 0!', 'error');
+                return;
+            }
+
+            const idx = inventoryList.findIndex(x => x.id === itemId);
+            if (idx === -1) return;
+
+            const item = inventoryList[idx];
+            if (mode === 'OUT' && qty > item.quantity) {
+                showToast(`Kho chỉ còn ${item.quantity} ${item.unit}, không thể xuất ${qty}!`, 'error');
+                return;
+            }
+
+            const newStock = mode === 'IN' ? item.quantity + qty : item.quantity - qty;
+            inventoryList[idx].quantity = newStock;
+            inventoryList[idx].updatedAt = new Date().toISOString();
+
+            const defaultNote = mode === 'IN' ? 'Nhập bổ sung hàng vào kho' : 'Xuất bán hàng cho đại lý';
+            addHistoryRecord(mode, item.sku, item.name, qty, newStock, note || defaultNote);
+
+            saveInventoryToLocalStorage();
+            renderAllViews();
+            closeStockAdjustModal();
+
+            if (mode === 'IN') {
+                showToast(`Đã NHẬP KHO +${qty} ${item.unit} "${item.sku}". Tồn mới: ${newStock}`, 'success');
+            } else {
+                if (newStock < 5) {
+                    showToast(`Đã XUẤT BÁN -${qty} ${item.unit} "${item.sku}". ⚠️ Cảnh báo tồn kho còn ${newStock} (< 5)!`, 'warning');
+                } else {
+                    showToast(`Đã XUẤT BÁN -${qty} ${item.unit} "${item.sku}". Tồn còn: ${newStock}`, 'success');
+                }
+            }
+        }
+
+        /**
+         * 6. SỔ NHẬT KÝ NHẬP / XUẤT KHO
+         */
+        function addHistoryRecord(type, sku, name, qty, afterStock, note) {
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('vi-VN') + ' ' + now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+            historyList.unshift({
+                id: 'HIST-' + Date.now(),
+                timestamp,
+                type,
+                sku,
+                name,
+                qty,
+                afterStock,
+                note
+            });
+            if (historyList.length > 200) {
+                historyList = historyList.slice(0, 200);
+            }
+        }
+
+        function updateTopBadges() {
+            document.getElementById('historyCountBadge').textContent = historyList.length;
+            const totalQuoteItems = quotationCart.reduce((acc, c) => acc + (Number(c.qty) || 0), 0);
+            document.getElementById('quoteCartBadge').textContent = totalQuoteItems;
+        }
+
+        function openHistoryModal() {
+            const tbody = document.getElementById('historyTableBody');
+            if (historyList.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 font-semibold">Chưa có giao dịch nhập/xuất nào được ghi nhận.</td></tr>`;
+            } else {
+                tbody.innerHTML = historyList.map(h => `
+                    <tr class="border-b border-slate-200 hover:bg-slate-50">
+                        <td class="py-3 px-3 text-sm font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(h.timestamp)}</td>
+                        <td class="py-3 px-3 text-center">
+                            ${h.type === 'IN'
+                                ? '<span class="bg-teal-100 text-teal-900 font-extrabold text-xs px-2.5 py-1 rounded-full">+ NHẬP KHO</span>'
+                                : '<span class="bg-amber-100 text-amber-900 font-extrabold text-xs px-2.5 py-1 rounded-full">- XUẤT BÁN</span>'}
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="font-bold text-xs bg-slate-800 text-white px-2 py-0.5 rounded">${escapeHtml(h.sku)}</span>
+                            <div class="font-bold text-slate-900 text-sm mt-0.5">${escapeHtml(h.name)}</div>
+                        </td>
+                        <td class="py-3 px-3 text-center font-extrabold text-lg ${h.type === 'IN' ? 'text-teal-700' : 'text-amber-700'}">
+                            ${h.type === 'IN' ? '+' : '-'}${h.qty}
+                        </td>
+                        <td class="py-3 px-3 text-center font-bold text-slate-800">${h.afterStock}</td>
+                        <td class="py-3 px-3 text-sm font-medium text-slate-700">${escapeHtml(h.note)}</td>
+                    </tr>
+                `).join('');
+            }
+            document.getElementById('historyModal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.add('hidden');
+        }
+
+        function clearHistoryLog() {
+            historyList = [];
+            saveInventoryToLocalStorage();
+            updateTopBadges();
+            openHistoryModal();
+            showToast('Đã làm sạch sổ nhật ký nhập xuất!', 'info');
+        }
+
+        /**
+         * 7. NGHIỆP VỤ BÁO GIÁ NHANH ĐẠI LÝ (QUOTATION BUILDER & PRINT)
+         */
+        function quickAddItemToQuote(itemId) {
+            const item = inventoryList.find(x => x.id === itemId);
+            if (!item) return;
+
+            const existing = quotationCart.find(q => q.itemId === itemId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                quotationCart.push({ itemId, qty: 1 });
+            }
+
+            saveInventoryToLocalStorage();
+            updateTopBadges();
+            showToast(`Đã thêm "${item.name}" vào Phiếu Báo Giá Đại Lý!`, 'success');
+        }
+
+        function openQuotationModal() {
+            const select = document.getElementById('quoteAddSelect');
+            select.innerHTML = inventoryList.map(item =>
+                `<option value="${item.id}">[${escapeHtml(item.sku)}] ${escapeHtml(item.name)} — Giá ĐL: ${formatCurrencyVND(item.dealerPrice)}</option>`
+            ).join('');
+
+            document.getElementById('quoteDateDisplay').textContent = 'Ngày báo giá: ' + new Date().toLocaleDateString('vi-VN');
+            renderQuotationPreview();
+            document.getElementById('quotationModal').classList.remove('hidden');
+        }
+
+        function closeQuotationModal() {
+            document.getElementById('quotationModal').classList.add('hidden');
+        }
+
+        function addSelectedToQuote() {
+            const select = document.getElementById('quoteAddSelect');
+            if (!select.value) return;
+            quickAddItemToQuote(select.value);
+            renderQuotationPreview();
+        }
+
+        function updateQuoteItemQty(itemId, newQty) {
+            const qty = parseInt(newQty, 10) || 1;
+            const target = quotationCart.find(q => q.itemId === itemId);
+            if (target) {
+                target.qty = Math.max(1, qty);
+                saveInventoryToLocalStorage();
+                updateTopBadges();
+                renderQuotationPreview();
+            }
+        }
+
+        function removeQuoteItem(itemId) {
+            quotationCart = quotationCart.filter(q => q.itemId !== itemId);
+            saveInventoryToLocalStorage();
+            updateTopBadges();
+            renderQuotationPreview();
+        }
+
+        function clearAllQuoteItems() {
+            quotationCart = [];
+            saveInventoryToLocalStorage();
+            updateTopBadges();
+            renderQuotationPreview();
+        }
+
+        function renderQuotationPreview() {
+            const customerName = document.getElementById('quoteCustomerName').value.trim() || 'Quý Đại lý / Quý Khách hàng';
+            const customerPhone = document.getElementById('quoteCustomerPhone').value.trim() || 'Trao đổi trực tiếp';
+            const discountPercent = Math.min(50, Math.max(0, Number(document.getElementById('quoteDiscountPercent').value) || 0));
+            const vatPercent = Number(document.getElementById('quoteVatPercent').value) || 0;
+
+            document.getElementById('printCustomerName').textContent = customerName;
+            document.getElementById('printCustomerPhone').textContent = customerPhone;
+
+            const tbody = document.getElementById('quoteTableBody');
+            const tfoot = document.getElementById('quoteTableFoot');
+
+            // Lọc các item còn tồn tại trong kho
+            const validRows = quotationCart
+                .map(q => {
+                    const item = inventoryList.find(x => x.id === q.itemId);
+                    return item ? { ...item, quoteQty: q.qty } : null;
+                })
+                .filter(Boolean);
+
+            if (validRows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-500 font-semibold">
+                            Chưa có thiết bị nào trong phiếu báo giá. Hãy bấm nút "+ Thêm vào Bảng Báo Giá" ở trên hoặc nút "🛒 Báo giá" ngoài bảng chính.
+                        </td>
+                    </tr>
+                `;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let subTotal = 0;
+            tbody.innerHTML = validRows.map((row, idx) => {
+                const lineTotal = row.quoteQty * row.dealerPrice;
+                subTotal += lineTotal;
+                return `
+                    <tr>
+                        <td class="border border-slate-400 py-2.5 px-3 text-center font-bold">${idx + 1}</td>
+                        <td class="border border-slate-400 py-2.5 px-3">
+                            <div class="font-extrabold text-slate-900">[${escapeHtml(row.sku)}] ${escapeHtml(row.name)}</div>
+                            <div class="text-xs font-semibold text-slate-600">Hãng: ${escapeHtml(row.brand)} ${row.specs ? '• ' + escapeHtml(row.specs) : ''}</div>
+                        </td>
+                        <td class="border border-slate-400 py-2.5 px-3 text-center font-semibold">${escapeHtml(row.unit)}</td>
+                        <td class="border border-slate-400 py-2.5 px-3 text-center">
+                            <input
+                                type="number"
+                                min="1"
+                                value="${row.quoteQty}"
+                                oninput="updateQuoteItemQty('${row.id}', this.value)"
+                                class="w-20 text-center font-extrabold border border-slate-300 rounded py-1 no-print"
+                            >
+                            <span class="hidden print:inline font-extrabold">${row.quoteQty}</span>
+                        </td>
+                        <td class="border border-slate-400 py-2.5 px-3 text-right font-bold">${formatCurrencyVND(row.dealerPrice)}</td>
+                        <td class="border border-slate-400 py-2.5 px-3 text-right font-extrabold text-blue-900">${formatCurrencyVND(lineTotal)}</td>
+                        <td class="border border-slate-400 py-2.5 px-2 text-center no-print">
+                            <button onclick="removeQuoteItem('${row.id}')" class="text-red-600 hover:text-red-800 font-extrabold px-2 py-1">✕</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const discountAmount = Math.round(subTotal * (discountPercent / 100));
+            const afterDiscount = subTotal - discountAmount;
+            const vatAmount = Math.round(afterDiscount * (vatPercent / 100));
+            const grandTotal = afterDiscount + vatAmount;
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="5" class="border border-slate-400 py-2 px-3 text-right">Cộng tiền hàng:</td>
+                    <td class="border border-slate-400 py-2 px-3 text-right">${formatCurrencyVND(subTotal)}</td>
+                    <td class="no-print"></td>
+                </tr>
+                ${discountPercent > 0 ? `
+                <tr class="text-emerald-800">
+                    <td colspan="5" class="border border-slate-400 py-2 px-3 text-right">Chiết khấu đại lý (${discountPercent}%):</td>
+                    <td class="border border-slate-400 py-2 px-3 text-right">-${formatCurrencyVND(discountAmount)}</td>
+                    <td class="no-print"></td>
+                </tr>
+                ` : ''}
+                ${vatPercent > 0 ? `
+                <tr>
+                    <td colspan="5" class="border border-slate-400 py-2 px-3 text-right">Thuế GTGT (VAT ${vatPercent}%):</td>
+                    <td class="border border-slate-400 py-2 px-3 text-right">+${formatCurrencyVND(vatAmount)}</td>
+                    <td class="no-print"></td>
+                </tr>
+                ` : ''}
+                <tr class="bg-blue-50 text-blue-950 text-lg font-extrabold">
+                    <td colspan="5" class="border border-slate-400 py-3 px-3 text-right uppercase">TỔNG CỘNG THANH TOÁN:</td>
+                    <td class="border border-slate-400 py-3 px-3 text-right">${formatCurrencyVND(grandTotal)}</td>
+                    <td class="no-print"></td>
+                </tr>
+            `;
+        }
+
+        function copyQuotationTextForZalo() {
+            const customerName = document.getElementById('quoteCustomerName').value.trim() || 'Quý Đại lý';
+            const discountPercent = Number(document.getElementById('quoteDiscountPercent').value) || 0;
+            const vatPercent = Number(document.getElementById('quoteVatPercent').value) || 0;
+
+            const validRows = quotationCart
+                .map(q => {
+                    const item = inventoryList.find(x => x.id === q.itemId);
+                    return item ? { ...item, quoteQty: q.qty } : null;
+                })
+                .filter(Boolean);
+
+            if (validRows.length === 0) {
+                showToast('Phiếu báo giá đang trống!', 'error');
+                return;
+            }
+
+            let subTotal = 0;
+            let lines = [
+                `📋 BÁO GIÁ THIẾT BỊ CÂN ĐIỆN TỬ (${new Date().toLocaleDateString('vi-VN')})`,
+                `Kính gửi: ${customerName}`,
+                `----------------------------------------`
+            ];
+
+            validRows.forEach((r, idx) => {
+                const lineTotal = r.quoteQty * r.dealerPrice;
+                subTotal += lineTotal;
+                lines.push(`${idx + 1}. [${r.sku}] ${r.name}`);
+                lines.push(`   • SL: ${r.quoteQty} ${r.unit} x ${formatCurrencyVND(r.dealerPrice)} = ${formatCurrencyVND(lineTotal)}`);
+            });
+
+            const discountAmount = Math.round(subTotal * (discountPercent / 100));
+            const afterDiscount = subTotal - discountAmount;
+            const vatAmount = Math.round(afterDiscount * (vatPercent / 100));
+            const grandTotal = afterDiscount + vatAmount;
+
+            lines.push(`----------------------------------------`);
+            if (discountPercent > 0) lines.push(`• Chiết khấu (${discountPercent}%): -${formatCurrencyVND(discountAmount)}`);
+            if (vatPercent > 0) lines.push(`• VAT (${vatPercent}%): +${formatCurrencyVND(vatAmount)}`);
+            lines.push(`💰 TỔNG CỘNG: ${formatCurrencyVND(grandTotal)}`);
+            lines.push(`✅ Hàng sẵn kho, bảo hành chính hãng 12-24 tháng.`);
+
+            const textToCopy = lines.join('\n');
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+
+            showToast('Đã copy nội dung Báo Giá! Bạn có thể dán (Ctrl+V) ngay vào Zalo hoặc Email.', 'success');
+        }
+
+        /**
+         * 8. XUẤT FILE EXCEL (.CSV CHUẨN UTF-8 CÓ BOM \uFEFF KHÔNG LỖI FONT TIẾNG VIỆT)
+         */
+        function exportInventoryToExcelCsv() {
+            if (inventoryList.length === 0) {
+                showToast('Kho hàng đang trống, không có dữ liệu để xuất Excel!', 'error');
+                return;
+            }
+
+            const headers = [
+                'STT',
+                'Mã Thiết Bị (SKU)',
+                'Tên Thiết Bị Cân Điện Tử',
+                'Hãng Sản Xuất',
+                'Danh Mục',
+                'Đơn Vị Tính',
+                'Số Lượng Tồn Kho',
+                'Trạng Thái Tồn',
+                'Giá Vốn Nhập (VNĐ)',
+                'Giá Báo Đại Lý (VNĐ)',
+                'Tổng Giá Trị Tồn Kho (VNĐ)',
+                'Thông Số Kỹ Thuật & Ghi Chú'
+            ];
+
+            const escapeCsvCell = (val) => {
+                const str = String(val === null || val === undefined ? '' : val).replace(/"/g, '""');
+                return `"${str}"`;
+            };
+
+            let totalQty = 0;
+            let totalCostVal = 0;
+
+            const rows = inventoryList.map((item, idx) => {
+                const qty = Number(item.quantity) || 0;
+                const cost = Number(item.costPrice) || 0;
+                const dealer = Number(item.dealerPrice) || 0;
+                const totalVal = qty * cost;
+
+                totalQty += qty;
+                totalCostVal += totalVal;
+
+                const statusText = qty === 0 ? 'HẾT HÀNG (0)' : (qty < 5 ? 'CẢNH BÁO SẮP HẾT (<5)' : 'Còn hàng đủ');
+
+                return [
+                    idx + 1,
+                    item.sku,
+                    item.name,
+                    item.brand,
+                    item.category,
+                    item.unit,
+                    qty,
+                    statusText,
+                    cost,
+                    dealer,
+                    totalVal,
+                    item.specs || ''
+                ].map(escapeCsvCell).join(',');
+            });
+
+            // Thêm dòng Tổng cộng cuối file Excel
+            const summaryRow = [
+                '',
+                'TỔNG CỘNG TOÀN KHO',
+                `${inventoryList.length} mã thiết bị`,
+                '',
+                '',
+                '',
+                totalQty,
+                '',
+                '',
+                '',
+                totalCostVal,
+                `Xuất ngày ${new Date().toLocaleString('vi-VN')}`
+            ].map(escapeCsvCell).join(',');
+
+            // Ký tự BOM \uFEFF bắt buộc ở đầu file để Excel nhận diện chuẩn UTF-8 Tiếng Việt
+            const csvContent = '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows, summaryRow].join('\r\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Ton_Kho_Can_Dien_Tu_${dateStr}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Đã xuất file Excel (.CSV chuẩn Tiếng Việt) thành công!', 'success');
+        }
+
+        /**
+         * 9. SAO LƯU (.JSON) & KHÔI PHỤC (.JSON) ĐỂ CHUYỂN DỮ LIỆU GIỮA CÁC MÁY TÍNH
+         */
+        function backupDataJson() {
+            const backupPayload = {
+                appName: 'Hệ thống Quản lý Kho & Báo giá Thiết bị Cân Điện Tử',
+                version: '2.5',
+                exportedAt: new Date().toISOString(),
+                inventory: inventoryList,
+                history: historyList,
+                quotationCart: quotationCart
+            };
+
+            const jsonStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Sao_Luu_Kho_Can_Dien_Tu_${dateStr}.json`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('Đã tải file Sao lưu (.json) về máy tính thành công!', 'success');
+        }
+
+        function handleRestoreJsonFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const importedInventory = Array.isArray(parsed) ? parsed : parsed.inventory;
+
+                    if (!Array.isArray(importedInventory)) {
+                        showToast('File .json không đúng định dạng của phần mềm quản lý kho!', 'error');
+                        return;
+                    }
+
+                    inventoryList = importedInventory;
+                    if (Array.isArray(parsed.history)) {
+                        historyList = parsed.history;
+                    }
+                    if (Array.isArray(parsed.quotationCart)) {
+                        quotationCart = parsed.quotationCart;
+                    }
+
+                    saveInventoryToLocalStorage();
+                    renderAllViews();
+                    showToast(`Khôi phục dữ liệu thành công (${inventoryList.length} mã thiết bị)!`, 'success');
+                } catch (err) {
+                    showToast('Lỗi đọc file .json! Vui lòng kiểm tra lại file sao lưu.', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        /**
+         * 10. KHÔI PHỤC 5 DÒNG DỮ LIỆU MẪU BAN ĐẦU
+         */
+        function openResetSampleModal() {
+            document.getElementById('resetSampleModal').classList.remove('hidden');
+        }
+
+        function closeResetSampleModal() {
+            document.getElementById('resetSampleModal').classList.add('hidden');
+        }
+
+        function confirmResetToSampleData() {
+            inventoryList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_INVENTORY));
+            historyList = JSON.parse(JSON.stringify(DEFAULT_SAMPLE_HISTORY));
+            quotationCart = [
+                { itemId: 'ITEM-1002', qty: 1 },
+                { itemId: 'ITEM-1005', qty: 2 }
+            ];
+            resetAllFilters();
+            saveInventoryToLocalStorage();
+            renderAllViews();
+            closeResetSampleModal();
+            showToast('Đã khôi phục 5 mặt hàng thiết bị cân điện tử mẫu (Tổng > 2,15 tỷ đồng)!', 'success');
+        }
+
+        /**
+         * 11. HỆ THỐNG THÔNG BÁO NỔI (TOAST) & ĐỒNG HỒ THỜI GIAN THỰC
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            let bgClass = 'bg-slate-900 border-emerald-500 text-white';
+            let icon = '✅';
+            if (type === 'error') {
+                bgClass = 'bg-red-700 border-red-300 text-white';
+                icon = '🚨';
+            } else if (type === 'warning') {
+                bgClass = 'bg-amber-600 border-amber-300 text-white';
+                icon = '⚠️';
+            } else if (type === 'info') {
+                bgClass = 'bg-blue-700 border-blue-300 text-white';
+                icon = 'ℹ️';
+            }
+
+            toast.className = `${bgClass} border-l-8 rounded-xl p-4 shadow-2xl flex items-center gap-3 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `
+                <span class="text-xl shrink-0">${icon}</span>
+                <span class="font-bold text-sm sm:text-base leading-snug">${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        function startLiveClock() {
+            const updateClock = () => {
+                const now = new Date();
+                const el = document.getElementById('liveClockDisplay');
+                if (el) {
+                    el.textContent = '🕒 ' + now.toLocaleDateString('vi-VN', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit'
+                    }) + ' — ' + now.toLocaleTimeString('vi-VN');
+                }
+            };
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+    </script>
+</body>
+</html>
