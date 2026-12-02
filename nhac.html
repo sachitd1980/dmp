@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drive Audio Studio Pro + EQ</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-panel: #131a2a;
+            --bg-card: #1a2336;
+            --bg-hover: #232f48;
+            --accent: #38bdf8;
+            --accent-hover: #7dd3fc;
+            --accent-glow: rgba(56, 189, 248, 0.25);
+            --emerald: #10b981;
+            --danger: #f43f5e;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            background: radial-gradient(circle at top left, #172033, var(--bg-main) 60%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .studio-container {
+            width: 100%;
+            max-width: 1080px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+            display: grid;
+            grid-template-columns: 430px 1fr;
+            overflow: hidden;
+            min-height: 680px;
+        }
+
+        /* ===== CỘT TRÁI: TRÌNH PHÁT & EQ ===== */
+        .player-deck {
+            background: linear-gradient(180deg, #172035 0%, #111726 100%);
+            padding: 24px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+
+        .status-badge {
+            font-size: 0.72rem;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .artwork-area {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 12px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .vinyl-disc {
+            width: 68px;
+            height: 68px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, #38bdf8 0%, #0284c7 22%, #0f172a 24%, #1e293b 48%, #0f172a 50%, #1e293b 75%, #090d16 100%);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 0 14px var(--accent-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vinyl-disc::after {
+            content: "";
+            width: 12px;
+            height: 12px;
+            background: var(--bg-panel);
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+
+        .vinyl-disc.spinning {
+            animation: spin 8s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .track-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .track-index-label {
+            font-size: 0.74rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .now-playing-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: var(--text-primary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ===== BỘ CHỈNH ÂM EQUALIZER (EQ) ===== */
+        .eq-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .eq-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .eq-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .eq-controls-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .eq-toggle-btn {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .eq-toggle-btn.off {
+            background: rgba(148, 163, 184, 0.1);
+            color: var(--text-secondary);
+            border-color: var(--border);
+        }
+
+        .eq-sliders-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding-top: 4px;
+            transition: opacity 0.2s;
+        }
+
+        .eq-sliders-grid.disabled {
+            opacity: 0.38;
+            pointer-events: none;
+        }
+
+        .eq-band {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .eq-db {
+            font-size: 0.7rem;
+            color: var(--accent);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            min-height: 14px;
+        }
+
+        .eq-slider-wrap {
+            height: 86px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .eq-range {
+            -webkit-appearance: none;
+            width: 82px;
+            height: 5px;
+            background: #283550;
+            border-radius: 99px;
+            outline: none;
+            transform: rotate(-90deg);
+            cursor: pointer;
+        }
+
+        .eq-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent-glow);
+            cursor: pointer;
+        }
+
+        .eq-freq {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Thanh tiến trình & Tua nhạc */
+        .progress-section {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .seek-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #26324b;
+            border-radius: 99px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .seek-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Bộ nút điều khiển chính */
+        .transport-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .icon-btn.active-mode {
+            color: var(--accent);
+            border-color: rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        .play-pause-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #090d16;
+            border: none;
+            font-size: 1.25rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 20px var(--accent-glow);
+            transition: all 0.18s;
+        }
+
+        .play-pause-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.06);
+        }
+
+        /* Âm lượng & Tốc độ */
+        .audio-settings {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-card);
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .volume-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .mute-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .vol-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            max-width: 120px;
+            height: 4px;
+            background: #2c3a57;
+            border-radius: 99px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .vol-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #f1f5f9;
+        }
+
+        select {
+            background: var(--bg-panel);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 5px 8px;
+            border-radius: 8px;
+            font-size: 0.76rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Hẹn giờ tắt */
+        .extra-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sleep-timer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== CỘT PHẢI: DANH SÁCH PHÁT ===== */
+        .playlist-section {
+            display: flex;
+            flex-direction: column;
+            height: 690px;
+            background: var(--bg-panel);
+        }
+
+        .playlist-header {
+            padding: 20px 24px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-row { display: flex; gap: 10px; }
+
+        .search-input {
+            flex: 1;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .search-input:focus { border-color: var(--accent); }
+
+        .filter-tabs {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tab-group { display: flex; gap: 8px; }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #090d16;
+            border-color: var(--accent);
+        }
+
+        .track-count { font-size: 0.8rem; color: var(--text-secondary); }
+
+        .playlist-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 14px;
+            list-style: none;
+        }
+
+        .playlist-scroll::-webkit-scrollbar { width: 6px; }
+        .playlist-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 99px;
+        }
+
+        .track-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            border: 1px solid transparent;
+            margin-bottom: 4px;
+        }
+
+        .track-item:hover { background: var(--bg-hover); }
+
+        .track-item.active {
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .track-num {
+            width: 28px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .track-item.active .track-num { color: var(--accent); }
+
+        .track-name {
+            flex: 1;
+            font-size: 0.92rem;
+            line-height: 1.4;
+            color: var(--text-primary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .track-item.active .track-name {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .fav-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .fav-icon-btn.liked { color: var(--danger); }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 50px 20px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 880px) {
+            .studio-container { grid-template-columns: 1fr; }
+            .player-deck { border-right: none; border-bottom: 1px solid var(--border); }
+            .playlist-section { height: 460px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="studio-container">
+    <!-- CỘT TRÁI: TRÌNH PHÁT + EQUALIZER -->
+    <div class="player-deck">
+        <div class="brand">
+            <span>🎧 Drive Audio Studio</span>
+            <span class="status-badge" id="connectionBadge">Đang kết nối...</span>
+        </div>
+
+        <!-- Thông tin bài đang phát -->
+        <div class="artwork-area">
+            <div class="vinyl-disc" id="vinylDisc"></div>
+            <div class="track-meta">
+                <div class="track-index-label" id="trackIndexLabel">Sẵn sàng phát tự động</div>
+                <div class="now-playing-title" id="nowPlayingTitle">Chọn một bài hát từ danh sách bên phải</div>
+            </div>
+        </div>
+
+        <!-- BỘ CHỈNH ÂM EQUALIZER 5 DẢI TẦN -->
+        <div class="eq-panel">
+            <div class="eq-header">
+                <span class="eq-title">🎛️ Equalizer (EQ)</span>
+                <div class="eq-controls-top">
+                    <select id="eqPresetSelect" title="Chọn nhanh chế độ âm thanh">
+                        <option value="bolero">Bolero / Trữ tình</option>
+                        <option value="bass">Bass Boost</option>
+                        <option value="podcast">Podcast rõ giọng</option>
+                        <option value="edm">Sôi động / EDM</option>
+                        <option value="flat">Mặc định (Flat)</option>
+                        <option value="custom">Tùy chỉnh</option>
+                    </select>
+                    <button class="eq-toggle-btn" id="eqToggleBtn" title="Bật / Tắt bộ lọc EQ">BẬT</button>
+                </div>
+            </div>
+
+            <div class="eq-sliders-grid" id="eqSlidersGrid">
+                <div class="eq-band">
+                    <span class="eq-db" id="db0">0 dB</span>
+                    <div class="eq-slider-wrap">
+                        <input type="range" class="eq-range" data-band="0" min="-12" max="12" step="0.5" value="0">
+                    </div>
+                    <span class="eq-freq">60Hz</span>
+                </div>
+                <div class="eq-band">
+                    <span class="eq-db" id="db1">0 dB</span>
+                    <div class="eq-slider-wrap">
+                        <input type="range" class="eq-range" data-band="1" min="-12" max="12" step="0.5" value="0">
+                    </div>
+                    <span class="eq-freq">230Hz</span>
+                </div>
+                <div class="eq-band">
+                    <span class="eq-db" id="db2">0 dB</span>
+                    <div class="eq-slider-wrap">
+                        <input type="range" class="eq-range" data-band="2" min="-12" max="12" step="0.5" value="0">
+                    </div>
+                    <span class="eq-freq">910Hz</span>
+                </div>
+                <div class="eq-band">
+                    <span class="eq-db" id="db3">0 dB</span>
+                    <div class="eq-slider-wrap">
+                        <input type="range" class="eq-range" data-band="3" min="-12" max="12" step="0.5" value="0">
+                    </div>
+                    <span class="eq-freq">3.6kHz</span>
+                </div>
+                <div class="eq-band">
+                    <span class="eq-db" id="db4">0 dB</span>
+                    <div class="eq-slider-wrap">
+                        <input type="range" class="eq-range" data-band="4" min="-12" max="12" step="0.5" value="0">
+                    </div>
+                    <span class="eq-freq">12kHz</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thanh tua thời gian -->
+        <div class="progress-section">
+            <input type="range" class="seek-slider" id="seekSlider" min="0" max="100" value="0" step="0.1">
+            <div class="time-row">
+                <span id="currentTimeEl">00:00</span>
+                <span id="durationEl">00:00</span>
+            </div>
+        </div>
+
+        <!-- Bộ nút điều khiển -->
+        <div class="transport-controls">
+            <button class="icon-btn" id="shuffleToggleBtn" title="Bật/tắt phát ngẫu nhiên">🔀</button>
+            <button class="icon-btn" id="prevBtn" title="Bài trước (Mũi tên Trái)">⏮</button>
+            <button class="icon-btn" id="rewindBtn" title="Lùi 10 giây" style="font-size: 0.78rem;">-10s</button>
+            <button class="play-pause-btn" id="playPauseBtn" title="Phát / Tạm dừng (Phím Space)">▶</button>
+            <button class="icon-btn" id="forwardBtn" title="Tua tới 10 giây" style="font-size: 0.78rem;">+10s</button>
+            <button class="icon-btn" id="nextBtn" title="Bài tiếp theo (Mũi tên Phải)">⏭</button>
+            <button class="icon-btn active-mode" id="repeatModeBtn" title="Chế độ chuyển bài: Tự động qua bài tiếp">🔁</button>
+        </div>
+
+        <!-- Âm lượng & Tốc độ -->
+        <div class="audio-settings">
+            <div class="volume-box">
+                <button class="mute-btn" id="muteBtn" title="Tắt/Bật tiếng">🔊</button>
+                <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.02" value="1">
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-secondary);">
+                <span>Tốc độ:</span>
+                <select id="speedSelect" title="Tốc độ phát">
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Hẹn giờ tắt -->
+        <div class="extra-tools">
+            <div class="sleep-timer">
+                <span>⏱ Hẹn giờ tắt:</span>
+                <select id="sleepSelect">
+                    <option value="0">Tắt</option>
+                    <option value="15">15 phút</option>
+                    <option value="30">30 phút</option>
+                    <option value="45">45 phút</option>
+                    <option value="60">60 phút</option>
+                </select>
+                <span id="timerCountdown" style="color: var(--accent); font-weight: 600;"></span>
+            </div>
+            <span id="modeLabel" style="color: var(--accent);">Tự qua bài</span>
+        </div>
+    </div>
+
+    <!-- CỘT PHẢI: DANH SÁCH BÀI HÁT -->
+    <div class="playlist-section">
+        <div class="playlist-header">
+            <div class="search-row">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 Tìm tên bài hát, bolero, podcast... (Nhấn / để tìm)">
+                <button class="icon-btn" id="reloadBtn" title="Làm mới danh sách & token">↻</button>
+            </div>
+            <div class="filter-tabs">
+                <div class="tab-group">
+                    <button class="tab-btn active" data-filter="all">Tất cả</button>
+                    <button class="tab-btn" data-filter="fav">❤️ Yêu thích (<span id="favCount">0</span>)</button>
+                </div>
+                <span class="track-count" id="trackCount">0 bài</span>
+            </div>
+        </div>
+
+        <ul class="playlist-scroll" id="playlistEl">
+            <li class="empty-state">Đang kết nối thư viện Google Drive...</li>
+        </ul>
+    </div>
+</div>
+
+<audio id="audioPlayer"></audio>
+
+<script>
+    // ================= DÁN WEB APP URL CỦA BẠN VÀO ĐÂY =================
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbw_OC5x5I2YkOhb1hAKqNJqR4U2G6V-wAkZOO20cokSDhgmyaBxA43ZFIgxJyhnHhZVaA/exec';
+    // ===================================================================
+
+    let accessToken = '';
+    let tokenFetchedAt = 0;
+    let allTracks = [];
+    let filteredTracks = [];
+    let currentTrackId = null;
+    let currentBlobUrl = null;
+    let currentAbortController = null;
+    let currentFilter = 'all';
+    let isShuffle = false;
+    let repeatMode = 'all';
+    let favorites = loadStorage('drive_audio_favs', []);
+    let isSeeking = false;
+    let sleepTimeout = null;
+    let countdownInterval = null;
+
+    // ===== CẤU HÌNH WEB AUDIO API EQUALIZER =====
+    const EQ_FREQUENCIES = [60, 230, 910, 3600, 12000];
+    const EQ_PRESETS = {
+        flat:    [0, 0, 0, 0, 0],
+        bolero:  [3.5, 2.5, 1.5, 3, 2],      // Bass ấm, giọng hát ngọt & nổi bật
+        bass:    [7.5, 4.5, 0, 0.5, 1.5],    // Tăng lực dải trầm
+        podcast: [-3.5, -1.5, 4, 5, 1.5],    // Cắt ù nền, làm rõ tiếng nói
+        edm:     [6, 3, -1, 2.5, 5.5]        // Chữ V sống động
+    };
+
+    let audioCtx = null;
+    let eqFilters = [];
+    let eqState = loadStorage('drive_audio_eq', {
+        enabled: true,
+        preset: 'bolero',
+        gains: [...EQ_PRESETS.bolero]
+    });
+
+    // DOM Elements
+    const audioPlayer = document.getElementById('audioPlayer');
+    const playlistEl = document.getElementById('playlistEl');
+    const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+    const trackIndexLabel = document.getElementById('trackIndexLabel');
+    const vinylDisc = document.getElementById('vinylDisc');
+    const connectionBadge = document.getElementById('connectionBadge');
+    const trackCount = document.getElementById('trackCount');
+    const favCount = document.getElementById('favCount');
+    const searchInput = document.getElementById('searchInput');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const seekSlider = document.getElementById('seekSlider');
+    const currentTimeEl = document.getElementById('currentTimeEl');
+    const durationEl = document.getElementById('durationEl');
+    const volSlider = document.getElementById('volSlider');
+    const muteBtn = document.getElementById('muteBtn');
+    const speedSelect = document.getElementById('speedSelect');
+    const shuffleToggleBtn = document.getElementById('shuffleToggleBtn');
+    const repeatModeBtn = document.getElementById('repeatModeBtn');
+    const modeLabel = document.getElementById('modeLabel');
+    const sleepSelect = document.getElementById('sleepSelect');
+    const timerCountdown = document.getElementById('timerCountdown');
+    const eqPresetSelect = document.getElementById('eqPresetSelect');
+    const eqToggleBtn = document.getElementById('eqToggleBtn');
+    const eqSlidersGrid = document.getElementById('eqSlidersGrid');
+    const eqRanges = document.querySelectorAll('.eq-range');
+
+    function loadStorage(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+    }
+
+    function saveStorage(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    // Khởi tạo mạch xử lý âm thanh Web Audio API (chạy 1 lần khi bấm Play)
+    function initAudioEngine() {
+        if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+
+            const source = audioCtx.createMediaElementSource(audioPlayer);
+
+            // Tạo 5 bộ lọc dải tần
+            eqFilters = EQ_FREQUENCIES.map((freq, i) => {
+                const filter = audioCtx.createBiquadFilter();
+                if (i === 0) filter.type = 'lowshelf';
+                else if (i === EQ_FREQUENCIES.length - 1) filter.type = 'highshelf';
+                else filter.type = 'peaking';
+
+                filter.frequency.value = freq;
+                filter.Q.value = 1.1;
+                filter.gain.value = eqState.enabled ? eqState.gains[i] : 0;
+                return filter;
+            });
+
+            // Bộ nén nhẹ chống vỡ/rè tiếng khi tăng Bass cao
+            const compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -8;
+            compressor.knee.value = 18;
+            compressor.ratio.value = 4;
+            compressor.attack.value = 0.005;
+            compressor.release.value = 0.15;
+
+            // Nối chuỗi: Nguồn -> 5 băng EQ -> Chống rè -> Loa
+            let prevNode = source;
+            eqFilters.forEach(filter => {
+                prevNode.connect(filter);
+                prevNode = filter;
+            });
+            prevNode.connect(compressor);
+            compressor.connect(audioCtx.destination);
+        }
+
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+
+    // Áp dụng thông số EQ lên giao diện và mạch âm thanh
+    function applyEQ() {
+        eqPresetSelect.value = eqState.preset;
+        eqToggleBtn.textContent = eqState.enabled ? 'BẬT' : 'TẮT';
+        eqToggleBtn.classList.toggle('off', !eqState.enabled);
+        eqSlidersGrid.classList.toggle('disabled', !eqState.enabled);
+
+        eqState.gains.forEach((val, i) => {
+            eqRanges[i].value = val;
+            document.getElementById(`db${i}`).textContent = `${val > 0 ? '+' : ''}${val} dB`;
+            if (eqFilters[i]) {
+                eqFilters[i].gain.setTargetAtTime(
+                    eqState.enabled ? val : 0,
+                    audioCtx ? audioCtx.currentTime : 0,
+                    0.02
+                );
+            }
+        });
+        saveStorage('drive_audio_eq', eqState);
+    }
+
+    // Sự kiện thay đổi Preset EQ
+    eqPresetSelect.addEventListener('change', () => {
+        const selected = eqPresetSelect.value;
+        eqState.preset = selected;
+        if (EQ_PRESETS[selected]) {
+            eqState.gains = [...EQ_PRESETS[selected]];
+        }
+        eqState.enabled = true;
+        applyEQ();
+    });
+
+    // Sự kiện Bật / Tắt EQ
+    eqToggleBtn.addEventListener('click', () => {
+        eqState.enabled = !eqState.enabled;
+        applyEQ();
+    });
+
+    // Sự kiện kéo từng thanh gạt EQ
+    eqRanges.forEach(slider => {
+        slider.addEventListener('input', () => {
+            const idx = parseInt(slider.dataset.band, 10);
+            eqState.gains[idx] = parseFloat(slider.value);
+            eqState.preset = 'custom';
+            applyEQ();
+        });
+    });
+
+    // Khởi tạo giao diện EQ ban đầu
+    applyEQ();
+
+    function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '00:00';
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = Math.floor(sec % 60);
+        if (h > 0) return `${h}:${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+        return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // Tải danh sách + Token từ Apps Script
+    async function fetchLibrary(silentRefresh = false) {
+        if (!silentRefresh) connectionBadge.textContent = 'Đang đồng bộ...';
+        try {
+            const res = await fetch(WEB_APP_URL);
+            const data = await res.json();
+
+            accessToken = data.token;
+            tokenFetchedAt = Date.now();
+
+            if (!silentRefresh) {
+                allTracks = (data.files || []).sort((a, b) =>
+                    a.name.localeCompare(b.name, 'vi', { numeric: true, sensitivity: 'base' })
+                );
+                connectionBadge.textContent = `● Sẵn sàng (${allTracks.length})`;
+                connectionBadge.style.color = '#10b981';
+                favCount.textContent = favorites.length;
+                applyFilters();
+            }
+            return true;
+        } catch (err) {
+            connectionBadge.textContent = 'Lỗi kết nối';
+            connectionBadge.style.color = '#f43f5e';
+            if (!silentRefresh) {
+                playlistEl.innerHTML = `<li class="empty-state">❌ Không tải được dữ liệu. Hãy kiểm tra lại WEB_APP_URL.</li>`;
+            }
+            return false;
+        }
+    }
+
+    function applyFilters() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        filteredTracks = allTracks.filter(track => {
+            const matchKeyword = track.name.toLowerCase().includes(keyword);
+            const matchTab = currentFilter === 'all' || favorites.includes(track.id);
+            return matchKeyword && matchTab;
+        });
+        trackCount.textContent = `${filteredTracks.length} bài`;
+        renderPlaylist();
+    }
+
+    function renderPlaylist() {
+        if (!filteredTracks.length) {
+            playlistEl.innerHTML = `<li class="empty-state">Không tìm thấy bài hát phù hợp.</li>`;
+            return;
+        }
+
+        playlistEl.innerHTML = '';
+        filteredTracks.forEach((track, idx) => {
+            const isLiked = favorites.includes(track.id);
+            const isActive = track.id === currentTrackId;
+
+            const li = document.createElement('li');
+            li.className = `track-item ${isActive ? 'active' : ''}`;
+            li.innerHTML = `
+                <span class="track-num">${isActive ? '▶' : idx + 1}</span>
+                <span class="track-name" title="${track.name}">${track.name}</span>
+                <button class="fav-icon-btn ${isLiked ? 'liked' : ''}" title="Yêu thích">${isLiked ? '♥' : '♡'}</button>
+            `;
+
+            li.addEventListener('click', (e) => {
+                if (e.target.closest('.fav-icon-btn')) return;
+                playTrackById(track.id);
+            });
+
+            li.querySelector('.fav-icon-btn').addEventListener('click', () => {
+                toggleFavorite(track.id);
+            });
+
+            playlistEl.appendChild(li);
+        });
+    }
+
+    // Phát nhạc qua Drive API v3 + Header Authorization
+    async function playTrackById(id, retried = false) {
+        const track = allTracks.find(t => t.id === id);
+        if (!track) return;
+
+        initAudioEngine();
+
+        if (currentAbortController) currentAbortController.abort();
+        currentAbortController = new AbortController();
+        const signal = currentAbortController.signal;
+
+        audioPlayer.pause();
+        if (currentBlobUrl) {
+            URL.revokeObjectURL(currentBlobUrl);
+            currentBlobUrl = null;
+        }
+
+        currentTrackId = track.id;
+        const idxInFiltered = filteredTracks.findIndex(t => t.id === id);
+
+        nowPlayingTitle.textContent = track.name;
+        trackIndexLabel.textContent = '⏳ Đang tải âm thanh...';
+        seekSlider.value = 0;
+        currentTimeEl.textContent = '00:00';
+        durationEl.textContent = '--:--';
+        renderPlaylist();
+
+        if (Date.now() - tokenFetchedAt > 45 * 60 * 1000) {
+            await fetchLibrary(true);
+        }
+
+        try {
+            const response = await fetch(
+                `https://www.googleapis.com/drive/v3/files/${track.id}?alt=media`,
+                {
+                    headers: { 'Authorization': `Bearer ${accessToken}` },
+                    signal: signal
+                }
+            );
+
+            if (response.status === 401 && !retried) {
+                const ok = await fetchLibrary(true);
+                if (ok) return playTrackById(id, true);
+            }
+
+            if (!response.ok) throw new Error(`Mã lỗi ${response.status}`);
+
+            const contentLength = response.headers.get('content-length');
+            let blob;
+
+            if (contentLength && response.body) {
+                const total = parseInt(contentLength, 10);
+                let loaded = 0;
+                const reader = response.body.getReader();
+                const chunks = [];
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    loaded += value.length;
+                    const percent = Math.round((loaded / total) * 100);
+                    trackIndexLabel.textContent = `⏳ Đang tải âm thanh... ${percent}%`;
+                }
+                const mimeType = response.headers.get('content-type') || 'audio/mpeg';
+                blob = new Blob(chunks, { type: mimeType });
+            } else {
+                blob = await response.blob();
+            }
+
+            currentBlobUrl = URL.createObjectURL(blob);
+            audioPlayer.src = currentBlobUrl;
+            audioPlayer.playbackRate = parseFloat(speedSelect.value);
+
+            await audioPlayer.play();
+
+            trackIndexLabel.textContent = idxInFiltered !== -1
+                ? `Đang phát bài #${idxInFiltered + 1} / ${filteredTracks.length}`
+                : 'Đang phát';
+
+        } catch (err) {
+            if (err.name === 'AbortError') return;
+            trackIndexLabel.textContent = `⚠️ Lỗi phát nhạc (${err.message})`;
+        }
+    }
+
+    function playNextOrPrev(step) {
+        if (!filteredTracks.length) return;
+
+        if (isShuffle && step > 0 && filteredTracks.length > 1) {
+            let randomIdx;
+            do {
+                randomIdx = Math.floor(Math.random() * filteredTracks.length);
+            } while (filteredTracks[randomIdx].id === currentTrackId);
+            playTrackById(filteredTracks[randomIdx].id);
+            return;
+        }
+
+        let idx = filteredTracks.findIndex(t => t.id === currentTrackId);
+        idx = idx === -1 ? 0 : (idx + step + filteredTracks.length) % filteredTracks.length;
+        playTrackById(filteredTracks[idx].id);
+    }
+
+    audioPlayer.addEventListener('play', () => {
+        playPauseBtn.textContent = '⏸';
+        vinylDisc.classList.add('spinning');
+    });
+
+    audioPlayer.addEventListener('pause', () => {
+        playPauseBtn.textContent = '▶';
+        vinylDisc.classList.remove('spinning');
+    });
+
+    audioPlayer.addEventListener('loadedmetadata', () => {
+        durationEl.textContent = formatTime(audioPlayer.duration);
+        seekSlider.max = audioPlayer.duration || 100;
+    });
+
+    audioPlayer.addEventListener('timeupdate', () => {
+        if (!isSeeking && isFinite(audioPlayer.duration)) {
+            seekSlider.value = audioPlayer.currentTime;
+            currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+        }
+    });
+
+    audioPlayer.addEventListener('ended', () => {
+        if (repeatMode === 'one') {
+            audioPlayer.currentTime = 0;
+            audioPlayer.play();
+        } else if (repeatMode === 'all') {
+            playNextOrPrev(1);
+        }
+    });
+
+    seekSlider.addEventListener('input', () => {
+        isSeeking = true;
+        currentTimeEl.textContent = formatTime(seekSlider.value);
+    });
+
+    seekSlider.addEventListener('change', () => {
+        audioPlayer.currentTime = seekSlider.value;
+        isSeeking = false;
+    });
+
+    playPauseBtn.onclick = () => {
+        initAudioEngine();
+        if (!currentTrackId && filteredTracks.length) {
+            playTrackById(filteredTracks[0].id);
+            return;
+        }
+        if (audioPlayer.paused) audioPlayer.play();
+        else audioPlayer.pause();
+    };
+
+    document.getElementById('prevBtn').onclick = () => playNextOrPrev(-1);
+    document.getElementById('nextBtn').onclick = () => playNextOrPrev(1);
+    document.getElementById('rewindBtn').onclick = () => { audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 10); };
+    document.getElementById('forwardBtn').onclick = () => { audioPlayer.currentTime = Math.min(audioPlayer.duration || 0, audioPlayer.currentTime + 10); };
+
+    shuffleToggleBtn.onclick = () => {
+        isShuffle = !isShuffle;
+        shuffleToggleBtn.classList.toggle('active-mode', isShuffle);
+    };
+
+    repeatModeBtn.onclick = () => {
+        if (repeatMode === 'all') {
+            repeatMode = 'one';
+            repeatModeBtn.textContent = '🔂';
+            repeatModeBtn.classList.add('active-mode');
+            modeLabel.textContent = 'Lặp lại 1 bài';
+        } else if (repeatMode === 'one') {
+            repeatMode = 'off';
+            repeatModeBtn.textContent = '➡️';
+            repeatModeBtn.classList.remove('active-mode');
+            modeLabel.textContent = 'Hết bài thì dừng';
+        } else {
+            repeatMode = 'all';
+            repeatModeBtn.textContent = '🔁';
+            repeatModeBtn.classList.add('active-mode');
+            modeLabel.textContent = 'Tự qua bài';
+        }
+    };
+
+    volSlider.addEventListener('input', () => {
+        audioPlayer.volume = volSlider.value;
+        muteBtn.textContent = audioPlayer.volume == 0 ? '🔇' : '🔊';
+    });
+
+    muteBtn.onclick = () => {
+        audioPlayer.muted = !audioPlayer.muted;
+        muteBtn.textContent = audioPlayer.muted ? '🔇' : '🔊';
+    };
+
+    speedSelect.addEventListener('change', () => {
+        audioPlayer.playbackRate = parseFloat(speedSelect.value);
+    });
+
+    function toggleFavorite(id) {
+        favorites = favorites.includes(id)
+            ? favorites.filter(item => item !== id)
+            : [...favorites, id];
+        saveStorage('drive_audio_favs', favorites);
+        favCount.textContent = favorites.length;
+        applyFilters();
+    }
+
+    sleepSelect.addEventListener('change', () => {
+        clearTimeout(sleepTimeout);
+        clearInterval(countdownInterval);
+        timerCountdown.textContent = '';
+
+        const minutes = parseInt(sleepSelect.value, 10);
+        if (!minutes) return;
+
+        let remainingSeconds = minutes * 60;
+        countdownInterval = setInterval(() => {
+            remainingSeconds--;
+            const m = Math.floor(remainingSeconds / 60);
+            const s = remainingSeconds % 60;
+            timerCountdown.textContent = `(${m}:${s < 10 ? '0' : ''}${s})`;
+            if (remainingSeconds <= 0) clearInterval(countdownInterval);
+        }, 1000);
+
+        sleepTimeout = setTimeout(() => {
+            audioPlayer.pause();
+            trackIndexLabel.textContent = '💤 Đã dừng theo hẹn giờ';
+            sleepSelect.value = '0';
+            timerCountdown.textContent = '';
+        }, minutes * 60 * 1000);
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+    document.getElementById('reloadBtn').onclick = () => fetchLibrary(false);
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentFilter = btn.dataset.filter;
+            applyFilters();
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (document.activeElement === searchInput) return;
+        if (e.code === 'Space') {
+            e.preventDefault();
+            playPauseBtn.click();
+        } else if (e.key === 'ArrowRight') {
+            playNextOrPrev(1);
+        } else if (e.key === 'ArrowLeft') {
+            playNextOrPrev(-1);
+        } else if (e.key === '/') {
+            e.preventDefault();
+            searchInput.focus();
+        }
+    });
+
+    fetchLibrary();
+</script>
+
+</body>
+</html>
