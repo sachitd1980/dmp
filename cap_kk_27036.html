@@ -1,0 +1,3675 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Mô hình 3D Hệ thống M&amp;E + HVAC — Nhà phố 4 Tầng + Tum</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora Surfaces */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semantic & Focus */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Data Series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* M&E + HVAC Layer Tokens */
+      --mep-cold: #2f88ff;
+      --mep-hot: #ff5a2f;
+      --mep-blackwater: #9c6635;
+      --mep-greywater: #8c9aa8;
+      --mep-rain: #5899b8;
+      --mep-elec: #f2c94c;
+      --mep-copper: #d98245;
+      --mep-condensate: #56ccf2;
+      --mep-elv: #b47cff;
+      --mep-cam: #2dd4bf;
+      --mep-ground: #d4af37;
+      --mep-fresh: #3ce67a;
+
+      /* Fonts */
+      --font-headline: 'Be Vietnam Pro', 'Instrument Sans', sans-serif;
+      --font-body: 'Be Vietnam Pro', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type Scale (Focused Tool) */
+      --display-size: clamp(1.45rem, 1.15rem + 1vw, 1.9rem);
+      --headline-size: clamp(1.15rem, 1.02rem + 0.45vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 0.975rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --canvas-backdrop: radial-gradient(circle at 50% 35%, #16252b 0%, #0c1214 78%);
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.04em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --warning-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --fresh-tint: color-mix(in srgb, var(--mep-fresh) 14%, transparent);
+      --overlay-bg: color-mix(in srgb, var(--background) 84%, transparent);
+      --panel-glass: color-mix(in srgb, var(--surface-container-low) 92%, transparent);
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-md) var(--space-lg) var(--space-2xl);
+      max-width: 1480px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .app-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .app-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 68ch;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background-color: var(--surface-container-high);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background-color: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+    .btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Main Workstation Grid */
+    .workstation {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Control Rail */
+    .control-rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Segmented & Toggle Controls */
+    .segmented-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+    .seg-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 0;
+      border-radius: var(--rounded);
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container);
+    }
+    .seg-btn.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+
+    .floor-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .floor-pill {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .floor-pill:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+    .floor-pill.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Exploded Slider */
+    .well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .slider-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .mono-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    /* Quick Switches */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      border: var(--hairline);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .switch-row:hover {
+      background-color: var(--surface-container-high);
+    }
+    .switch-info {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--body-size);
+    }
+    .switch-badge {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .switch-state {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .switch-row.is-on .switch-state {
+      background-color: var(--sage-tint);
+      color: var(--tertiary);
+    }
+
+    /* Xiaomi Option Switcher */
+    .xiaomi-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+    .xiaomi-opt {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background-color: var(--background);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .xiaomi-opt:hover {
+      background-color: var(--surface-container-high);
+    }
+    .xiaomi-opt.is-selected {
+      background-color: var(--fresh-tint);
+      box-shadow: inset 0 0 0 1px var(--mep-fresh);
+    }
+    .xiaomi-opt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .xiaomi-opt-title {
+      font-weight: 600;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+    .xiaomi-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+    .xiaomi-opt.is-selected .xiaomi-tag {
+      background-color: var(--mep-fresh);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+    .xiaomi-opt-meta {
+      margin: 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Layer Filter List */
+    .layer-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      border: var(--hairline);
+      cursor: pointer;
+      min-height: 44px;
+      text-align: left;
+      width: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .layer-item:hover {
+      background-color: var(--surface-container-high);
+    }
+    .layer-item.is-off {
+      opacity: 0.52;
+    }
+    .layer-left {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .layer-swatches {
+      display: flex;
+      gap: 3px;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .layer-name {
+      display: block;
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .layer-spec {
+      display: block;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .layer-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--sage-tint);
+      color: var(--tertiary);
+      flex-shrink: 0;
+    }
+    .layer-item.is-off .layer-pill {
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    /* 3D Viewport Stage */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .viewport-card {
+      position: relative;
+      background: var(--canvas-backdrop);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      min-height: 660px;
+      height: clamp(580px, 74vh, 840px);
+    }
+    #viewport-3d {
+      width: 100%;
+      height: 100%;
+      min-height: 580px;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #viewport-3d:active {
+      cursor: grabbing;
+    }
+
+    /* Camera Presets Bar */
+    .cam-toolbar {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .cam-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      pointer-events: auto;
+      background-color: var(--panel-glass);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+    .cam-btn {
+      min-height: 34px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 0;
+      border-radius: var(--rounded);
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .cam-btn:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .cam-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+
+    /* Bottom Viewport HUD */
+    .viewport-hud {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .hud-chip {
+      pointer-events: auto;
+      background-color: var(--panel-glass);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .hud-chip strong {
+      color: var(--on-surface);
+    }
+
+    /* 3D Dimension Callouts Overlay */
+    .callouts-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+    .callout-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--panel-glass);
+      border: var(--hairline-strong);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .callout-pin.callout-accent {
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      background-color: var(--primary-container);
+    }
+
+    /* Hover Tooltip */
+    .hover-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 8;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-high);
+      border: var(--hairline-strong);
+      color: var(--on-surface);
+      font-size: var(--label-size);
+      max-width: 260px;
+      display: none;
+    }
+
+    /* Click-to-Inspect Drawer */
+    .inspect-drawer {
+      position: absolute;
+      top: 66px;
+      right: var(--space-md);
+      width: min(340px, calc(100% - 2rem));
+      max-height: calc(100% - 130px);
+      overflow-y: auto;
+      background-color: var(--panel-glass);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .inspect-drawer.is-collapsed {
+      opacity: 0;
+      transform: translateX(16px);
+      pointer-events: none;
+    }
+    .inspect-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .inspect-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .inspect-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-xs);
+    }
+    .inspect-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+      border-bottom: var(--hairline);
+      font-size: var(--label-size);
+    }
+    .inspect-key {
+      color: var(--on-surface-variant);
+    }
+    .inspect-val {
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      text-align: right;
+    }
+    .inspect-note {
+      margin: 0;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      border: var(--hairline);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Quick Telemetry Strip under 3D */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    /* Lower Engineering Sections */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+    .section-lede {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+    }
+
+    /* Xiaomi Comparison Grid */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    table.spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+    .spec-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: var(--hairline-strong);
+    }
+    .spec-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    .spec-table td.num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .col-highlight {
+      background-color: var(--fresh-tint);
+    }
+
+    .status-chip {
+      display: inline-block;
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .chip-warn {
+      background: var(--warning-tint);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 35%, transparent);
+    }
+
+    /* A6 Electrical Schematic */
+    .a6-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .schematic-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .a6-svg {
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+      display: block;
+    }
+    .a6-node {
+      cursor: pointer;
+    }
+    .a6-node rect.node-box {
+      transition: fill var(--dur-micro) var(--ease-out), stroke var(--dur-micro) var(--ease-out);
+    }
+    .a6-node:hover rect.node-box {
+      fill: var(--surface-container-high);
+      stroke: var(--primary);
+    }
+    .a6-node.is-selected rect.node-box {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+
+    /* Modal for A6 Expanded View */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--overlay-bg);
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-lg);
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    .modal-panel {
+      width: min(1160px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel-gradient);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Responsive Breakpoints */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 420px) {
+      .floor-pills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 1080px) {
+      .workstation {
+        grid-template-columns: 1fr;
+      }
+      .comparison-grid,
+      .a6-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .viewport-card {
+        min-height: 480px;
+        height: 62vh;
+      }
+      #viewport-3d {
+        min-height: 480px;
+      }
+      .inspect-drawer {
+        top: auto;
+        bottom: var(--space-sm);
+        right: var(--space-sm);
+        left: var(--space-sm);
+        width: auto;
+        max-height: 55%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="title-block">
+        <p class="data-label">BIM / M&amp;E + HVAC · NHÀ PHỐ 5.0M × 16.0M · 4 TẦNG + 1 TẦNG TUM / MÁI</p>
+        <h1 class="app-title">Hệ thống Điện – Nước – Điều hòa &amp; Cấp Khí Tươi 3D</h1>
+        <p class="app-subtitle">Mô hình kỹ thuật tương tác xuyên tường X-Ray, tách tầng dọc, mô phỏng dòng chảy thủy lực – oxy áp suất dương và sơ đồ nguyên lý điện tổng A6.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" onclick="openA6Modal()">
+          <i data-lucide="zap" class="btn-icon" aria-hidden="true"></i>
+          <span>Sơ đồ điện A6</span>
+        </button>
+        <button type="button" class="btn" onclick="scrollToSection('sec-xiaomi')">
+          <i data-lucide="wind" class="btn-icon" aria-hidden="true"></i>
+          <span>So sánh Xiaomi Khí tươi</span>
+        </button>
+        <button type="button" class="btn btn-primary" onclick="resetWorkspaceView()">
+          <i data-lucide="rotate-ccw" class="btn-icon" aria-hidden="true"></i>
+          <span>Đặt lại góc nhìn</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3D WORKSTATION -->
+    <main class="workstation">
+      <!-- LEFT CONTROL RAIL -->
+      <aside class="control-rail" aria-label="Bảng điều khiển mô hình 3D">
+        <!-- 1. Chế độ quan sát 3D -->
+        <section class="panel card-wrapper">
+          <div class="panel-head">
+            <h2 class="panel-title">Quan sát &amp; Tách tầng</h2>
+            <span class="data-label" id="active-mode-badge">X-RAY: BẬT</span>
+          </div>
+
+          <div>
+            <p class="data-label" style="margin-bottom: var(--space-xs);">Chế độ kết cấu tường &amp; sàn</p>
+            <div class="segmented-row" role="group" aria-label="Chế độ hiển thị vỏ kiến trúc">
+              <button type="button" class="seg-btn" id="mode-solid" onclick="setArchMode('solid')">Đặc (Solid)</button>
+              <button type="button" class="seg-btn is-active" id="mode-xray" onclick="setArchMode('xray')">X-Ray</button>
+              <button type="button" class="seg-btn" id="mode-wire" onclick="setArchMode('wire')">Khung dây</button>
+            </div>
+          </div>
+
+          <div class="well">
+            <div class="slider-head">
+              <label for="slider-explode" class="slider-label">Tách tầng dọc (Exploded View)</label>
+              <span class="mono-val" id="explode-val-text">35% (+1.05m/tầng)</span>
+            </div>
+            <input type="range" id="slider-explode" min="0" max="100" step="1" value="35" oninput="syncExplodeFromSlider(this.value)">
+            <div class="segmented-row">
+              <button type="button" class="seg-btn" onclick="setExplodePreset(0)">Gộp chuẩn</button>
+              <button type="button" class="seg-btn" onclick="setExplodePreset(35)">Tách vừa</button>
+              <button type="button" class="seg-btn" onclick="setExplodePreset(100)">Tách tối đa</button>
+            </div>
+          </div>
+
+          <div>
+            <p class="data-label" style="margin-bottom: var(--space-xs);">Cô lập theo tầng</p>
+            <div class="floor-pills" role="group" aria-label="Chọn tầng hiển thị">
+              <button type="button" class="floor-pill is-active" id="fl-btn-all" onclick="setFloorFocus('all')">Tất cả</button>
+              <button type="button" class="floor-pill" id="fl-btn-0" onclick="setFloorFocus(0)">Tầng 1</button>
+              <button type="button" class="floor-pill" id="fl-btn-1" onclick="setFloorFocus(1)">Tầng 2</button>
+              <button type="button" class="floor-pill" id="fl-btn-2" onclick="setFloorFocus(2)">Tầng 3</button>
+              <button type="button" class="floor-pill" id="fl-btn-3" onclick="setFloorFocus(3)">Tầng 4</button>
+              <button type="button" class="floor-pill" id="fl-btn-4" onclick="setFloorFocus(4)">Tum / Mái</button>
+            </div>
+          </div>
+
+          <div class="toggle-list">
+            <button type="button" class="switch-row is-on" id="btn-toggle-flow" onclick="toggleFlowAnimation()">
+              <span class="switch-info">
+                <span class="switch-badge" style="background-color: var(--primary);"></span>
+                <span>Mô phỏng dòng chảy &amp; luồng khí</span>
+              </span>
+              <span class="switch-state" id="flow-state-label">ĐANG CHẠY</span>
+            </button>
+            <button type="button" class="switch-row is-on" id="btn-toggle-callouts" onclick="toggleCallouts()">
+              <span class="switch-info">
+                <span class="switch-badge" style="background-color: var(--warning);"></span>
+                <span>Ghi chú kích thước 3D</span>
+              </span>
+              <span class="switch-state" id="callouts-state-label">HIỆN</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Hệ thống Cấp Khí Tươi Xiaomi -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Cấp Khí Tươi Xiaomi (HVAC)</h2>
+            <span class="status-chip">2 PHƯƠNG ÁN</span>
+          </div>
+          <div class="xiaomi-cards" role="group" aria-label="Chuyển đổi phương án cấp khí tươi Xiaomi">
+            <button type="button" class="xiaomi-opt" id="xiaomi-opt-pa1" onclick="setXiaomiMode('pa1')">
+              <div class="xiaomi-opt-head">
+                <span class="xiaomi-opt-title">PA1: Xiaomi Mate A1</span>
+                <span class="xiaomi-tag">150 m³/h</span>
+              </div>
+              <p class="xiaomi-opt-meta">Cục bộ phân tán 5 phòng ngủ · Độ ồn 38.8 dB · HEPA H11 · Khử Formaldehyde 98% · Không đục dầm sàn.</p>
+            </button>
+            <button type="button" class="xiaomi-opt is-selected" id="xiaomi-opt-pa2" onclick="setXiaomiMode('pa2')">
+              <div class="xiaomi-opt-head">
+                <span class="xiaomi-opt-title">PA2: Lomediqi DTH-A03</span>
+                <span class="xiaomi-tag">450 m³/h</span>
+              </div>
+              <p class="xiaomi-opt-meta">Bán trung tâm áp suất dương (tuần hoàn 600 m³/h) · Sưởi PTC 1500W · HEPA H12 · Ống gió D110/D150 + van 1 chiều.</p>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. 7 Lớp Kỹ thuật M&E -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">7 Lớp Kỹ thuật M&amp;E</h2>
+            <div style="display: flex; gap: var(--space-xs);">
+              <button type="button" class="btn btn-compact" onclick="setAllLayers(true)">Bật hết</button>
+              <button type="button" class="btn btn-compact" onclick="setAllLayers(false)">Tắt hết</button>
+            </div>
+          </div>
+          <div class="toggle-list" id="layer-filters-list">
+            <button type="button" class="layer-item" id="layer-btn-water" onclick="toggleLayer('water')">
+              <span class="layer-left">
+                <span class="layer-swatches">
+                  <span class="swatch" style="background-color: var(--mep-cold);" title="Nước lạnh"></span>
+                  <span class="swatch" style="background-color: var(--mep-hot);" title="Nước nóng"></span>
+                </span>
+                <span>
+                  <span class="layer-name">Lớp 1: Cấp nước Lạnh &amp; Nóng</span>
+                  <span class="layer-spec">PPR D20, D25, D32 · Bồn Inox &amp; Thái Dương Năng</span>
+                </span>
+              </span>
+              <span class="layer-pill" id="layer-state-water">BẬT</span>
+            </button>
+
+            <button type="button" class="layer-item" id="layer-btn-drain" onclick="toggleLayer('drain')">
+              <span class="layer-left">
+                <span class="layer-swatches">
+                  <span class="swatch" style="background-color: var(--mep-blackwater);" title="Thoát phân"></span>
+                  <span class="swatch" style="background-color: var(--mep-greywater);" title="Thoát sinh hoạt"></span>
+                </span>
+                <span>
+                  <span class="layer-name">Lớp 2: Thoát nước &amp; Thông hơi</span>
+                  <span class="layer-spec">PVC D90, D114 (i=2%) · Thoát sàn/mưa &amp; hơi D60</span>
+                </span>
+              </span>
+              <span class="layer-pill" id="layer-state-drain">BẬT</span>
+            </button>
+
+            <button type="button" class="layer-item" id="layer-btn-elec" onclick="toggleLayer('elec')">
+              <span class="layer-left">
+                <span class="layer-swatches">
+                  <span class="swatch" style="background-color: var(--mep-elec);" title="Điện nguồn"></span>
+                </span>
+                <span>
+                  <span class="layer-name">Lớp 3: Điện nguồn &amp; Chiếu sáng</span>
+                  <span class="layer-spec">Ống luồn PVC âm · Dây CV 1.5 / 2.5 / 4.0mm²</span>
+                </span>
+              </span>
+              <span class="layer-pill" id="layer-state-elec">BẬT</span>
+            </button>
+
+            <button type="button" class="layer-item" id="layer-btn-hvac" onclick="toggleLayer('hvac')">
+              <span class="layer-left">
+                <span class="layer-swatches">
+                  <span class="swatch" style="background-color: var(--mep-copper);" title="Ống đồng"></span>
+                  <span class="swatch" style="background-color: var(--mep-condensate);" title="Nước ngưng"></span>
+                </span>
+                <span>
+                  <span class="layer-name">Lớp 4: Điều hòa &amp; Nước ngưng</span>
+                  <span class="layer-spec">Ống đồng bảo ôn · Thoát ngưng PVC D21/D27</span>
+                </span>
+              </span>
+              <span class="layer-pill" id="layer-state-hvac">BẬT</span>
+            </button>
+
+            <button type="button" class="layer-item" id="layer-btn-elv" onclick="toggleLayer('elv')">
+              <span class="layer-left">
+                <span class="layer-swatches">
+                  <span class="swatch" style="background-color: var(--mep-elv);" title="LAN Cat6"></span>
+                  <span class="swatch" style="background-color: var(--mep-cam);" title="Camera"></span>
+                </span>
+                <span>
+                  <span class="layer-name">Lớp 5: Điện nhẹ, LAN Cat6 &amp; Camera</span>
+                  <span class="layer-spec">Router tổng T1 · Wi-Fi Mesh · Camera IP an ninh</span>
+                </span>
+              </span>
+              <span class="layer-pill" id="layer-state-elv">BẬT</span>
+            </button>
+
+            <button type="button" class="layer-item" id="layer-btn-ground" onclick="toggleLayer('ground')">
+              <span class="layer-left">
+                <span class="layer-swatches">
+                  <span class="swatch" style="background-color: var(--mep-ground);" title="Tiếp địa &amp; chống sét"></span>
+                </span>
+                <span>
+                  <span class="layer-name">Lớp 6: Tiếp địa &amp; Chống sét</span>
+                  <span class="layer-spec">Kim thu sét mái · Dây thoát sét · Cọc đồng 2.4m</span>
+                </span>
+              </span>
+              <span class="layer-pill" id="layer-state-ground">BẬT</span>
+            </button>
+
+            <button type="button" class="layer-item" id="layer-btn-fresh" onclick="toggleLayer('fresh')">
+              <span class="layer-left">
+                <span class="layer-swatches">
+                  <span class="swatch" style="background-color: var(--mep-fresh);" title="Cấp khí tươi Xiaomi"></span>
+                </span>
+                <span>
+                  <span class="layer-name">Lớp 7: Cấp Khí Tươi Xiaomi</span>
+                  <span class="layer-spec">Ống gió tươi · Miệng khuếch tán · Luồng Oxy</span>
+                </span>
+              </span>
+              <span class="layer-pill" id="layer-state-fresh">BẬT</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- RIGHT 3D VIEWPORT & TELEMETRY -->
+      <div class="stage-column">
+        <div class="viewport-card" id="viewport-wrapper">
+          <canvas id="viewport-3d" aria-label="Khung nhìn 3D hệ thống điện nước điều hòa và cấp khí tươi nhà phố 4 tầng 1 tum"></canvas>
+
+          <!-- Camera Angle Presets -->
+          <div class="cam-toolbar">
+            <div class="cam-group" role="group" aria-label="Góc camera nhanh">
+              <button type="button" class="cam-btn is-active" id="cam-iso" onclick="setCameraPreset('iso')">Phối cảnh 3/4</button>
+              <button type="button" class="cam-btn" id="cam-front" onclick="setCameraPreset('front')">Mặt tiền (+Z)</button>
+              <button type="button" class="cam-btn" id="cam-side" onclick="setCameraPreset('side')">Mặt cắt trục (+X)</button>
+              <button type="button" class="cam-btn" id="cam-shaft" onclick="setCameraPreset('shaft')">Hộp kỹ thuật M&amp;E</button>
+              <button type="button" class="cam-btn" id="cam-roof" onclick="setCameraPreset('roof')">Tầng Tum / Mái</button>
+              <button type="button" class="cam-btn" id="cam-top" onclick="setCameraPreset('top')">Mặt bằng</button>
+            </div>
+            <div class="cam-group">
+              <button type="button" class="cam-btn" onclick="openInspectDefault()">Thông số mẫu</button>
+            </div>
+          </div>
+
+          <!-- 3D Projected Dimension Callouts -->
+          <div class="callouts-layer" id="callouts-layer" aria-hidden="true"></div>
+
+          <!-- Hover Quick Tooltip -->
+          <div class="hover-tooltip" id="hover-tooltip"></div>
+
+          <!-- Click-to-Inspect Drawer -->
+          <aside class="inspect-drawer is-collapsed" id="inspect-drawer" aria-label="Thông số kỹ thuật đối tượng 3D">
+            <div class="inspect-head">
+              <div>
+                <p class="data-label" id="inspect-layer-tag">TRA CỨU KỸ THUẬT</p>
+                <h3 class="inspect-title" id="inspect-title">Nhấp vào ống hoặc thiết bị</h3>
+              </div>
+              <button type="button" class="btn btn-compact" onclick="closeInspectDrawer()" aria-label="Đóng bảng thông số">Đóng</button>
+            </div>
+            <div class="inspect-grid" id="inspect-specs"></div>
+            <p class="inspect-note" id="inspect-note">Nhấp trực tiếp vào bất kỳ đường ống nước, hộp kỹ thuật, máy cấp khí tươi Xiaomi, tủ điện tầng, dàn nóng hoặc Thái Dương Năng trong không gian 3D để tra cứu thông số vật liệu, đường kính và tiêu chuẩn thi công.</p>
+          </aside>
+
+          <!-- Bottom HUD -->
+          <div class="viewport-hud">
+            <div class="hud-chip" id="hud-status">
+              <strong>Trạng thái:</strong> X-Ray · Tách tầng 35% · Khí tươi PA2 (Lomediqi DTH-A03)
+            </div>
+            <div class="hud-chip">
+              Kéo trái: Xoay 360° · Cuộn: Thu/phóng · Kéo phải / Shift+Kéo: Di chuyển · Nhấp: Xem thông số
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Engineering Telemetry Strip -->
+        <div class="telemetry-strip">
+          <div class="metric-tile">
+            <p class="data-label">Tổng diện tích sàn &amp; Mái</p>
+            <p class="metric-value">345 m²</p>
+            <p class="metric-delta">5.0m × 16.0m · 4 tầng + Tum 22m²</p>
+          </div>
+          <div class="metric-tile">
+            <p class="data-label">Cấp nước &amp; Thoát trục chính</p>
+            <p class="metric-value">PPR D32 / PVC D114</p>
+            <p class="metric-delta">Bồn Inox 2.000L · TDN 200L · Độ dốc i = 2%</p>
+          </div>
+          <div class="metric-tile">
+            <p class="data-label">Tổng công suất nguồn A6</p>
+            <p class="metric-value">MCCB 50A · 11.0 kW</p>
+            <p class="metric-delta">RCBO 30mA từng tầng · SPD 40kA tiếp địa</p>
+          </div>
+          <div class="metric-tile">
+            <p class="data-label">Khí tươi đang mô phỏng</p>
+            <p class="metric-value" id="hud-xiaomi-metric">450 m³/h</p>
+            <p class="metric-delta" id="hud-xiaomi-sub">Lomediqi DTH-A03 · Áp suất dương H12</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- XIAOMI FRESH AIR COMPARISON SECTION -->
+    <section class="section-block" id="sec-xiaomi">
+      <div class="section-header">
+        <div>
+          <p class="data-label">PHÂN TÍCH GIẢI PHÁP CẤP KHÍ TƯƠI &amp; BỔ SUNG OXY (HVAC)</p>
+          <h2 class="section-title">So sánh Kinh tế – Kỹ thuật: Xiaomi Mate A1 vs Lomediqi DTH-A03</h2>
+          <p class="section-lede">Chuyển đổi trực tiếp giữa hai phương án trên mô hình 3D để quan sát tuyến ống gió, vị trí đặt máy và hiệu ứng luồng khí áp suất dương qua van 1 chiều.</p>
+        </div>
+        <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+          <button type="button" class="btn btn-compact" onclick="setXiaomiMode('pa1')">Mô phỏng PA1: Mate A1</button>
+          <button type="button" class="btn btn-primary btn-compact" onclick="setXiaomiMode('pa2')">Mô phỏng PA2: Lomediqi DTH-A03</button>
+        </div>
+      </div>
+
+      <div class="comparison-grid">
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Tiêu chí kỹ thuật &amp; đầu tư</th>
+                <th id="th-pa1">PA1: Xiaomi Mate A1 (Cục bộ)</th>
+                <th id="th-pa2" class="col-highlight">PA2: Lomediqi DTH-A03 (Bán trung tâm)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Kiến trúc hệ thống</td>
+                <td>Phân tán từng phòng (5 máy độc lập tại PN T2, T3, T4)</td>
+                <td id="td-pa2-arch" class="col-highlight">Máy trung tâm đặt logia/hành lang T3, chia ống gió D150/D110 đến các phòng</td>
+              </tr>
+              <tr>
+                <td>Lưu lượng khí tươi cấp vào</td>
+                <td class="num">150 m³/h / máy (tối đa 750 m³/h cả nhà)</td>
+                <td class="num col-highlight">450 m³/h khí tươi (600 m³/h chế độ tuần hoàn)</td>
+              </tr>
+              <tr>
+                <td>Độ ồn vận hành</td>
+                <td class="num">38.8 dB(A) max (~21 dB chế độ ngủ)</td>
+                <td class="num col-highlight">35–44 dB(A) tại cụm máy (miệng gió phòng &lt;28 dB)</td>
+              </tr>
+              <tr>
+                <td>Cấp lọc &amp; Xử lý khí</td>
+                <td>Lọc HEPA H11 · Khử Formaldehyde 98% · Bụi PM2.5 99.9%</td>
+                <td class="col-highlight">Lọc HEPA H12 + Than hoạt tính · Sưởi ấm bổ trợ PTC 1500W</td>
+              </tr>
+              <tr>
+                <td>Cơ chế áp suất dương</td>
+                <td>Tăng áp cục bộ từng phòng ngủ đóng kín cửa</td>
+                <td class="col-highlight">Áp suất dương toàn nhà, đẩy khí CO₂ qua van 1 chiều ra WC/giếng trời</td>
+              </tr>
+              <tr>
+                <td>Thi công &amp; Tác động kết cấu</td>
+                <td><span class="status-chip">Khoan rút lõi Ø110mm xuyên tường · Không đục dầm</span></td>
+                <td class="col-highlight"><span class="status-chip chip-warn">Đi ống gió D110/D150 âm trần thạch cao · Khoan thông tầng</span></td>
+              </tr>
+              <tr>
+                <td>Bảo dưỡng &amp; Thay màng lọc</td>
+                <td>Rất tiện: mở nắp trước từng máy trong 1 phút, tự thay tại nhà</td>
+                <td class="col-highlight">Tập trung 1 điểm duy nhất tại cụm máy kỹ thuật T3 (6–9 tháng/lần)</td>
+              </tr>
+              <tr>
+                <td>Chi phí đầu tư trọn gói (nhà 4 tầng)</td>
+                <td class="num">~34 – 42 triệu đồng (5 máy + khoan rút lõi)</td>
+                <td class="num col-highlight">~26 – 35 triệu đồng (1 máy + ống gió + miệng cấp + nhân công)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Live Ventilation / ACH Calculator for this Townhouse -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">Tính toán Bội số trao đổi khí (ACH)</h3>
+            <span class="data-label" id="calc-mode-tag">PA2 · LOMEDIQI</span>
+          </div>
+          <p style="margin: 0; font-size: var(--label-size); color: var(--on-surface-variant);">
+            Ước tính nhanh chất lượng thông gió dựa trên số người sinh hoạt và công suất vận hành thực tế của phương án đang chọn (theo tiêu chuẩn TCVN 5687:2010: tối thiểu 25–30 m³/h/người).
+          </p>
+          <div class="well">
+            <div class="slider-head">
+              <label for="slider-people" class="slider-label">Số người sử dụng đồng thời</label>
+              <span class="mono-val" id="people-val-text">6 người</span>
+            </div>
+            <input type="range" id="slider-people" min="2" max="10" step="1" value="6" oninput="updateVentCalc(this.value)">
+          </div>
+          <div class="well">
+            <div class="slider-head">
+              <label for="slider-fan-pct" class="slider-label">Mức công suất quạt khí tươi</label>
+              <span class="mono-val" id="fan-pct-text">80%</span>
+            </div>
+            <input type="range" id="slider-fan-pct" min="30" max="100" step="5" value="80" oninput="updateFanPct(this.value)">
+          </div>
+          <div class="inspect-grid">
+            <div class="inspect-row">
+              <span class="inspect-key">Lưu lượng thực tế cung cấp</span>
+              <span class="inspect-val" id="calc-flow-real">360 m³/h</span>
+            </div>
+            <div class="inspect-row">
+              <span class="inspect-key">Lưu lượng bình quân / người</span>
+              <span class="inspect-val" id="calc-flow-person">60.0 m³/h/người</span>
+            </div>
+            <div class="inspect-row">
+              <span class="inspect-key">Bội số trao đổi khí (với ~420m³ vùng ngủ/khách)</span>
+              <span class="inspect-val" id="calc-ach">0.86 lần/giờ</span>
+            </div>
+            <div class="inspect-row" style="border-bottom: 0;">
+              <span class="inspect-key">Đánh giá tiêu chuẩn Oxy / CO₂</span>
+              <span class="inspect-val" id="calc-verdict" style="color: var(--tertiary);">Đạt chuẩn (&lt; 750 ppm CO₂)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- A6 ELECTRICAL SINGLE-LINE SCHEMATIC SECTION -->
+    <section class="section-block" id="sec-a6">
+      <div class="section-header">
+        <div>
+          <p class="data-label">BẢN VẼ KỸ THUẬT ĐIỆN · KÝ HIỆU CHUẨN TCVN / IEC</p>
+          <h2 class="section-title">Sơ đồ Nguyên lý Cấp điện Tổng A6</h2>
+          <p class="section-lede">Nhấp vào bất kỳ thiết bị đóng cắt hoặc tủ phân phối tầng nào trên sơ đồ bên dưới để xem bảng phụ tải chi tiết và định vị tầng tương ứng trên mô hình 3D.</p>
+        </div>
+        <button type="button" class="btn btn-compact" onclick="openA6Modal()">
+          <i data-lucide="maximize-2" class="btn-icon" aria-hidden="true"></i>
+          <span>Phóng to sơ đồ A6</span>
+        </button>
+      </div>
+
+      <div class="a6-grid">
+        <div class="schematic-well" id="a6-inline-host">
+          <!-- SVG Schematic injected/rendered symmetrically here & synced with modal -->
+        </div>
+
+        <div class="panel" id="a6-detail-panel">
+          <div class="panel-head">
+            <h3 class="panel-title" id="a6-sel-title">MCCB Tổng 2P 50A (Tủ tổng T1)</h3>
+            <span class="status-chip" id="a6-sel-code">CB-MAIN</span>
+          </div>
+          <div class="inspect-grid" id="a6-sel-rows"></div>
+          <p class="inspect-note" id="a6-sel-note"></p>
+          <button type="button" class="btn btn-primary btn-compact" id="a6-jump-floor-btn" onclick="jumpToSelectedA6Floor()">
+            <i data-lucide="layers" class="btn-icon" aria-hidden="true"></i>
+            <span>Xem tầng này trên mô hình 3D</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- A6 EXPANDED MODAL -->
+  <div class="modal-backdrop" id="a6-modal" role="dialog" aria-modal="true" aria-labelledby="a6-modal-title">
+    <div class="modal-panel">
+      <div class="panel-head">
+        <div>
+          <p class="data-label">BẢN VẼ SƠ ĐỒ NGUYÊN LÝ ĐIỆN TỔNG A6</p>
+          <h2 class="panel-title" id="a6-modal-title">Sơ đồ một sợi (Single-Line Diagram) — Nhà phố 4 Tầng + Tum</h2>
+        </div>
+        <button type="button" class="btn btn-compact" onclick="closeA6Modal()">Đóng bản vẽ</button>
+      </div>
+      <div class="schematic-well" id="a6-modal-host"></div>
+      <p class="inspect-note" id="a6-modal-caption">
+        Nguồn điện 1 pha 220V-50Hz từ công tơ ngoài nhà qua cáp Cu/XLPE/PVC 2×10mm² luồn ống HDPE D32 vào MCCB tổng 2P-50A (6kA) có bảo vệ chống sét lan truyền SPD Type 2 (40kA) đấu nối hệ thống tiếp địa Rđ ≤ 4Ω, phân phối lên các tủ nhánh T1, T2, T3, T4, Tum qua trục cáp đứng 2×6mm² + dây tiếp địa PE 4mm².
+      </p>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & PERSISTENCE
+    // =========================================================================
+    const APP_STATE = {
+      archMode: 'xray',          // 'solid' | 'xray' | 'wire'
+      explodePct: 35,            // 0..100
+      floorFocus: 'all',         // 'all' | 0 | 1 | 2 | 3 | 4
+      flowEnabled: true,
+      calloutsEnabled: true,
+      xiaomiMode: 'pa2',         // 'pa1' (Mate A1) | 'pa2' (Lomediqi DTH-A03)
+      peopleCount: 6,
+      fanPct: 80,
+      layers: {
+        water: true,
+        drain: true,
+        elec: true,
+        hvac: true,
+        elv: true,
+        ground: true,
+        fresh: true
+      },
+      selectedA6Id: 'mccb-main'
+    };
+
+    let stateSaveTimer = null;
+    function scheduleSaveState() {
+      if (stateSaveTimer) clearTimeout(stateSaveTimer);
+      stateSaveTimer = setTimeout(async function () {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          try {
+            await window.notebookAppApi.setAppState({
+              archMode: APP_STATE.archMode,
+              explodePct: APP_STATE.explodePct,
+              floorFocus: APP_STATE.floorFocus,
+              flowEnabled: APP_STATE.flowEnabled,
+              calloutsEnabled: APP_STATE.calloutsEnabled,
+              xiaomiMode: APP_STATE.xiaomiMode,
+              peopleCount: APP_STATE.peopleCount,
+              fanPct: APP_STATE.fanPct,
+              layers: APP_STATE.layers,
+              selectedA6Id: APP_STATE.selectedA6Id
+            });
+          } catch (err) {
+            // Ignore transient persistence errors
+          }
+        }
+      }, 220);
+    }
+
+    // =========================================================================
+    // 2. DATA DEFINITIONS (A6 SCHEMATIC & DIMENSION CALLOUTS)
+    // =========================================================================
+    const A6_NODES = {
+      'meter': {
+        code: `WH-1P`,
+        title: `Công tơ Điện lực ngoài nhà (1P 220V)`,
+        floor: 0,
+        specs: [
+          [`Loại công tơ`, `Điện tử 1 pha 20(80)A`],
+          [`Cáp nguồn tổng`, `Cu/XLPE/PVC 2×10mm² + E6mm²`],
+          [`Ống bảo vệ ngầm`, `HDPE xoắn D32/40mm`],
+          [`Aptomat sau công tơ`, `MCB 2P 63A (tại cột điện)`]
+        ],
+        note: `Điểm đấu nối từ lưới điện hạ thế 220V-50Hz vào tủ điện tổng đặt tại khu gara Tầng 1.`
+      },
+      'spd': {
+        code: `SPD-T2`,
+        title: `Chống sét lan truyền SPD Type 2`,
+        floor: 0,
+        specs: [
+          [`Dòng xả xung max`, `Imax = 40 kA (8/20 µs)`],
+          [`Điện áp bảo vệ`, `Up ≤ 1.5 kV (1P+N)`],
+          [`CB bảo vệ SPD`, `MCB 2P 32A curve C`],
+          [`Dây nối đất PE`, `CV 10mm² xanh-vàng về cọc đồng`]
+        ],
+        note: `Đấu song song ngay phía sau cầu dao tổng để cắt xung quá áp do sét đánh lan truyền trên đường dây cấp điện.`
+      },
+      'mccb-main': {
+        code: `CB-MAIN`,
+        title: `MCCB Tổng 2P 50A (Tủ điện tổng T1)`,
+        floor: 0,
+        specs: [
+          [`Dòng định mức`, `In = 50A · Dòng cắt Icu = 6kA`],
+          [`Công suất tính toán`, `Ptt ≈ 11.0 kW (Kđt = 0.65)`],
+          [`Thanh cái phân phối`, `Thanh đồng 15×3mm + Thanh N/PE`],
+          [`Đồng hồ giám sát`, `Vôn kế + Ampe kế số LED`]
+        ],
+        note: `Aptomat tổng bảo vệ quá tải và ngắn mạch toàn bộ nhà phố 4 tầng + Tum, cấp nguồn cho thanh cái tổng phân chia 5 lộ tầng.`
+      },
+      'db-t1': {
+        code: `DB-T1`,
+        title: `Tủ nhánh Tầng 1 (Gara, Khách, Bếp, WC1)`,
+        floor: 0,
+        specs: [
+          [`CB đầu vào tầng`, `MCB 2P 32A + RCBO 30mA (tổng ổ cắm)`],
+          [`Lộ Bếp từ + Lò nướng`, `MCB 32A · Dây CV 2×4.0mm² + PE 2.5`],
+          [`Lộ Ổ cắm Khách/Gara`, `RCBO 20A 30mA · Dây CV 2×2.5mm²`],
+          [`Lộ Chiếu sáng & Cửa cuốn`, `MCB 10A (CV 1.5mm²) + MCB 16A`]
+        ],
+        note: `Khu vực bếp & WC sử dụng riêng RCBO chống dòng rò 30mA nhằm ngắt tức thì <0.1s khi rò điện thiết bị ẩm ướt.`
+      },
+      'db-t2': {
+        code: `DB-T2`,
+        title: `Tủ nhánh Tầng 2 (PN Master, PN2, WC2)`,
+        floor: 1,
+        specs: [
+          [`Trục cấp từ T1`, `Dây CV 2×6.0mm² + PE 4.0mm²`],
+          [`CB nhánh tầng`, `MCB 2P 32A · RCBO 30mA ổ cắm`],
+          [`Lộ Điều hòa (2 máy)`, `2× MCB 16A · Dây CV 2×2.5mm²`],
+          [`Lộ Bình nóng lạnh + Khí tươi`, `RCBO 20A (2.5mm²) + MCB 10A`]
+        ],
+        note: `Cấp riêng lộ điều hòa 12.000 BTU PN Master và 9.000 BTU PN2, kèm nguồn chờ cho máy cấp khí tươi Xiaomi.`
+      },
+      'db-t3': {
+        code: `DB-T3`,
+        title: `Tủ nhánh Tầng 3 (PN3, PN4, WC3, Lomediqi)`,
+        floor: 2,
+        specs: [
+          [`Trục cấp từ T1`, `Dây CV 2×6.0mm² + PE 4.0mm²`],
+          [`CB nhánh tầng`, `MCB 2P 32A · RCBO 30mA ổ cắm`],
+          [`Lộ ĐHKK & Ổ cắm`, `2× MCB 16A (ĐH) + RCBO 20A (Ổ cắm)`],
+          [`Lộ Lomediqi DTH-A03`, `MCB 16A riêng (PTC 1500W · 2.5mm²)`]
+        ],
+        note: `Nếu chọn Phương án 2 (Lomediqi DTH-A03), tủ T3 bổ sung riêng MCB 16A dây 2.5mm² để đáp ứng bộ sưởi PTC 1500W.`
+      },
+      'db-t4': {
+        code: `DB-T4`,
+        title: `Tủ nhánh Tầng 4 (Phòng thờ, PN5, Giặt phơi)`,
+        floor: 3,
+        specs: [
+          [`Trục cấp từ T1`, `Dây CV 2×4.0mm² + PE 2.5mm²`],
+          [`CB nhánh tầng`, `MCB 2P 25A · RCBO 30mA`],
+          [`Lộ Máy giặt & Sân phơi`, `RCBO 20A 30mA · Dây CV 2×2.5mm²`],
+          [`Lộ Phòng thờ & PN5`, `MCB 10A (Chiếu sáng) + MCB 16A (ĐH)`]
+        ],
+        note: `Ổ cắm sân phơi và máy giặt sử dụng hộp chống nước IP55 và RCBO chống giật 30mA.`
+      },
+      'db-tum': {
+        code: `DB-MÁI`,
+        title: `Tủ kỹ thuật Tầng Tum / Mái`,
+        floor: 4,
+        specs: [
+          [`Trục cấp từ T1`, `Dây CV 2×4.0mm² + PE 2.5mm²`],
+          [`CB nhánh tầng mái`, `MCB 2P 20A + RCBO 30mA chống ẩm`],
+          [`Lộ Điện trở Thái Dương Năng`, `RCBO 20A · Dây CV 2×2.5mm²`],
+          [`Lộ Bơm tăng áp & Dàn nóng`, `MCB 16A (Bơm) + 10A (Đèn sân thượng)`]
+        ],
+        note: `Tủ lắp dạng vỏ nhựa ABS kín nước IP65 bên trong Tum thang, điều khiển rơ-le phao điện an toàn 24V hoặc nối mát qua RCBO.`
+      }
+    };
+
+    const CALLOUT_DEFS = [
+      { id: 'dim-width', text: `Rộng mặt tiền: 5.00 m`, pos: [0, 0.25, 8.6], floor: 0, accent: true },
+      { id: 'dim-depth', text: `Chiều sâu nhà: 16.00 m`, pos: [-3.1, 0.25, 0], floor: 0, accent: true },
+      { id: 'elv-f1', text: `Tầng 1 · +0.00m (Gara-Khách-Bếp)`, pos: [-3.2, 1.5, 4.5], floor: 0 },
+      { id: 'elv-f2', text: `Tầng 2 · +3.60m (PN Master-PN2)`, pos: [-3.2, 1.5, 4.5], floor: 1 },
+      { id: 'elv-f3', text: `Tầng 3 · +6.90m (PN3-PN4)`, pos: [-3.2, 1.5, 4.5], floor: 2 },
+      { id: 'elv-f4', text: `Tầng 4 · +10.20m (Thờ-Giặt phơi)`, pos: [-3.2, 1.5, 4.5], floor: 3 },
+      { id: 'elv-f5', text: `Tầng Tum/Mái · +13.40m (Đỉnh +16.40m)`, pos: [-3.2, 1.4, 2.0], floor: 4 },
+      { id: 'pipe-shaft', text: `Hộp KT M&E · PPR D32 · PVC D114 (i=2%)`, pos: [2.85, 2.1, -1.9], floor: 1 },
+      { id: 'pipe-vent', text: `Ống thông hơi PVC D60 (+0.9m mái)`, pos: [2.5, 1.3, -1.9], floor: 4 },
+      { id: 'ground-rod', text: `3× Cọc tiếp địa đồng Ø16·2.4m (R≤4Ω)`, pos: [2.8, -0.4, 5.5], floor: 0 }
+    ];
+
+    // =========================================================================
+    // 3. THREE.JS SCENE BUILDER (5 FLOORS + 7 MEP LAYERS + PARTICLES)
+    // =========================================================================
+    let scene, camera, renderer;
+    let camState = {
+      target: new THREE.Vector3(0, 8.2, 0),
+      theta: 0.72,
+      phi: 1.08,
+      radius: 28,
+      goalTarget: new THREE.Vector3(0, 8.2, 0),
+      goalTheta: 0.72,
+      goalPhi: 1.08,
+      goalRadius: 28
+    };
+
+    const FLOOR_BASE_Y = [0.0, 3.6, 6.9, 10.2, 13.4];
+    const FLOOR_HEIGHTS = [3.6, 3.3, 3.3, 3.2, 3.0];
+
+    const floorGroups = [];
+    const archShellMeshes = [];     // walls/slabs affected by Solid/X-Ray/Wireframe
+    const archEdgeLines = [];       // crisp edge overlays for X-Ray
+    const layerGroups = {
+      water: [],
+      drain: [],
+      elec: [],
+      hvac: [],
+      elv: [],
+      ground: [],
+      fresh: []
+    };
+    const xiaomiPa1Objects = [];
+    const xiaomiPa2Objects = [];
+    const verticalRisers = [];      // stretch cleanly during Exploded View
+    const inspectables = [];        // meshes with userData.inspect
+    const animatedSpinners = [];    // condenser fans
+    const flowParticles = [];       // dynamic moving beads/air
+
+    let selectedMesh = null;
+    let hoveredMesh = null;
+    let raycaster = null;
+    let mouseNdc = new THREE.Vector2();
+    let animFrameId = null;
+
+    // Shared Materials (initialized in initThreeScene)
+    let MAT = {};
+
+    function initMaterials() {
+      MAT = {
+        slabSolid: new THREE.MeshStandardMaterial({ color: 0x3b4852, roughness: 0.85, metalness: 0.05 }),
+        slabXray: new THREE.MeshStandardMaterial({ color: 0x263a45, transparent: true, opacity: 0.16, depthWrite: false, roughness: 0.6 }),
+        wallSolid: new THREE.MeshStandardMaterial({ color: 0x52636e, roughness: 0.8, metalness: 0.05 }),
+        wallXray: new THREE.MeshStandardMaterial({ color: 0x35505e, transparent: true, opacity: 0.12, depthWrite: false, roughness: 0.5 }),
+        glass: new THREE.MeshStandardMaterial({ color: 0x63c7d6, transparent: true, opacity: 0.25, depthWrite: false, roughness: 0.15 }),
+        furniture: new THREE.MeshStandardMaterial({ color: 0x455863, transparent: true, opacity: 0.42, roughness: 0.7 }),
+        steel: new THREE.MeshStandardMaterial({ color: 0x8fa3b0, roughness: 0.4, metalness: 0.6 }),
+        inox: new THREE.MeshStandardMaterial({ color: 0xd0dde5, roughness: 0.25, metalness: 0.85 }),
+        solarTube: new THREE.MeshStandardMaterial({ color: 0x1d4d7a, roughness: 0.2, metalness: 0.45 }),
+        // 7 MEP Layers
+        coldWater: new THREE.MeshStandardMaterial({ color: 0x2f88ff, roughness: 0.35, metalness: 0.15, emissive: 0x0a254d }),
+        hotWater: new THREE.MeshStandardMaterial({ color: 0xff5a2f, roughness: 0.35, metalness: 0.15, emissive: 0x471204 }),
+        blackWater: new THREE.MeshStandardMaterial({ color: 0x9c6635, roughness: 0.45, metalness: 0.1 }),
+        greyWater: new THREE.MeshStandardMaterial({ color: 0x8c9aa8, roughness: 0.45, metalness: 0.15 }),
+        rainVent: new THREE.MeshStandardMaterial({ color: 0x5899b8, roughness: 0.4, metalness: 0.15 }),
+        elec: new THREE.MeshStandardMaterial({ color: 0xf2c94c, roughness: 0.35, metalness: 0.2, emissive: 0x3d2e04 }),
+        elecBox: new THREE.MeshStandardMaterial({ color: 0xe6b830, roughness: 0.3, metalness: 0.4 }),
+        copper: new THREE.MeshStandardMaterial({ color: 0xd98245, roughness: 0.3, metalness: 0.75 }),
+        condensate: new THREE.MeshStandardMaterial({ color: 0x56ccf2, roughness: 0.35, metalness: 0.15 }),
+        elv: new THREE.MeshStandardMaterial({ color: 0xb47cff, roughness: 0.35, metalness: 0.2, emissive: 0x2a144a }),
+        cam: new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.3, metalness: 0.3 }),
+        ground: new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.85, emissive: 0x2e2304 }),
+        freshDuct: new THREE.MeshStandardMaterial({ color: 0x3ce67a, roughness: 0.35, metalness: 0.2, emissive: 0x093b1a }),
+        freshDevice: new THREE.MeshStandardMaterial({ color: 0xeaf6f0, roughness: 0.25, metalness: 0.15 }),
+        freshExhaust: new THREE.MeshStandardMaterial({ color: 0xe8b954, transparent: true, opacity: 0.75, roughness: 0.4 }),
+        edgeLine: new THREE.LineBasicMaterial({ color: 0x5d8aa0, transparent: true, opacity: 0.45 }),
+        highlight: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x63c7d6, emissiveIntensity: 0.8, roughness: 0.2 })
+      };
+    }
+
+    function registerLayerObj(obj, layerKey, inspectData) {
+      if (layerKey && layerGroups[layerKey]) {
+        layerGroups[layerKey].push(obj);
+      }
+      if (inspectData) {
+        obj.userData.inspect = inspectData;
+        obj.userData.layerKey = layerKey;
+        inspectables.push(obj);
+      }
+      return obj;
+    }
+
+    function addArchBox(parent, w, h, d, x, y, z, kind, inspectData) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mat = (kind === 'slab') ? MAT.slabXray : (kind === 'glass' ? MAT.glass : (kind === 'furniture' ? MAT.furniture : MAT.wallXray));
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.userData.archKind = kind;
+      parent.add(mesh);
+
+      if (kind === 'slab' || kind === 'wall') {
+        archShellMeshes.push(mesh);
+        const edges = new THREE.EdgesGeometry(geo);
+        const line = new THREE.LineSegments(edges, MAT.edgeLine);
+        mesh.add(line);
+        archEdgeLines.push(line);
+      }
+      if (inspectData) {
+        mesh.userData.inspect = inspectData;
+        inspectables.push(mesh);
+      }
+      return mesh;
+    }
+
+    function addEquipmentBox(parent, w, h, d, x, y, z, mat, layerKey, inspectData, extraTag) {
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      registerLayerObj(mesh, layerKey, inspectData);
+      if (extraTag === 'pa1') xiaomiPa1Objects.push(mesh);
+      if (extraTag === 'pa2') xiaomiPa2Objects.push(mesh);
+      return mesh;
+    }
+
+    function addOrthogonalPipe(parent, points, radius, mat, layerKey, inspectData, flowConfig, extraTag) {
+      const grp = new THREE.Group();
+      for (let i = 0; i < points.length - 1; i++) {
+        const p1 = new THREE.Vector3(points[i][0], points[i][1], points[i][2]);
+        const p2 = new THREE.Vector3(points[i + 1][0], points[i + 1][1], points[i + 1][2]);
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        if (len < 0.005) continue;
+
+        const cylGeo = new THREE.CylinderGeometry(radius, radius, len, 10);
+        const seg = new THREE.Mesh(cylGeo, mat);
+        seg.position.copy(p1).addScaledVector(dir, 0.5);
+        seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        grp.add(seg);
+        if (inspectData) {
+          seg.userData.inspect = inspectData;
+          seg.userData.layerKey = layerKey;
+          inspectables.push(seg);
+        }
+
+        if (i > 0) {
+          const joint = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.15, 8, 8), mat);
+          joint.position.copy(p1);
+          grp.add(joint);
+        }
+      }
+      parent.add(grp);
+      registerLayerObj(grp, layerKey, null);
+      if (extraTag === 'pa1') xiaomiPa1Objects.push(grp);
+      if (extraTag === 'pa2') xiaomiPa2Objects.push(grp);
+
+      if (flowConfig) {
+        addFlowBeadsOnPath(parent, points, flowConfig, layerKey, extraTag, false, 0, 0);
+      }
+      return grp;
+    }
+
+    function addVerticalRiser(x, z, floorStart, floorEnd, yOffStart, yOffEnd, radius, mat, layerKey, inspectData, flowConfig, extraTag) {
+      const y0 = FLOOR_BASE_Y[floorStart] + yOffStart;
+      const y1 = FLOOR_BASE_Y[floorEnd] + yOffEnd;
+      const len = Math.max(0.2, y1 - y0);
+      const geo = new THREE.CylinderGeometry(radius, radius, 1.0, 12);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, (y0 + y1) / 2, z);
+      mesh.scale.set(1, len, 1);
+      scene.add(mesh);
+
+      registerLayerObj(mesh, layerKey, inspectData);
+      if (extraTag === 'pa1') xiaomiPa1Objects.push(mesh);
+      if (extraTag === 'pa2') xiaomiPa2Objects.push(mesh);
+
+      verticalRisers.push({
+        mesh: mesh,
+        x: x,
+        z: z,
+        floorStart: floorStart,
+        floorEnd: floorEnd,
+        yOffStart: yOffStart,
+        yOffEnd: yOffEnd
+      });
+
+      if (flowConfig) {
+        addFlowBeadsOnPath(scene, [[x, y0, z], [x, y1, z]], flowConfig, layerKey, extraTag, true, floorStart, floorEnd, yOffStart, yOffEnd);
+      }
+      return mesh;
+    }
+
+    function addFlowBeadsOnPath(parent, points, flowConfig, layerKey, extraTag, isVerticalRiser, fStart, fEnd, yOffStart, yOffEnd) {
+      const count = flowConfig.count || 4;
+      const size = flowConfig.size || 0.065;
+      const beadGeo = flowConfig.isAir ? new THREE.SphereGeometry(size, 8, 8) : new THREE.SphereGeometry(size, 8, 8);
+      const beadMat = new THREE.MeshBasicMaterial({
+        color: flowConfig.color,
+        transparent: true,
+        opacity: flowConfig.isAir ? 0.85 : 0.95
+      });
+
+      for (let i = 0; i < count; i++) {
+        const bead = new THREE.Mesh(beadGeo, beadMat);
+        parent.add(bead);
+        registerLayerObj(bead, layerKey, null);
+        if (extraTag === 'pa1') xiaomiPa1Objects.push(bead);
+        if (extraTag === 'pa2') xiaomiPa2Objects.push(bead);
+
+        flowParticles.push({
+          mesh: bead,
+          points: points,
+          t: i / count,
+          speed: flowConfig.speed || 0.25,
+          reverse: Boolean(flowConfig.reverse),
+          layerKey: layerKey,
+          extraTag: extraTag || null,
+          isVerticalRiser: Boolean(isVerticalRiser),
+          fStart: fStart || 0,
+          fEnd: fEnd || 0,
+          yOffStart: yOffStart || 0,
+          yOffEnd: yOffEnd || 0,
+          isAir: Boolean(flowConfig.isAir)
+        });
+      }
+    }
+
+    function buildFloorArchitecture(fIdx, g) {
+      const h = FLOOR_HEIGHTS[fIdx];
+      // Floor slab (except Tum uses roof slab)
+      addArchBox(g, 5.0, 0.16, 16.0, 0, 0.08, 0, 'slab', {
+        title: fIdx < 4 ? `Sàn BTCT Tầng ${fIdx + 1}` : `Sàn mái BTCT chống thấm`,
+        layerName: `Kết cấu kiến trúc`,
+        specs: [
+          [`Kích thước`, `5.00m × 16.00m`],
+          [`Chiều dày sàn`, `160 mm (BTCT M250)`],
+          [`Cao độ hoàn thiện`, `+${FLOOR_BASE_Y[fIdx].toFixed(2)} m`],
+          [`Chiều cao thông thủy`, `${h.toFixed(2)} m`]
+        ],
+        note: `Sàn bê tông cốt thép toàn khối có chừa lỗ thông tầng cầu thang và hộp kỹ thuật M&E tại trục (+1.95, -1.90).`
+      });
+
+      if (fIdx < 4) {
+        // Side boundary walls (left & right)
+        addArchBox(g, 0.18, h, 16.0, -2.41, h / 2, 0, 'wall');
+        addArchBox(g, 0.18, h, 16.0, 2.41, h / 2, 0, 'wall');
+
+        // Rear wall
+        if (fIdx === 3) {
+          // Floor 4 laundry open rear wall half-parapet
+          addArchBox(g, 5.0, 1.1, 0.18, 0, 0.55, -7.91, 'wall');
+        } else {
+          addArchBox(g, 5.0, h, 0.18, 0, h / 2, -7.91, 'wall');
+        }
+
+        // Front facade & balconies
+        if (fIdx === 0) {
+          // Garage gate & glass entrance at +8.0
+          addArchBox(g, 0.7, h, 0.2, -2.15, h / 2, 7.9, 'wall');
+          addArchBox(g, 0.7, h, 0.2, 2.15, h / 2, 7.9, 'wall');
+          addArchBox(g, 3.6, 0.8, 0.2, 0, h - 0.4, 7.9, 'wall');
+          addArchBox(g, 3.6, h - 0.8, 0.06, 0, (h - 0.8) / 2, 7.9, 'glass');
+        } else if (fIdx === 1 || fIdx === 2) {
+          // Balcony slab overhang + glass railing + sliding bedroom door
+          addArchBox(g, 5.0, 0.14, 1.3, 0, 0.07, 8.65, 'slab');
+          addArchBox(g, 4.9, 0.95, 0.05, 0, 0.55, 9.25, 'glass');
+          addArchBox(g, 1.6, h, 0.18, -1.7, h / 2, 7.1, 'wall');
+          addArchBox(g, 1.2, h, 0.18, 1.9, h / 2, 7.1, 'wall');
+          addArchBox(g, 2.2, h - 0.3, 0.06, 0.2, (h - 0.3) / 2, 7.1, 'glass');
+        } else if (fIdx === 3) {
+          // Floor 4 front terrace (sân thượng trước) from z=4.8 to 8.0
+          addArchBox(g, 5.0, 1.0, 0.18, 0, 0.5, 7.91, 'wall');
+          addArchBox(g, 4.9, 0.35, 0.05, 0, 1.15, 7.91, 'glass');
+          // Phòng thờ facade at z = 4.8
+          addArchBox(g, 1.6, h, 0.18, -1.7, h / 2, 4.8, 'wall');
+          addArchBox(g, 1.4, h, 0.18, 1.8, h / 2, 4.8, 'wall');
+          addArchBox(g, 2.0, h - 0.4, 0.06, 0.1, (h - 0.4) / 2, 4.8, 'glass');
+        }
+
+        // Interior Partition Walls
+        if (fIdx === 0) {
+          // T1 WC partition at rear right
+          addArchBox(g, 0.12, h, 2.3, 0.45, h / 2, -6.75, 'wall');
+          addArchBox(g, 2.0, h, 0.12, 1.45, h / 2, -5.6, 'wall');
+          // Living / Garage subtle divider
+          addArchBox(g, 1.1, h, 0.14, -1.85, h / 2, 4.8, 'wall');
+          // Furniture T1: Car/Motorbike silhouette, Sofa, Dining & Kitchen
+          addArchBox(g, 1.85, 1.15, 3.6, -0.3, 0.65, 6.2, 'furniture'); // Car in garage
+          addArchBox(g, 2.2, 0.65, 0.9, -1.1, 0.4, 3.1, 'furniture'); // Sofa
+          addArchBox(g, 1.1, 0.42, 0.7, -1.0, 0.28, 2.0, 'furniture'); // Coffee table
+          addArchBox(g, 0.7, 0.85, 3.2, -1.95, 0.5, -3.6, 'furniture'); // Kitchen counter
+          addArchBox(g, 1.2, 0.75, 1.8, 0.4, 0.45, -3.6, 'furniture'); // Dining table
+        } else {
+          // Upper floors room dividers: Front bedroom, Middle stair hall, WC, Rear bedroom
+          addArchBox(g, 4.8, h, 0.14, 0, h / 2, 1.8, 'wall');
+          addArchBox(g, 0.12, h, 2.0, 0.45, h / 2, -2.8, 'wall');
+          addArchBox(g, 2.0, h, 0.12, 1.45, h / 2, -1.8, 'wall');
+          addArchBox(g, 4.8, h, 0.14, 0, h / 2, -3.8, 'wall');
+
+          // Beds / Altar / Laundry furniture
+          if (fIdx === 1 || fIdx === 2) {
+            addArchBox(g, 1.8, 0.5, 2.0, -0.8, 0.35, 4.4, 'furniture'); // Front Bed
+            addArchBox(g, 1.6, 0.5, 2.0, -0.9, 0.35, -5.8, 'furniture'); // Rear Bed
+          } else if (fIdx === 3) {
+            addArchBox(g, 1.6, 1.2, 0.65, 0.0, 0.65, 2.3, 'furniture'); // Bàn thờ Phòng thờ
+            addArchBox(g, 1.4, 0.5, 1.9, -1.2, 0.35, -4.9, 'furniture'); // PN5 Bed
+            addArchBox(g, 0.65, 0.85, 0.65, 1.8, 0.5, -7.2, 'furniture'); // Máy giặt
+          }
+        }
+
+        // Staircase Steps (x = -2.25..-0.3, z = -1.6..+1.5)
+        for (let s = 0; s < 10; s++) {
+          const stepY = 0.25 + s * (h / 10.5);
+          const stepZ = 1.2 - s * 0.26;
+          addArchBox(g, 1.6, 0.14, 0.28, -1.45, stepY, stepZ, 'furniture');
+        }
+      } else {
+        // Tum / Roof level (fIdx === 4)
+        addArchBox(g, 5.0, 0.65, 0.16, 0, 0.4, 7.92, 'wall');
+        addArchBox(g, 5.0, 0.65, 0.16, 0, 0.4, -7.92, 'wall');
+        addArchBox(g, 0.16, 0.65, 16.0, -2.42, 0.4, 0, 'wall');
+        addArchBox(g, 0.16, 0.65, 16.0, 2.42, 0.4, 0, 'wall');
+
+        // Tum stair enclosure
+        addArchBox(g, 2.9, 2.7, 0.16, -0.95, 1.4, 1.8, 'wall');
+        addArchBox(g, 2.9, 2.7, 0.16, -0.95, 1.4, -1.8, 'wall');
+        addArchBox(g, 0.16, 2.7, 3.6, -2.4, 1.4, 0, 'wall');
+        addArchBox(g, 0.16, 2.7, 3.6, 0.5, 1.4, 0, 'wall');
+        addArchBox(g, 3.1, 0.16, 4.0, -0.95, 2.8, 0, 'slab');
+        // Skylight glass on Tum
+        addArchBox(g, 1.4, 0.12, 1.6, -0.95, 2.9, 0, 'glass');
+      }
+
+      // M&E Vertical Shaft Frame indicator on every floor (x = 1.85..2.3, z = -2.25..-1.55)
+      addArchBox(g, 0.08, h, 0.72, 1.62, h / 2, -1.9, 'glass', {
+        title: `Hộp kỹ thuật M&E — ${fIdx < 4 ? 'Tầng ' + (fIdx + 1) : 'Tầng Tum'}`,
+        layerName: `Trục kỹ thuật xuyên tầng`,
+        specs: [
+          [`Kích thước hộp`, `680 mm × 720 mm`],
+          [`Vị trí trục`, `Cạnh WC & Cầu thang giữa`],
+          [`Các tuyến đi chung`, `PPR D32/D25 · PVC D114/D90/D60 · Ống đồng · Cáp trục`],
+          [`Cửa thăm kỹ thuật`, `Cửa nhôm khóa âm từng tầng`]
+        ],
+        note: `Hộp kỹ thuật đứng đồng trục từ Tầng 1 lên Mái giúp bảo trì ống cấp thoát nước, ống đồng và cáp nguồn không phải đục tường.`
+      });
+    }
+
+    function buildFloorMEP(fIdx, g) {
+      const h = FLOOR_HEIGHTS[fIdx];
+
+      // ---------------------------------------------------------------------
+      // LAYER 1: CẤP NƯỚC LẠNH (Xanh dương) & NƯỚC NÓNG (Đỏ cam)
+      // ---------------------------------------------------------------------
+      if (fIdx < 4) {
+        const wcZ = (fIdx === 0) ? -6.7 : -2.8;
+        const coldDropX = 1.82;
+        const hotDropX = 1.94;
+        const branchY = 0.65;
+
+        // Branch cold water from shaft into WC
+        addOrthogonalPipe(g, [
+          [coldDropX, h - 0.3, -1.85],
+          [coldDropX, branchY, -1.85],
+          [coldDropX, branchY, wcZ],
+          [1.0, branchY, wcZ]
+        ], 0.032, MAT.coldWater, 'water', {
+          title: `Nhánh Cấp nước Lạnh PPR D20–D25 (Tầng ${fIdx + 1})`,
+          layerName: `Lớp 1 · Cấp nước sinh hoạt`,
+          specs: [
+            [`Vật liệu`, `Ống nhựa hàn nhiệt PPR PN10`],
+            [`Đường kính`, `Nhánh chính D25 · Vào thiết bị D20`],
+            [`Áp lực làm việc`, `1.2 – 1.8 bar (tự chảy từ mái)`],
+            [`Thiết bị cấp`, `Bồn cầu, Lavabo, Sen tắm${fIdx === 0 ? ', Chậu bếp' : ''}`]
+          ],
+          note: `Hàn nhiệt nguyên khối không mối nối ren âm tường; có van khóa tổng từng WC để dễ bảo trì.`
+        }, { color: 0x389bff, count: 3, size: 0.055, speed: 0.35 });
+
+        // Hot water branch into WC
+        addOrthogonalPipe(g, [
+          [hotDropX, h - 0.3, -2.0],
+          [hotDropX, branchY + 0.14, -2.0],
+          [hotDropX, branchY + 0.14, wcZ - 0.25],
+          [0.95, branchY + 0.14, wcZ - 0.25]
+        ], 0.028, MAT.hotWater, 'water', {
+          title: `Nhánh Cấp nước Nóng PPR D20–D25 (Tầng ${fIdx + 1})`,
+          layerName: `Lớp 1 · Cấp nước nóng`,
+          specs: [
+            [`Vật liệu`, `Ống PPR chịu nhiệt PN20 (thành dày)`],
+            [`Đường kính`, `Trục nhánh D25 · Vào sen/lavabo D20`],
+            [`Nhiệt độ định mức`, `Tối đa 95°C từ Thái Dương Năng`],
+            [`Bảo ôn`, `Bọc xốp cách nhiệt âm tường`]
+          ],
+          note: `Đi song song cách ống nước lạnh tối thiểu 150mm, sử dụng ống PPR PN20 chịu nhiệt độ cao.`
+        }, { color: 0xff6b3d, count: 3, size: 0.05, speed: 0.32 });
+
+        // T1 Kitchen cold/hot branch
+        if (fIdx === 0) {
+          addOrthogonalPipe(g, [
+            [coldDropX, 0.65, -2.1],
+            [-1.85, 0.65, -2.1],
+            [-1.85, 0.85, -3.8]
+          ], 0.026, MAT.coldWater, 'water', {
+            title: `Cấp nước Chậu rửa Bếp (Tầng 1)`,
+            layerName: `Lớp 1 · Cấp nước Lạnh`,
+            specs: [
+              [`Đường kính`, `PPR D20 PN10`],
+              [`Phụ kiện`, `Van góc Inox 304 + Lọc RO dưới tủ bếp`]
+            ],
+            note: `Cấp nước sạch cho chậu rửa bát và máy lọc nước RO âm tủ bếp.`
+          }, { color: 0x389bff, count: 3, size: 0.05, speed: 0.3 });
+
+          addOrthogonalPipe(g, [
+            [hotDropX, 0.8, -2.15],
+            [-1.8, 0.8, -2.15],
+            [-1.8, 0.88, -3.9]
+          ], 0.024, MAT.hotWater, 'water', {
+            title: `Cấp nước Nóng Chậu rửa Bếp (Tầng 1)`,
+            layerName: `Lớp 1 · Cấp nước Nóng`,
+            specs: [
+              [`Đường kính`, `PPR D20 PN20`],
+              [`Nguồn cấp`, `Từ Thái Dương Năng mái`]
+            ],
+            note: `Cấp nước nóng trực tiếp cho vòi rửa bát mùa đông, giảm tiêu thụ điện.`
+          }, { color: 0xff6b3d, count: 2, size: 0.048, speed: 0.28 });
+        }
+
+        // T4 Washing Machine water supply
+        if (fIdx === 3) {
+          addOrthogonalPipe(g, [
+            [coldDropX, 0.7, -2.1],
+            [1.82, 0.7, -7.1]
+          ], 0.026, MAT.coldWater, 'water', {
+            title: `Cấp nước Máy giặt Sân phơi (Tầng 4)`,
+            layerName: `Lớp 1 · Cấp nước Lạnh`,
+            specs: [
+              [`Đường kính`, `PPR D20 + Bơm tăng áp mái`],
+              [`Áp lực`, `1.5 bar đảm bảo van cấp máy giặt`]
+            ],
+            note: `Có bơm tăng áp đẩy từ bồn inox mái để đảm bảo áp lực cho máy giặt Tầng 4.`
+          }, { color: 0x389bff, count: 2, size: 0.05, speed: 0.35 });
+        }
+      } else {
+        // ROOF (Tum/Mái): Water Tank + Solar Water Heater + Pump
+        // Steel stand
+        addEquipmentBox(g, 1.8, 0.85, 1.4, -1.1, 0.55, -4.3, MAT.steel, 'water', null);
+        // Stainless Steel Water Tank 2000L
+        const tankGeo = new THREE.CylinderGeometry(0.62, 0.62, 1.75, 20);
+        const tank = new THREE.Mesh(tankGeo, MAT.inox);
+        tank.rotation.z = Math.PI / 2;
+        tank.position.set(-1.1, 1.55, -4.3);
+        g.add(tank);
+        registerLayerObj(tank, 'water', {
+          title: `Bồn nước Inox SUS 304 — 2.000 Lít`,
+          layerName: `Lớp 1 · Trạm cấp nước Mái`,
+          specs: [
+            [`Dung tích`, `2.000 Lít (Inox SUS 304)`],
+            [`Chân đế`, `Khung thép V50 mạ kẽm cao 850mm`],
+            [`Cấp vào / Cấp ra`, `PPR D25 (bơm lên) / PPR D32 (cấp xuống)`],
+            [`Điều khiển`, `Phao cơ + Phao điện chống cạn/tràn`]
+          ],
+          note: `Đặt trên sàn mái bê tông cốt thép, nâng chân 85cm tạo cột áp tự nhiên cho Tầng 4 và cấp nước lạnh cho Thái Dương Năng.`
+        });
+
+        // Solar Water Heater (Thái Dương Năng 200L)
+        addEquipmentBox(g, 1.85, 0.65, 1.5, 1.15, 0.45, -4.3, MAT.steel, 'water', null);
+        const solarTank = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 1.8, 16), MAT.inox);
+        solarTank.rotation.z = Math.PI / 2;
+        solarTank.position.set(1.15, 1.25, -4.85);
+        g.add(solarTank);
+        registerLayerObj(solarTank, 'water', {
+          title: `Máy nước nóng Năng lượng Mặt trời (Thái Dương Năng 200L)`,
+          layerName: `Lớp 1 · Hệ thống nước nóng`,
+          specs: [
+            [`Dung tích bình bảo ôn`, `200 Lít · Ruột Inox SUS 304-2B`],
+            [`Giàn thu nhiệt`, `18 ống thủy tinh chân không Ø58mm`],
+            [`Điện trở dự phòng`, `1.5 kW (điều khiển từ DB-Mái)`],
+            [`Ống cấp xuống`, `PPR D25 PN20 bọc bảo ôn`]
+          ],
+          note: `Nghiêng 25° hướng về phía Nam/Đông Nam (+Z) đón nắng tối đa; cấp nước nóng toàn bộ WC T1–T4 và chậu rửa bếp.`
+        });
+        for (let t = 0; t < 7; t++) {
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.45, 10), MAT.solarTube);
+          tube.rotation.x = Math.PI / 2.6;
+          tube.position.set(0.45 + t * 0.23, 0.85, -4.2);
+          g.add(tube);
+          registerLayerObj(tube, 'water', null);
+        }
+
+        // Pipe from Cold Tank to Solar Heater & Down to Shaft
+        addOrthogonalPipe(g, [
+          [-0.25, 1.25, -4.3],
+          [0.25, 1.25, -4.85]
+        ], 0.032, MAT.coldWater, 'water', null, { color: 0x389bff, count: 2, size: 0.05, speed: 0.35 });
+
+        addOrthogonalPipe(g, [
+          [-1.1, 1.0, -4.0],
+          [-1.1, 0.25, -2.0],
+          [1.82, 0.25, -1.85]
+        ], 0.04, MAT.coldWater, 'water', {
+          title: `Tuyến cấp tổng PPR D32 từ Bồn Inox xuống Trục đứng`,
+          layerName: `Lớp 1 · Cấp nước Lạnh`,
+          specs: [
+            [`Đường kính`, `PPR D32 PN10`],
+            [`Van 1 chiều & Khóa tổng`, `Van đồng D32 tại chân bồn`]
+          ],
+          note: `Đường ống trục chính D32 đưa nước từ bồn mái vào hộp kỹ thuật phân phối xuống 4 tầng.`
+        }, { color: 0x389bff, count: 4, size: 0.06, speed: 0.4 });
+
+        addOrthogonalPipe(g, [
+          [1.15, 1.0, -4.85],
+          [1.94, 0.3, -4.85],
+          [1.94, 0.3, -2.0]
+        ], 0.034, MAT.hotWater, 'water', null, { color: 0xff6b3d, count: 3, size: 0.055, speed: 0.35 });
+      }
+
+      // ---------------------------------------------------------------------
+      // LAYER 2: THOÁT NƯỚC THẢI (Xám), THOÁT PHÂN (Nâu), THOÁT MƯA & THÔNG HƠI
+      // ---------------------------------------------------------------------
+      if (fIdx < 4) {
+        const wcZ = (fIdx === 0) ? -6.6 : -2.7;
+        // Blackwater (Thoát phân D114 i=2%)
+        addOrthogonalPipe(g, [
+          [1.1, 0.22, wcZ],
+          [2.12, 0.17, wcZ],
+          [2.12, 0.14, -1.8]
+        ], 0.055, MAT.blackWater, 'drain', {
+          title: `Ống Thoát phân PVC D114 (Tầng ${fIdx + 1})`,
+          layerName: `Lớp 2 · Thoát nước thải đen`,
+          specs: [
+            [`Vật liệu`, `uPVC Class 2 (Tiền Phong / Bình Minh)`],
+            [`Đường kính`, `D114 mm (cổ bồn cầu D114)`],
+            [`Độ dốc kỹ thuật`, `i = 2% (2 cm / 1 m chiều dài)`],
+            [`Hướng thoát`, `Về trục đứng hộp kỹ thuật -> Bể phốt T1`]
+          ],
+          note: `Dùng cút chếch 45° (Y/Lơi) khi nhập vào trục đứng nhằm tránh tắc nghẽn và giảm tiếng ồn dòng rơi.`
+        }, { color: 0xd4945a, count: 3, size: 0.068, speed: 0.28 });
+
+        // Greywater (Thoát sinh hoạt D90/D60 i=2%)
+        addOrthogonalPipe(g, [
+          [0.85, 0.25, wcZ - 0.55],
+          [2.24, 0.20, wcZ - 0.55],
+          [2.24, 0.16, -2.08]
+        ], 0.044, MAT.greyWater, 'drain', {
+          title: `Ống Thoát sinh hoạt & Phễu thu sàn PVC D60–D90 (Tầng ${fIdx + 1})`,
+          layerName: `Lớp 2 · Thoát nước xám`,
+          specs: [
+            [`Vật liệu`, `uPVC Class 2`],
+            [`Đường kính`, `Nhánh D60 · Trục đứng D90`],
+            [`Độ dốc kỹ thuật`, `i = 2% có bẫy nước (con thỏ) ngăn mùi`],
+            [`Nối kết`, `Lavabo, Sen tắm, Phễu thu sàn`]
+          ],
+          note: `Tách riêng hoàn toàn với ống thoát phân D114 để tránh mùi ngược từ bể phốt.`
+        }, { color: 0xb0c2d4, count: 3, size: 0.055, speed: 0.3 });
+
+        if (fIdx === 0) {
+          // Septic tank (Bể phốt 3 ngăn âm nền T1)
+          addEquipmentBox(g, 1.7, 0.9, 1.8, 1.35, -0.45, -6.7, MAT.blackWater, 'drain', {
+            title: `Bể tự hoại 3 ngăn (Bể phốt) — Tầng 1`,
+            layerName: `Lớp 2 · Xử lý nước thải`,
+            specs: [
+              [`Dung tích`, `4.2 m³ (Ngăn chứa – Lắng – Lọc)`],
+              [`Kết cấu`, `Gạch đặc trát chống thấm / BTCT`],
+              [`Ống vào / ra`, `PVC D114 (i = 2%) ra hố ga mặt phố`]
+            ],
+            note: `Đặt âm dưới nền khu WC Tầng 1, có ống thông hơi D60 dẫn thẳng lên trên mái nhà.`
+          });
+          // Kitchen sink greywater drain with grease trap
+          addOrthogonalPipe(g, [
+            [-1.75, 0.24, -3.8],
+            [2.24, 0.18, -3.8],
+            [2.24, 0.15, -2.08]
+          ], 0.042, MAT.greyWater, 'drain', {
+            title: `Ống thoát Chậu rửa Bếp D60 + Bẫy mỡ (Tầng 1)`,
+            layerName: `Lớp 2 · Thoát nước xám`,
+            specs: [
+              [`Đường kính`, `PVC D60 · Độ dốc i = 2.5%`],
+              [`Thiết bị phụ trợ`, `Hộp tách mỡ Inox 25L dưới tủ bếp`]
+            ],
+            note: `Ngăn dầu mỡ đóng cặn gây tắc đường ống thoát trục chính.`
+          }, { color: 0xb0c2d4, count: 3, size: 0.055, speed: 0.28 });
+        }
+
+        // Balcony / Terrace rainwater drain
+        if (fIdx === 1 || fIdx === 2 || fIdx === 3) {
+          addOrthogonalPipe(g, [
+            [2.2, 0.18, fIdx === 3 ? 7.5 : 8.4],
+            [2.26, 0.16, 7.2]
+          ], 0.04, MAT.rainVent, 'drain', null);
+        }
+      } else {
+        // ROOF Vent Pipe PVC D60 (+0.9m above roof)
+        addOrthogonalPipe(g, [
+          [2.12, 0.0, -1.8],
+          [2.12, 1.15, -1.8],
+          [2.28, 1.15, -1.8]
+        ], 0.036, MAT.rainVent, 'drain', {
+          title: `Ống thông hơi trục thoát PVC D60 trên mái`,
+          layerName: `Lớp 2 · Thông hơi & Thoát mưa`,
+          specs: [
+            [`Đường kính`, `PVC D60`],
+            [`Chiều cao nhô mái`, `+0.95 m (có chụp chữ T chống mưa)`],
+            [`Chức năng`, `Cân bằng áp suất khí & thoát khí bể phốt`]
+          ],
+          note: `Giúp nước xả bồn cầu không bị ục, không mất nước trong con thỏ chống hôi.`
+        }, { color: 0x7ac3e6, count: 2, size: 0.05, speed: 0.25 });
+
+        // Roof rainwater collection
+        addOrthogonalPipe(g, [
+          [-2.1, 0.2, -7.4],
+          [2.26, 0.16, -7.4],
+          [2.26, 0.14, 7.2]
+        ], 0.046, MAT.rainVent, 'drain', {
+          title: `Thu nước mưa sàn mái PVC D90`,
+          layerName: `Lớp 2 · Thoát nước mưa`,
+          specs: [
+            [`Đường kính`, `PVC D90 (2 phễu thu cầu chắn rác Inox)`],
+            [`Độ dốc mái`, `i = 1.5% về phễu thu`]
+          ],
+          note: `Thoát nước mưa trực tiếp xuống trục đứng mặt trước/sau ra hố ga thoát mưa đô thị.`
+        }, { color: 0x7ac3e6, count: 4, size: 0.06, speed: 0.35 });
+      }
+
+      // ---------------------------------------------------------------------
+      // LAYER 3: ĐIỆN NGUỒN Ổ CẮM & CHIẾU SÁNG (Màu vàng điện)
+      // ---------------------------------------------------------------------
+      if (fIdx < 4) {
+        const dbZ = (fIdx === 0) ? 4.4 : 0.9;
+        const dbX = 2.26;
+        // Distribution Board (Tủ điện tầng)
+        addEquipmentBox(g, 0.16, 0.45, 0.36, dbX, 1.55, dbZ, MAT.elecBox, 'elec', {
+          title: fIdx === 0 ? `Tủ điện Tổng T1 (MCCB 50A + SPD)` : `Tủ điện Phân phối Tầng ${fIdx + 1} (DB-T${fIdx + 1})`,
+          layerName: `Lớp 3 · Hệ thống điện nguồn`,
+          specs: [
+            [`Thiết bị bảo vệ`, fIdx === 0 ? `MCCB 2P-50A + SPD 40kA + RCBO 30mA` : `MCB nhánh 32A + RCBO chống giật 30mA`],
+            [`Cáp trục chính`, fIdx === 0 ? `CV 2×10mm² + PE 6mm²` : `CV 2×6.0mm² + PE 4.0mm²`],
+            [`Lộ chiếu sáng / ổ cắm`, `CV 1.5mm² (MCB 10A) · CV 2.5mm² (20A)`],
+            [`Lộ công suất lớn`, `CV 4.0mm² (Bếp từ / Bình nóng lạnh)`]
+          ],
+          note: `Tủ âm tường mặt nạ chống cháy, gắn cao độ +1.55m thuận tiện thao tác và an toàn cho trẻ nhỏ.`
+        });
+
+        // Ceiling lighting & socket conduits
+        addOrthogonalPipe(g, [
+          [dbX, 1.75, dbZ],
+          [dbX, h - 0.25, dbZ],
+          [0.0, h - 0.25, dbZ],
+          [0.0, h - 0.25, fIdx === 0 ? -3.4 : 4.2]
+        ], 0.02, MAT.elec, 'elec', {
+          title: `Tuyến ống luồn PVC D20 Chiếu sáng (Tầng ${fIdx + 1})`,
+          layerName: `Lớp 3 · Chiếu sáng (CV 1.5mm²)`,
+          specs: [
+            [`Ống luồn`, `Ống cứng PVC D20 đi âm trần bê tông/thạch cao`],
+            [`Dây dẫn`, `Cadivi CV 1.5mm² (L+N)`],
+            [`Bảo vệ`, `MCB 1P 10A`]
+          ],
+          note: `Đi độc lập với mạch ổ cắm để khi ổ cắm nhảy RCBO, đèn chiếu sáng vẫn hoạt động bình thường.`
+        }, { color: 0xffe066, count: 3, size: 0.042, speed: 0.45 });
+
+        // Socket ring (height +0.4m along wall)
+        addOrthogonalPipe(g, [
+          [dbX, 1.35, dbZ],
+          [dbX, 0.45, dbZ],
+          [dbX, 0.45, fIdx === 0 ? -4.5 : -5.5],
+          [-2.2, 0.45, fIdx === 0 ? -4.5 : -5.5]
+        ], 0.022, MAT.elec, 'elec', {
+          title: `Tuyến Ổ cắm & Thiết bị bếp/phòng (Tầng ${fIdx + 1})`,
+          layerName: `Lớp 3 · Ổ cắm (CV 2.5 – 4.0mm²)`,
+          specs: [
+            [`Ống luồn`, `PVC D20/D25 âm tường + âm sàn`],
+            [`Dây dẫn`, `CV 2.5mm² (ổ cắm) · CV 4.0mm² (bếp/nóng lạnh)`],
+            [`Tiếp địa`, `Kèm dây PE 2.5mm² xanh-vàng tới mọi ổ cắm 3 chấu`]
+          ],
+          note: `Tất cả ổ cắm sử dụng loại 3 chấu có màn che an toàn và bảo vệ qua RCBO 30mA.`
+        }, { color: 0xffe066, count: 3, size: 0.045, speed: 0.4 });
+      } else {
+        // Tum DB & solar backup power
+        addEquipmentBox(g, 0.18, 0.38, 0.3, 0.42, 1.45, 0.6, MAT.elecBox, 'elec', {
+          title: `Tủ điện Tầng Tum / Mái (DB-Mái IP65)`,
+          layerName: `Lớp 3 · Điện nguồn Mái`,
+          specs: [
+            [`Cấp bảo vệ`, `Vỏ kín nước IP65`],
+            [`Lộ tải`, `Bơm nước (MCB 16A) · Điện trở TDN (RCBO 20A) · Dàn nóng ĐH`]
+          ],
+          note: `Cấp điện tập trung cho các thiết bị trên mái và cụm dàn nóng điều hòa.`
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // LAYER 4: ĐIỀU HÒA KHÔNG KHÍ (Ống đồng & Thoát nước ngưng)
+      // ---------------------------------------------------------------------
+      if (fIdx >= 1 && fIdx <= 3) {
+        // Front Bedroom AC indoor unit (T2, T3) or Living/Thờ
+        const rooms = (fIdx < 3)
+          ? [{ z: 4.5, name: fIdx === 1 ? `PN Master (12.000 BTU)` : `PN 3 (12.000 BTU)`, btu: `12.000 BTU` },
+             { z: -5.8, name: fIdx === 1 ? `PN 2 (9.000 BTU)` : `PN 4 (9.000 BTU)`, btu: `9.000 BTU` }]
+          : [{ z: -4.9, name: `PN 5 (9.000 BTU)`, btu: `9.000 BTU` }];
+
+        rooms.forEach(function (rm, idx) {
+          const acX = -2.22;
+          const acY = h - 0.55;
+          addEquipmentBox(g, 0.24, 0.32, 0.92, acX, acY, rm.z, MAT.freshDevice, 'hvac', {
+            title: `Dàn lạnh Điều hòa Inverter — ${rm.name}`,
+            layerName: `Lớp 4 · Điều hòa không khí`,
+            specs: [
+              [`Công suất lạnh`, `${rm.btu} (Inverter R32)`],
+              [`Cặp ống đồng`, `Ø6.35 / Ø9.52 mm bọc bảo ôn Superlon 13mm`],
+              [`Ống nước ngưng`, `PVC D21 bọc cách nhiệt thoát về WC`],
+              [`Dây tín hiệu`, `4×1.5mm² nối lên dàn nóng tầng mái`]
+            ],
+            note: `Đặt lệch đầu giường tránh gió lạnh thổi trực tiếp; nước ngưng dẫn dốc i=2% vào trục thoát sàn WC.`
+          });
+
+          // Copper refrigerant line to M&E shaft
+          addOrthogonalPipe(g, [
+            [acX + 0.1, acY - 0.05, rm.z],
+            [acX + 0.1, h - 0.25, rm.z],
+            [1.68, h - 0.25, rm.z],
+            [1.68, h - 0.25, -1.75]
+          ], 0.022, MAT.copper, 'hvac', {
+            title: `Tuyến ống đồng bảo ôn — ${rm.name}`,
+            layerName: `Lớp 4 · Ống đồng Gas R32`,
+            specs: [
+              [`Kích thước ống`, `Ø6.35mm (lỏng) + Ø9.52mm (hơi)`],
+              [`Độ dày đồng`, `0.71mm chịu áp lực cao Gas R32`],
+              [`Cách nhiệt`, `Gen bảo ôn đôi chống đọng sương`]
+            ],
+            note: `Đi âm trần về hộp kỹ thuật M&E rồi đi thẳng lên cụm dàn nóng đặt tại tầng mái.`
+          });
+
+          // Condensate drain (xanh nhạt) into WC greywater
+          addOrthogonalPipe(g, [
+            [acX + 0.1, acY - 0.14, rm.z + 0.2],
+            [1.95, 1.8, rm.z + 0.2],
+            [2.24, 0.4, -2.08]
+          ], 0.016, MAT.condensate, 'hvac', {
+            title: `Ống thoát nước ngưng Điều hòa (Tầng ${fIdx + 1})`,
+            layerName: `Lớp 4 · Nước ngưng PVC D21`,
+            specs: [
+              [`Vật liệu`, `PVC D21 bọc xốp cách nhiệt chống đổ mồ hôi`],
+              [`Điểm xả`, `Đổ vào ống thoát sàn WC có bẫy nước`]
+            ],
+            note: `Bắt buộc bọc bảo ôn ống nước ngưng đi trong trần thạch cao để tránh nhỏ giọt ẩm mốc.`
+          }, { color: 0x7de2ff, count: 2, size: 0.036, speed: 0.25 });
+        });
+      } else if (fIdx === 4) {
+        // Outdoor AC Units (Cụm 4 dàn nóng đặt trên sàn mái trước)
+        for (let u = 0; u < 4; u++) {
+          const uz = 3.2 + u * 1.05;
+          const ou = addEquipmentBox(g, 0.4, 0.68, 0.85, 1.65, 0.55, uz, MAT.steel, 'hvac', {
+            title: `Dàn nóng Điều hòa #${u + 1} (Tầng Mái)`,
+            layerName: `Lớp 4 · Cụm dàn nóng tập trung`,
+            specs: [
+              [`Vị trí lắp đặt`, `Sàn mái kỹ thuật (+13.40m) trên cao su giảm chấn`],
+              [`Phục vụ phòng`, u < 2 ? `Tầng 2 (Master / PN2)` : (u === 2 ? `Tầng 3 (PN3/4)` : `Tầng 4 (PN5)`)],
+              [`Môi chất lạnh`, `Gas R32 · Chênh cao ≤ 15m (nạp bù tiêu chuẩn)`]
+            ],
+            note: `Tập trung dàn nóng trên mái giữ thẩm mỹ mặt tiền ban công và giảm tiếng ồn cho phòng ngủ.`
+          });
+          // Spinning fan disc visual
+          const fanMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 12), MAT.copper);
+          fanMesh.rotation.z = Math.PI / 2;
+          fanMesh.position.set(1.43, 0.56, uz);
+          g.add(fanMesh);
+          registerLayerObj(fanMesh, 'hvac', null);
+          animatedSpinners.push(fanMesh);
+        }
+        addOrthogonalPipe(g, [
+          [1.65, 0.22, 6.4],
+          [1.68, 0.22, -1.75]
+        ], 0.03, MAT.copper, 'hvac', null);
+      }
+
+      // ---------------------------------------------------------------------
+      // LAYER 5: ĐIỆN NHẸ, INTERNET LAN CAT6 & CAMERA AN NINH
+      // ---------------------------------------------------------------------
+      if (fIdx === 0) {
+        // Main Router + NVR at T1 Living/Hall
+        addEquipmentBox(g, 0.2, 0.14, 0.35, 1.95, 2.2, 1.4, MAT.elv, 'elv', {
+          title: `Tủ Mạng Tổng + Đầu ghi Camera NVR (Tầng 1)`,
+          layerName: `Lớp 5 · Điện nhẹ (ELV)`,
+          specs: [
+            [`Thiết bị`, `Modem Quang + Router Gigabit + Switch PoE 8 Port`],
+            [`Cáp trục`, `Cáp mạng Cat6 UTP 4 đôi xoắn (1 Gbps)`],
+            [`Lưu trữ Camera`, `Đầu ghi NVR 8 kênh + Ổ cứng 4TB`]
+          ],
+          note: `Phân phối dây mạng Cat6 độc lập lên từng tầng (không đi chung ống với dây điện lực 220V để chống nhiễu).`
+        });
+        // Front Garage Security Camera
+        addEquipmentBox(g, 0.16, 0.16, 0.26, -2.0, 2.95, 7.85, MAT.cam, 'elv', {
+          title: `Camera IP An ninh Mặt tiền / Gara (PoE)`,
+          layerName: `Lớp 5 · Giám sát An ninh`,
+          specs: [
+            [`Độ phân giải`, `4MP Color Night Vision (IP67)`],
+            [`Cấp nguồn`, `PoE qua 1 sợi cáp Cat6 từ Switch T1`]
+          ],
+          note: `Giám sát khu vực cổng, sân xe và mặt tiền ngôi nhà 24/7.`
+        });
+        addOrthogonalPipe(g, [
+          [1.95, 2.25, 1.4],
+          [1.95, 3.1, 1.4],
+          [-2.0, 3.1, 7.75]
+        ], 0.015, MAT.cam, 'elv', null, { color: 0x2dd4bf, count: 2, size: 0.035, speed: 0.45 });
+      } else if (fIdx < 4) {
+        // LAN / Wi-Fi Mesh AP at each floor corridor
+        addEquipmentBox(g, 0.22, 0.06, 0.22, -0.3, h - 0.18, 0.2, MAT.elv, 'elv', {
+          title: `Bộ phát Wi-Fi Mesh Ceiling + Cổng LAN Cat6 (Tầng ${fIdx + 1})`,
+          layerName: `Lớp 5 · Internet LAN Cat6`,
+          specs: [
+            [`Chuẩn kết nối`, `Wi-Fi 6 AX3000 · Backhaul có dây Cat6`],
+            [`Ổ mạng âm tường`, `2× RJ45 Cat6 tại bàn làm việc & TV`]
+          ],
+          note: `Mỗi tầng 1 node Mesh nối dây Cat6 trực tiếp về Switch tổng T1 đảm bảo tốc độ băng thông tối đa không suy hao qua sàn bê tông.`
+        });
+        addOrthogonalPipe(g, [
+          [1.56, h - 0.22, -1.65],
+          [-0.3, h - 0.22, 0.2]
+        ], 0.015, MAT.elv, 'elv', null, { color: 0xc299ff, count: 2, size: 0.035, speed: 0.45 });
+      }
+
+      // ---------------------------------------------------------------------
+      // LAYER 6: TIẾP ĐỊA & CHỐNG SÉT LAN TRUYỀN
+      // ---------------------------------------------------------------------
+      if (fIdx === 0) {
+        // 3 Copper grounding rods outside/under foundation edge
+        for (let r = 0; r < 3; r++) {
+          const rz = 4.2 + r * 1.4;
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 1.4, 10), MAT.ground);
+          rod.position.set(2.55, -0.7, rz);
+          g.add(rod);
+          registerLayerObj(rod, 'ground', {
+            title: `Hệ thống Cọc tiếp địa đồng Ø16 dài 2.4m (#${r + 1})`,
+            layerName: `Lớp 6 · Tiếp địa & Chống sét`,
+            specs: [
+              [`Quy cách cọc`, `3 cọc đồng nguyên chất Ø16 × 2.4m`],
+              [`Liên kết`, `Băng đồng / Cáp đồng trần 25mm² hàn hóa nhiệt`],
+              [`Điện trở đo đạt`, `Rđ ≤ 4 Ω (đo bằng máy Kyoritsu)`],
+              [`Hộp kiểm tra`, `Hộp đồng đo điện trở tại cao độ +0.4m T1`]
+            ],
+            note: `Tiếp địa an toàn cho toàn bộ ổ cắm, bình nóng lạnh, chống sét lan truyền SPD và thoát sét mái.`
+          });
+        }
+        addOrthogonalPipe(g, [
+          [2.55, -0.1, 4.2],
+          [2.55, -0.1, 7.0]
+        ], 0.022, MAT.ground, 'ground', null);
+        // Tie to T1 Main DB SPD
+        addOrthogonalPipe(g, [
+          [2.55, -0.1, 4.4],
+          [2.55, 0.45, 4.4],
+          [2.26, 1.35, 4.4]
+        ], 0.02, MAT.ground, 'ground', null, { color: 0xffe066, count: 2, size: 0.04, speed: 0.3 });
+      } else if (fIdx === 4) {
+        // Lightning Air Terminal Rod on Tum Roof
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.035, 1.8, 10), MAT.ground);
+        mast.position.set(-0.95, 3.7, 0.0);
+        g.add(mast);
+        registerLayerObj(mast, 'ground', {
+          title: `Kim thu sét cổ điển / ESE trên đỉnh Tum`,
+          layerName: `Lớp 6 · Chống sét trực tiếp`,
+          specs: [
+            [`Vật liệu kim`, `Đồng thau mạ niken Ø18 cao 1.8m`],
+            [`Dây thoát sét`, `Cáp đồng bọc PVC 50mm² đi trục đứng về bãi cọc`],
+            [`Vùng bảo vệ`, `Bao phủ bồn Inox, Thái Dương Năng & mái`]
+          ],
+          note: `Bảo vệ an toàn cho hệ thống bồn nước inox và Thái Dương Năng đặt cao nhất trên tầng mái.`
+        });
+        addOrthogonalPipe(g, [
+          [-0.95, 2.85, 0.0],
+          [2.32, 2.85, 0.0],
+          [2.32, 0.1, 4.4]
+        ], 0.02, MAT.ground, 'ground', null);
+      }
+
+      // ---------------------------------------------------------------------
+      // LAYER 7: HỆ THỐNG CẤP KHÍ TƯƠI XIAOMI (2 PHƯƠNG ÁN PA1 & PA2)
+      // ---------------------------------------------------------------------
+      // PA1: Xiaomi Mate A1 (Cục bộ phân tán tại 5 Phòng ngủ T2, T3, T4)
+      if (fIdx >= 1 && fIdx <= 3) {
+        const matePositions = (fIdx < 3)
+          ? [{ x: 1.85, y: 1.65, z: 6.9, name: fIdx === 1 ? `PN Master T2` : `PN 3 T3`, dirZ: -1 },
+             { x: -1.85, y: 1.65, z: -7.75, name: fIdx === 1 ? `PN 2 T2` : `PN 4 T3`, dirZ: 1 }]
+          : [{ x: -1.85, y: 1.65, z: -5.6, name: `PN 5 T4`, dirZ: 1 }];
+
+        matePositions.forEach(function (mp) {
+          const unit = addEquipmentBox(g, 0.58, 0.72, 0.22, mp.x, mp.y, mp.z, MAT.freshDevice, 'fresh', {
+            title: `Xiaomi Mijia Fresh Air Mate A1 — ${mp.name}`,
+            layerName: `Lớp 7 · PA1 Khí tươi Cục bộ`,
+            specs: [
+              [`Lưu lượng khí tươi`, `150 m³/h (1 máy / phòng)`],
+              [`Độ ồn hoạt động`, `38.8 dB(A) max · ~21 dB ban đêm`],
+              [`Màng lọc`, `HEPA H11 + Than hoạt tính`],
+              [`Hiệu suất lọc`, `Khử Formaldehyde 98% · Bụi mịn PM2.5 99.9%`],
+              [`Thi công`, `Khoan rút lõi tường Ø110mm, không đục sàn dầm`]
+            ],
+            note: `Lắp trực tiếp cạnh cửa sổ/vách kính ban công; hút khí tươi ngoài trời qua lọc HEPA H11 cấp vào phòng, phù hợp nhà ở sẵn hoặc không muốn chạy ống gió.`
+          }, 'pa1');
+
+          // Short intake wall duct
+          addOrthogonalPipe(g, [
+            [mp.x, mp.y, mp.z],
+            [mp.x, mp.y, mp.z - mp.dirZ * 0.35]
+          ], 0.055, MAT.freshDuct, 'fresh', null, null, 'pa1');
+
+          // Fresh air distribution swirl path inside room
+          const targetZ = mp.z + mp.dirZ * 2.5;
+          addFlowBeadsOnPath(g, [
+            [mp.x, mp.y + 0.2, mp.z + mp.dirZ * 0.15],
+            [mp.x * 0.5, mp.y + 0.45, (mp.z + targetZ) / 2],
+            [0.0, 1.35, targetZ]
+          ], { color: 0x4dff91, count: 5, size: 0.075, speed: 0.36, isAir: true }, 'fresh', 'pa1');
+        });
+      }
+
+      // PA2: Xiaomi Lomediqi DTH-A03 (Bán trung tâm áp suất dương 450 m³/h)
+      if (fIdx === 2) {
+        // Main Lomediqi DTH-A03 Unit suspended at T3 Technical Corridor ceiling
+        addEquipmentBox(g, 0.88, 0.36, 0.65, 1.1, h - 0.34, 0.45, MAT.freshDevice, 'fresh', {
+          title: `Máy cấp khí tươi Xiaomi Lomediqi DTH-A03 (Trung tâm)`,
+          layerName: `Lớp 7 · PA2 Bán trung tâm Áp suất dương`,
+          specs: [
+            [`Lưu lượng khí tươi`, `450 m³/h (Tuần hoàn 600 m³/h)`],
+            [`Bộ sưởi bổ trợ`, `Gia nhiệt gốm PTC 1500W (mùa đông)`],
+            [`Màng lọc`, `Lọc thô + HEPA H12 + Than hoạt tính`],
+            [`Ống gió chính`, `PVC / Ống gió mềm bạc D150 & nhánh D110`],
+            [`Nguyên lý`, `Áp suất dương đẩy khí tù đọng qua van 1 chiều`]
+          ],
+          note: `Đặt tại trần hành lang kỹ thuật Tầng 3, lấy gió tươi từ mặt tiền (+Z) qua ống D150 và phân phối qua trục đứng + ống nhánh đến toàn bộ các phòng tầng 1–4.`
+        }, 'pa2');
+
+        // Fresh air intake from front facade (+Z) into Lomediqi DTH-A03
+        addOrthogonalPipe(g, [
+          [1.25, h - 0.34, 7.2],
+          [1.25, h - 0.34, 0.6],
+          [1.1, h - 0.34, 0.6]
+        ], 0.08, MAT.freshDuct, 'fresh', {
+          title: `Ống lấy gió tươi ngoài trời PVC D150`,
+          layerName: `Lớp 7 · PA2 Tuyến gió tươi chính`,
+          specs: [
+            [`Đường kính`, `D150 mm có lưới chắn côn trùng & mưa mặt tiền`],
+            [`Lưu lượng thiết kế`, `450 m³/h`]
+          ],
+          note: `Lấy gió sạch phía trước mặt tiền thoáng đãng dẫn vào máy Lomediqi DTH-A03.`
+        }, { color: 0x4dff91, count: 5, size: 0.08, speed: 0.42, isAir: true }, 'pa2');
+
+        // Connect Lomediqi output into vertical fresh-air shaft trunk at (1.52, -1.65)
+        addOrthogonalPipe(g, [
+          [1.1, h - 0.34, 0.15],
+          [1.52, h - 0.34, 0.15],
+          [1.52, h - 0.34, -1.65]
+        ], 0.075, MAT.freshDuct, 'fresh', null, null, 'pa2');
+      }
+
+      if (fIdx < 4) {
+        // PA2 Branch ducts & Round ceiling diffusers on each floor T1..T4
+        const diffusers = (fIdx === 0)
+          ? [{ x: -0.3, z: 3.1, name: `Phòng khách T1` }, { x: -0.3, z: -3.5, name: `Phòng bếp T1` }]
+          : (fIdx < 3)
+            ? [{ x: -0.4, z: 4.5, name: fIdx === 1 ? `PN Master T2` : `PN 3 T3` },
+               { x: -0.5, z: -5.6, name: fIdx === 1 ? `PN 2 T2` : `PN 4 T3` }]
+            : [{ x: 0.0, z: 3.4, name: `Phòng thờ T4` }, { x: -0.7, z: -4.9, name: `PN 5 T4` }];
+
+        diffusers.forEach(function (df) {
+          addOrthogonalPipe(g, [
+            [1.52, h - 0.34, -1.65],
+            [1.52, h - 0.34, df.z],
+            [df.x, h - 0.34, df.z]
+          ], 0.056, MAT.freshDuct, 'fresh', {
+            title: `Ống gió mềm/PVC D110 cấp khí tươi — ${df.name}`,
+            layerName: `Lớp 7 · PA2 Ống nhánh khí tươi`,
+            specs: [
+              [`Đường kính ống`, `D110 mm (bọc tiêu âm)`],
+              [`Miệng gió`, `Miệng cấp tròn khuếch tán ABS Ø110mm`],
+              [`Lưu lượng nhánh`, `60 – 90 m³/h (tùy chỉnh van gió)`]
+            ],
+            note: `Giấu gọn trên trần thạch cao, thổi khí giàu oxy lan tỏa đều xuống không gian phòng.`
+          }, { color: 0x4dff91, count: 3, size: 0.07, speed: 0.38, isAir: true }, 'pa2');
+
+          // Round ceiling diffuser disc
+          const diff = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.05, 16), MAT.freshDevice);
+          diff.position.set(df.x, h - 0.38, df.z);
+          g.add(diff);
+          registerLayerObj(diff, 'fresh', {
+            title: `Miệng cấp gió tròn khuếch tán — ${df.name}`,
+            layerName: `Lớp 7 · PA2 Miệng gió trần`,
+            specs: [
+              [`Kích thước cổ`, `Ø110 mm (mặt ngoài Ø160 mm)`],
+              [`Vật liệu`, `Nhựa ABS chống ố vàng + Lưới khuếch tán 360°`]
+            ],
+            note: `Phân tán dòng khí tươi nhẹ nhàng, tránh gió lùa trực tiếp xuống người đang ngủ.`
+          });
+          xiaomiPa2Objects.push(diff);
+
+          // Downward positive-pressure fresh air particles into room
+          addFlowBeadsOnPath(g, [
+            [df.x, h - 0.42, df.z],
+            [df.x - 0.3, h * 0.55, df.z + 0.35],
+            [df.x + 0.25, 1.15, df.z - 0.25]
+          ], { color: 0x5effa1, count: 4, size: 0.068, speed: 0.34, isAir: true }, 'fresh', 'pa2');
+        });
+
+        // One-way relief valve (Van gió 1 chiều đẩy khí tù đọng ra WC/hành lang)
+        const wcDoorZ = (fIdx === 0) ? -5.6 : -1.8;
+        addEquipmentBox(g, 0.36, 0.14, 0.14, 1.1, h - 0.55, wcDoorZ, MAT.freshExhaust, 'fresh', {
+          title: `Van gió 1 chiều Áp suất dương (Tầng ${fIdx + 1})`,
+          layerName: `Lớp 7 · PA2 Thoát khí tù đọng`,
+          specs: [
+            [`Vị trí`, `Trên vách/cửa WC chung Tầng ${fIdx + 1}`],
+            [`Cơ chế`, `Áp suất dương phòng đẩy khí CO₂ thừa qua van 1 chiều ra ngoài`],
+            [`Ngăn ngược`, `Lá van tự đóng khi quạt tắt, chống mùi WC quay ngược`]
+          ],
+          note: `Thành phần then chốt của hệ thống áp suất dương Lomediqi DTH-A03 giúp không khí trong nhà luôn tươi mới mà không cần mở cửa sổ.`
+        }, 'pa2');
+
+        addFlowBeadsOnPath(g, [
+          [0.3, h - 0.55, wcDoorZ + 0.6],
+          [1.1, h - 0.55, wcDoorZ],
+          [1.6, h - 0.4, wcDoorZ - 0.8]
+        ], { color: 0xe8b954, count: 2, size: 0.055, speed: 0.26, isAir: true }, 'fresh', 'pa2');
+      }
+    }
+
+    function buildContinuousRisers() {
+      // 1. Cold water main riser PPR D32 (Roof to T1)
+      addVerticalRiser(1.82, -1.85, 0, 4, 0.65, 0.25, 0.038, MAT.coldWater, 'water', {
+        title: `Trục đứng Cấp nước Lạnh chính PPR D32`,
+        layerName: `Lớp 1 · Trục cấp nước`,
+        specs: [
+          [`Vật liệu`, `PPR PN10 · D32mm`],
+          [`Tuyến`, `Từ Bồn Inox Mái (+13.4m) xuống Tầng 1 (+0.0m)`]
+        ],
+        note: `Đi trong hộp kỹ thuật M&E, chia nhánh Tê thu D32/D25 vào các tầng.`
+      }, { color: 0x389bff, count: 7, size: 0.06, speed: 0.24, reverse: true });
+
+      // 2. Hot water main riser PPR D25 (Roof to T1)
+      addVerticalRiser(1.94, -2.0, 0, 4, 0.75, 0.3, 0.032, MAT.hotWater, 'water', {
+        title: `Trục đứng Cấp nước Nóng PPR D25 PN20`,
+        layerName: `Lớp 1 · Trục nước nóng`,
+        specs: [
+          [`Vật liệu`, `PPR PN20 chịu nhiệt · D25mm`],
+          [`Tuyến`, `Từ Thái Dương Năng Mái xuống Tầng 1`]
+        ],
+        note: `Bọc bảo ôn xốp toàn trục đứng để giữ nhiệt qua đêm.`
+      }, { color: 0xff6b3d, count: 7, size: 0.055, speed: 0.22, reverse: true });
+
+      // 3. Blackwater riser PVC D114 (T4 down to T1 Septic)
+      addVerticalRiser(2.12, -1.8, 0, 4, 0.14, 0.0, 0.057, MAT.blackWater, 'drain', {
+        title: `Trục đứng Thoát phân PVC D114 (Liên thông ống thông hơi D60)`,
+        layerName: `Lớp 2 · Trục thoát thải đen`,
+        specs: [
+          [`Vật liệu`, `uPVC D114 Class 2`],
+          [`Chức năng`, `Thu nước bồn cầu T1–T4 xuống Bể phốt, nối thông hơi D60 lên mái`]
+        ],
+        note: `Sử dụng Tê Y 45° tại mỗi tầng để dòng nước rơi êm, hạn chế tắc.`
+      }, { color: 0xd4945a, count: 6, size: 0.072, speed: 0.24, reverse: true });
+
+      // 4. Greywater riser PVC D90 (T4 down to T1)
+      addVerticalRiser(2.24, -2.08, 0, 3, 0.15, 0.16, 0.045, MAT.greyWater, 'drain', {
+        title: `Trục đứng Thoát nước sinh hoạt PVC D90`,
+        layerName: `Lớp 2 · Trục thoát nước xám`,
+        specs: [
+          [`Vật liệu`, `uPVC D90 Class 2`],
+          [`Thu nước`, `Lavabo, Sen tắm, Phễu thu sàn, Máy giặt, Chậu bếp`]
+        ],
+        note: `Thoát thẳng ra hố ga tách rác trước khi nhập vào cống chung.`
+      }, { color: 0xb0c2d4, count: 6, size: 0.06, speed: 0.24, reverse: true });
+
+      // 5. Rainwater riser PVC D90 (Roof down to T1)
+      addVerticalRiser(2.26, 7.2, 0, 4, 0.15, 0.14, 0.045, MAT.rainVent, 'drain', {
+        title: `Trục đứng Thoát nước mưa PVC D90`,
+        layerName: `Lớp 2 · Thoát nước mưa`,
+        specs: [
+          [`Vật liệu`, `uPVC D90`],
+          [`Thu nước`, `Sân mái + Ban công T2, T3, T4`]
+        ],
+        note: `Đi âm trong góc cột mặt tiền hoặc hộp kỹ thuật phụ.`
+      }, { color: 0x7ac3e6, count: 6, size: 0.06, speed: 0.28, reverse: true });
+
+      // 6. Electrical main power riser (T1 DB to T4/Tum)
+      addVerticalRiser(2.26, 0.9, 0, 4, 1.55, 1.45, 0.025, MAT.elec, 'elec', {
+        title: `Trục Cáp điện Tổng các tầng (CV 2×6mm² + PE 4mm²)`,
+        layerName: `Lớp 3 · Trục cấp nguồn chính`,
+        specs: [
+          [`Ống bảo vệ`, `Ống cứng PVC D32 đi trục kỹ thuật`],
+          [`Cáp nguồn`, `Cadivi CV 2×6.0mm² + PE 4.0mm²`]
+        ],
+        note: `Cấp nguồn từ thanh cái Tủ tổng T1 lên các tủ nhánh T2, T3, T4 và Tum.`
+      }, { color: 0xffe066, count: 6, size: 0.05, speed: 0.3 });
+
+      // 7. AC Copper bundle riser (Roof outdoor units down to T2..T4)
+      addVerticalRiser(1.68, -1.75, 1, 4, 3.05, 0.22, 0.032, MAT.copper, 'hvac', {
+        title: `Trục Ống đồng bảo ôn Máy lạnh (Mái -> T2, T3, T4)`,
+        layerName: `Lớp 4 · Trục ống đồng`,
+        specs: [
+          [`Quy cách`, `4 cặp ống đồng Ø6.35/Ø9.52 bọc bảo ôn + dây khiển`],
+          [`Chiều dài tuyến`, `~10 – 16 m / máy`]
+        ],
+        note: `Đi gọn dọc hộp kỹ thuật từ cụm dàn nóng mái xuống từng phòng.`
+      });
+
+      // 8. ELV / Cat6 LAN riser (T1 Router to T2..T4)
+      addVerticalRiser(1.56, -1.65, 0, 3, 2.2, 2.98, 0.018, MAT.elv, 'elv', {
+        title: `Trục Cáp mạng LAN Cat6 & Tín hiệu Điện nhẹ`,
+        layerName: `Lớp 5 · Trục mạng Cat6`,
+        specs: [
+          [`Cáp mạng`, `4 tuyến Cat6 UTP từ Switch PoE T1 lên T2–T4`],
+          [`Khoảng cách điện lực`, `Cách trục điện ≥ 300mm chống nhiễu EMI`]
+        ],
+        note: `Đảm bảo truyền dẫn Gigabit ổn định cho Wi-Fi Mesh và Camera.`
+      }, { color: 0xc299ff, count: 5, size: 0.042, speed: 0.34 });
+
+      // 9. Lightning down-conductor riser (Roof mast to T1 grounding rods)
+      addVerticalRiser(2.32, 4.4, 0, 4, 0.45, 2.85, 0.022, MAT.ground, 'ground', {
+        title: `Trục Dây thoát sét Đồng 50mm²`,
+        layerName: `Lớp 6 · Thoát sét xuống tiếp địa`,
+        specs: [
+          [`Tiết diện`, `Cáp đồng bện 50mm² bọc PVC`],
+          [`Hộp kiểm tra`, `Tách đo điện trở tại +0.45m T1`]
+        ],
+        note: `Đi thẳng đứng ít góc uốn nhất có thể để giảm trở kháng xung sét.`
+      });
+
+      // 10. Xiaomi PA2 Vertical Fresh Air Trunk D150 (T1..T4)
+      addVerticalRiser(1.52, -1.65, 0, 3, 3.26, 2.86, 0.072, MAT.freshDuct, 'fresh', {
+        title: `Trục đứng Ống gió tươi D150 (PA2: Lomediqi DTH-A03)`,
+        layerName: `Lớp 7 · PA2 Trục khí tươi trung tâm`,
+        specs: [
+          [`Đường kính trục`, `PVC D150 mm đi trong hộp kỹ thuật`],
+          [`Phân phối`, `Cấp khí tươi 450 m³/h chia nhánh xuống T1, T2, T3, T4`]
+        ],
+        note: `Kết nối trực tiếp từ máy Lomediqi DTH-A03 tại Tầng 3, phân phối khí tươi đồng đều cho 4 tầng.`
+      }, { color: 0x4dff91, count: 7, size: 0.075, speed: 0.25 }, 'pa2');
+    }
+
+    function initThreeScene() {
+      const canvas = document.getElementById('viewport-3d');
+      const wrapper = document.getElementById('viewport-wrapper');
+      if (!canvas || !wrapper || typeof THREE === 'undefined') return;
+
+      initMaterials();
+      scene = new THREE.Scene();
+
+      const w = wrapper.clientWidth || 900;
+      const h = wrapper.clientHeight || 640;
+
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.2, 160);
+      raycaster = new THREE.Raycaster();
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        if (renderer && typeof renderer.setPixelRatio === 'function') {
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        }
+        if (renderer && typeof renderer.setSize === 'function') {
+          renderer.setSize(w, h, false);
+        }
+      } catch (e) {
+        // Fallback if WebGL disabled
+      }
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0xd9ecf2, 0.85);
+      scene.add(ambient);
+
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.05);
+      dirLight1.position.set(16, 26, 18);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0x63c7d6, 0.45);
+      dirLight2.position.set(-14, 12, -16);
+      scene.add(dirLight2);
+
+      // Architectural ground grid
+      const grid = new THREE.GridHelper(28, 28, 0x38515c, 0x1c2a30);
+      grid.position.y = -0.02;
+      scene.add(grid);
+
+      // Build 5 Floor Groups
+      for (let f = 0; f < 5; f++) {
+        const g = new THREE.Group();
+        g.position.y = FLOOR_BASE_Y[f];
+        buildFloorArchitecture(f, g);
+        buildFloorMEP(f, g);
+        scene.add(g);
+        floorGroups.push(g);
+      }
+
+      buildContinuousRisers();
+
+      // Apply initial state
+      applyArchModeToScene();
+      applyExplodeToScene();
+      applyLayersToScene();
+      applyXiaomiModeToScene();
+      applyFloorFocusToScene();
+
+      setupViewportInteractions(canvas, wrapper);
+      startRenderLoop();
+    }
+
+    // =========================================================================
+    // 4. ORBIT / PAN / ZOOM & RAYCAST PICKING
+    // =========================================================================
+    function updateCameraFromSpherical() {
+      if (!camera) return;
+      camState.theta += (camState.goalTheta - camState.theta) * 0.16;
+      camState.phi += (camState.goalPhi - camState.phi) * 0.16;
+      camState.radius += (camState.goalRadius - camState.radius) * 0.16;
+      camState.target.lerp(camState.goalTarget, 0.16);
+
+      const sinPhi = Math.sin(camState.phi);
+      const x = camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta);
+      const y = camState.target.y + camState.radius * Math.cos(camState.phi);
+      const z = camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta);
+
+      camera.position.set(x, y, z);
+      camera.lookAt(camState.target);
+    }
+
+    function setupViewportInteractions(canvas, wrapper) {
+      let pointerDown = false;
+      let pointerMode = 'orbit';
+      let startX = 0, startY = 0, prevX = 0, prevY = 0;
+      let totalDrag = 0;
+      let pinchStartDist = 0;
+
+      canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      canvas.addEventListener('pointerdown', function (e) {
+        pointerDown = true;
+        startX = prevX = e.clientX;
+        startY = prevY = e.clientY;
+        totalDrag = 0;
+        pointerMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          mouseNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          mouseNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        }
+
+        if (pointerDown) {
+          const dx = e.clientX - prevX;
+          const dy = e.clientY - prevY;
+          totalDrag += Math.abs(dx) + Math.abs(dy);
+          prevX = e.clientX;
+          prevY = e.clientY;
+
+          if (pointerMode === 'orbit') {
+            camState.goalTheta -= dx * 0.008;
+            camState.goalPhi = Math.max(0.18, Math.min(Math.PI - 0.18, camState.goalPhi - dy * 0.007));
+          } else {
+            const panSpeed = camState.goalRadius * 0.0014;
+            const right = new THREE.Vector3(Math.cos(camState.theta), 0, -Math.sin(camState.theta));
+            camState.goalTarget.addScaledVector(right, -dx * panSpeed);
+            camState.goalTarget.y = Math.max(-2, Math.min(28, camState.goalTarget.y + dy * panSpeed));
+          }
+          hideHoverTooltip();
+        } else {
+          updateHoverPick(e.clientX - rect.left, e.clientY - rect.top);
+        }
+      });
+
+      canvas.addEventListener('pointerup', function (e) {
+        if (pointerDown && totalDrag < 6) {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            mouseNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouseNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            handleClickInspect();
+          }
+        }
+        pointerDown = false;
+      });
+
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        camState.goalRadius = Math.max(6, Math.min(55, camState.goalRadius + e.deltaY * 0.02));
+      }, { passive: false });
+
+      // Two-finger pinch zoom for touchscreens
+      canvas.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', function (e) {
+        if (e.touches && e.touches.length === 2 && pinchStartDist > 0) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const delta = pinchStartDist - dist;
+          camState.goalRadius = Math.max(6, Math.min(55, camState.goalRadius + delta * 0.05));
+          pinchStartDist = dist;
+        }
+      }, { passive: true });
+
+      // Resize handling
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(function () {
+          resizeViewport();
+        });
+        ro.observe(wrapper);
+      } else {
+        window.addEventListener('resize', resizeViewport);
+      }
+    }
+
+    function resizeViewport() {
+      const wrapper = document.getElementById('viewport-wrapper');
+      if (!wrapper || !renderer || !camera) return;
+      const w = wrapper.clientWidth || 800;
+      const h = wrapper.clientHeight || 600;
+      camera.aspect = w / h;
+      if (typeof camera.updateProjectionMatrix === 'function') camera.updateProjectionMatrix();
+      if (typeof renderer.setSize === 'function') renderer.setSize(w, h, false);
+    }
+
+    function pickVisibleInspectable() {
+      if (!raycaster || !camera) return null;
+      raycaster.setFromCamera(mouseNdc, camera);
+      const hits = raycaster.intersectObjects(inspectables, false);
+      for (let i = 0; i < hits.length; i++) {
+        let obj = hits[i].object;
+        let visible = true;
+        let p = obj;
+        while (p) {
+          if (p.visible === false) { visible = false; break; }
+          p = p.parent;
+        }
+        if (visible && obj.userData && obj.userData.inspect) {
+          return obj;
+        }
+      }
+      return null;
+    }
+
+    function updateHoverPick(px, py) {
+      const tip = document.getElementById('hover-tooltip');
+      if (!tip) return;
+      const hit = pickVisibleInspectable();
+      if (hit) {
+        tip.textContent = hit.userData.inspect.title;
+        tip.style.left = Math.min(px + 14, (tip.parentElement ? tip.parentElement.clientWidth - 240 : px)) + 'px';
+        tip.style.top = Math.max(12, py - 34) + 'px';
+        tip.style.display = 'block';
+        hoveredMesh = hit;
+      } else {
+        hideHoverTooltip();
+      }
+    }
+
+    function hideHoverTooltip() {
+      const tip = document.getElementById('hover-tooltip');
+      if (tip) tip.style.display = 'none';
+      hoveredMesh = null;
+    }
+
+    function handleClickInspect() {
+      const hit = pickVisibleInspectable();
+      if (!hit) return;
+      selectInspectMesh(hit);
+    }
+
+    function selectInspectMesh(mesh) {
+      if (selectedMesh && selectedMesh.userData.origMat) {
+        selectedMesh.material = selectedMesh.userData.origMat;
+      }
+      selectedMesh = mesh;
+      if (mesh && mesh.userData) {
+        if (!mesh.userData.origMat) mesh.userData.origMat = mesh.material;
+        mesh.material = MAT.highlight;
+        renderInspectDrawer(mesh.userData.inspect);
+      }
+    }
+
+    function renderInspectDrawer(info) {
+      const drawer = document.getElementById('inspect-drawer');
+      const tag = document.getElementById('inspect-layer-tag');
+      const title = document.getElementById('inspect-title');
+      const specs = document.getElementById('inspect-specs');
+      const note = document.getElementById('inspect-note');
+      if (!drawer || !tag || !title || !specs || !note || !info) return;
+
+      tag.textContent = info.layerName || `THÔNG SỐ KỸ THUẬT`;
+      title.textContent = info.title || `Đối tượng M&E`;
+      specs.innerHTML = '';
+      (info.specs || []).forEach(function (pair) {
+        const row = document.createElement('div');
+        row.className = 'inspect-row';
+        const k = document.createElement('span');
+        k.className = 'inspect-key';
+        k.textContent = pair[0];
+        const v = document.createElement('span');
+        v.className = 'inspect-val';
+        v.textContent = pair[1];
+        row.appendChild(k);
+        row.appendChild(v);
+        specs.appendChild(row);
+      });
+      note.textContent = info.note || '';
+      drawer.classList.remove('is-collapsed');
+    }
+
+    // =========================================================================
+    // 5. RENDER LOOP, FLOW PARTICLES & 3D DIMENSION CALLOUT PROJECTION
+    // =========================================================================
+    function startRenderLoop() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        updateCameraFromSpherical();
+
+        // Spin rooftop condenser fans
+        if (APP_STATE.flowEnabled && APP_STATE.layers.hvac) {
+          for (let i = 0; i < animatedSpinners.length; i++) {
+            animatedSpinners[i].rotation.x += dt * 7.5;
+          }
+        }
+
+        // Update flow particles
+        const explodeGap = (APP_STATE.explodePct / 100) * 3.0;
+        for (let i = 0; i < flowParticles.length; i++) {
+          const fp = flowParticles[i];
+          const layerOn = APP_STATE.layers[fp.layerKey];
+          const xiaomiOk = !fp.extraTag || fp.extraTag === APP_STATE.xiaomiMode;
+          const visible = APP_STATE.flowEnabled && layerOn && xiaomiOk;
+          fp.mesh.visible = visible;
+          if (!visible) continue;
+
+          fp.t += (fp.reverse ? -1 : 1) * fp.speed * dt;
+          if (fp.t > 1) fp.t -= 1;
+          if (fp.t < 0) fp.t += 1;
+
+          if (fp.isVerticalRiser) {
+            const y0 = FLOOR_BASE_Y[fp.fStart] + fp.fStart * explodeGap + fp.yOffStart;
+            const y1 = FLOOR_BASE_Y[fp.fEnd] + fp.fEnd * explodeGap + fp.yOffEnd;
+            fp.mesh.position.set(fp.points[0][0], y0 + (y1 - y0) * fp.t, fp.points[0][2]);
+          } else {
+            const pts = fp.points;
+            const segCount = pts.length - 1;
+            const scaled = fp.t * segCount;
+            const idx = Math.min(segCount - 1, Math.floor(scaled));
+            const frac = scaled - idx;
+            const a = pts[idx];
+            const b = pts[idx + 1];
+            fp.mesh.position.set(
+              a[0] + (b[0] - a[0]) * frac,
+              a[1] + (b[1] - a[1]) * frac,
+              a[2] + (b[2] - a[2]) * frac
+            );
+          }
+        }
+
+        if (renderer && scene && camera && typeof renderer.render === 'function') {
+          renderer.render(scene, camera);
+        }
+
+        updateCalloutOverlays(explodeGap);
+        animFrameId = requestAnimationFrame(tick);
+      }
+
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function initCalloutElements() {
+      const host = document.getElementById('callouts-layer');
+      if (!host) return;
+      host.innerHTML = '';
+      CALLOUT_DEFS.forEach(function (cd) {
+        const el = document.createElement('div');
+        el.id = 'callout-' + cd.id;
+        el.className = 'callout-pin' + (cd.accent ? ' callout-accent' : '');
+        el.textContent = cd.text;
+        host.appendChild(el);
+      });
+    }
+
+    function updateCalloutOverlays(explodeGap) {
+      const host = document.getElementById('callouts-layer');
+      const wrapper = document.getElementById('viewport-wrapper');
+      if (!host || !wrapper || !camera) return;
+
+      if (!APP_STATE.calloutsEnabled) {
+        host.style.display = 'none';
+        return;
+      }
+      host.style.display = 'block';
+
+      const w = wrapper.clientWidth || 800;
+      const h = wrapper.clientHeight || 600;
+      const vec = new THREE.Vector3();
+
+      for (let i = 0; i < CALLOUT_DEFS.length; i++) {
+        const cd = CALLOUT_DEFS[i];
+        const el = document.getElementById('callout-' + cd.id);
+        if (!el) continue;
+
+        const floorVisible = APP_STATE.floorFocus === 'all' || APP_STATE.floorFocus === cd.floor;
+        if (!floorVisible) {
+          el.style.opacity = '0';
+          continue;
+        }
+
+        const worldY = FLOOR_BASE_Y[cd.floor] + cd.floor * explodeGap + cd.pos[1];
+        vec.set(cd.pos[0], worldY, cd.pos[2]);
+        vec.project(camera);
+
+        if (vec.z > 1 || vec.z < -1) {
+          el.style.opacity = '0';
+          continue;
+        }
+
+        const x = (vec.x * 0.5 + 0.5) * w;
+        const y = (-vec.y * 0.5 + 0.5) * h;
+
+        if (x < 30 || x > w - 30 || y < 52 || y > h - 52) {
+          el.style.opacity = '0';
+        } else {
+          el.style.opacity = '1';
+          el.style.left = x.toFixed(1) + 'px';
+          el.style.top = y.toFixed(1) + 'px';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. SCENE STATE SYNCHRONIZERS
+    // =========================================================================
+    function applyArchModeToScene() {
+      const mode = APP_STATE.archMode;
+      if (MAT && MAT.slabXray && MAT.wallXray && MAT.slabSolid && MAT.wallSolid) {
+        archShellMeshes.forEach(function (mesh) {
+          const kind = mesh.userData.archKind;
+          if (mode === 'solid') {
+            mesh.visible = true;
+            mesh.material = (kind === 'slab') ? MAT.slabSolid : MAT.wallSolid;
+          } else if (mode === 'xray') {
+            mesh.visible = true;
+            mesh.material = (kind === 'slab') ? MAT.slabXray : MAT.wallXray;
+          } else {
+            mesh.visible = true;
+            mesh.material = (kind === 'slab') ? MAT.slabXray : MAT.wallXray;
+            mesh.material.opacity = 0.03;
+          }
+        });
+        if (mode === 'xray') {
+          MAT.slabXray.opacity = 0.16;
+          MAT.wallXray.opacity = 0.12;
+        }
+        archEdgeLines.forEach(function (line) {
+          line.visible = (mode !== 'solid');
+        });
+      }
+
+      ['solid', 'xray', 'wire'].forEach(function (m) {
+        const btn = document.getElementById('mode-' + m);
+        if (btn) btn.classList.toggle('is-active', mode === m);
+      });
+      const badge = document.getElementById('active-mode-badge');
+      if (badge) {
+        badge.textContent = mode === 'xray' ? `X-RAY: BẬT` : (mode === 'solid' ? `KẾT CẤU ĐẶC` : `KHUNG DÂY`);
+      }
+    }
+
+    function applyExplodeToScene() {
+      const gap = (APP_STATE.explodePct / 100) * 3.0;
+      for (let f = 0; f < floorGroups.length; f++) {
+        floorGroups[f].position.y = FLOOR_BASE_Y[f] + f * gap;
+      }
+      for (let i = 0; i < verticalRisers.length; i++) {
+        const vr = verticalRisers[i];
+        const y0 = FLOOR_BASE_Y[vr.floorStart] + vr.floorStart * gap + vr.yOffStart;
+        const y1 = FLOOR_BASE_Y[vr.floorEnd] + vr.floorEnd * gap + vr.yOffEnd;
+        const len = Math.max(0.1, y1 - y0);
+        vr.mesh.position.set(vr.x, (y0 + y1) / 2, vr.z);
+        vr.mesh.scale.set(1, len, 1);
+      }
+
+      const slider = document.getElementById('slider-explode');
+      if (slider) slider.value = APP_STATE.explodePct;
+      const valText = document.getElementById('explode-val-text');
+      if (valText) valText.textContent = `${APP_STATE.explodePct}% (+${gap.toFixed(2)}m/tầng)`;
+    }
+
+    function applyFloorFocusToScene() {
+      const focus = APP_STATE.floorFocus;
+      for (let f = 0; f < floorGroups.length; f++) {
+        floorGroups[f].visible = (focus === 'all' || focus === f);
+      }
+      ['all', 0, 1, 2, 3, 4].forEach(function (k) {
+        const btn = document.getElementById('fl-btn-' + k);
+        if (btn) btn.classList.toggle('is-active', focus === k);
+      });
+    }
+
+    function applyLayersToScene() {
+      Object.keys(layerGroups).forEach(function (key) {
+        const on = APP_STATE.layers[key];
+        layerGroups[key].forEach(function (obj) {
+          obj.visible = on;
+        });
+        const btn = document.getElementById('layer-btn-' + key);
+        const pill = document.getElementById('layer-state-' + key);
+        if (btn) btn.classList.toggle('is-off', !on);
+        if (pill) pill.textContent = on ? `BẬT` : `TẮT`;
+      });
+      applyXiaomiModeToScene();
+    }
+
+    function applyXiaomiModeToScene() {
+      const isPa1 = APP_STATE.xiaomiMode === 'pa1';
+      const freshOn = APP_STATE.layers.fresh;
+
+      xiaomiPa1Objects.forEach(function (obj) {
+        obj.visible = freshOn && isPa1;
+      });
+      xiaomiPa2Objects.forEach(function (obj) {
+        obj.visible = freshOn && !isPa1;
+      });
+
+      const opt1 = document.getElementById('xiaomi-opt-pa1');
+      const opt2 = document.getElementById('xiaomi-opt-pa2');
+      if (opt1) opt1.classList.toggle('is-selected', isPa1);
+      if (opt2) opt2.classList.toggle('is-selected', !isPa1);
+
+      const metric = document.getElementById('hud-xiaomi-metric');
+      const sub = document.getElementById('hud-xiaomi-sub');
+      if (metric && sub) {
+        if (isPa1) {
+          metric.textContent = `5 × 150 m³/h`;
+          sub.textContent = `Xiaomi Mate A1 · 38.8 dB · HEPA H11`;
+        } else {
+          metric.textContent = `450 m³/h`;
+          sub.textContent = `Lomediqi DTH-A03 · Áp suất dương H12`;
+        }
+      }
+
+      // Highlight table column
+      const th1 = document.getElementById('th-pa1');
+      const th2 = document.getElementById('th-pa2');
+      if (th1 && th2) {
+        th1.classList.toggle('col-highlight', isPa1);
+        th2.classList.toggle('col-highlight', !isPa1);
+      }
+
+      updateHudStatus();
+      recalcVentilation();
+    }
+
+    function updateHudStatus() {
+      const hud = document.getElementById('hud-status');
+      if (!hud) return;
+      const modeStr = APP_STATE.archMode === 'xray' ? `X-Ray` : (APP_STATE.archMode === 'solid' ? `Đặc` : `Khung dây`);
+      const xStr = APP_STATE.xiaomiMode === 'pa1' ? `PA1 (Mate A1)` : `PA2 (Lomediqi DTH-A03)`;
+      hud.innerHTML = `<strong>Trạng thái:</strong> ${modeStr} · Tách tầng ${APP_STATE.explodePct}% · Khí tươi ${xStr}`;
+    }
+
+    function recalcVentilation() {
+      const people = Number(APP_STATE.peopleCount) || 6;
+      const pct = Number(APP_STATE.fanPct) || 80;
+      const baseFlow = APP_STATE.xiaomiMode === 'pa1' ? 600 : 450; // PA1: 4-5 active bedrooms @150 (avg 4 running = 600); PA2: 450
+      const realFlow = Math.round(baseFlow * (pct / 100));
+      const perPerson = realFlow / people;
+      const ach = realFlow / 420; // ~420 m³ habitable living+bedroom air volume
+
+      const tag = document.getElementById('calc-mode-tag');
+      const pTxt = document.getElementById('people-val-text');
+      const fTxt = document.getElementById('fan-pct-text');
+      const rEl = document.getElementById('calc-flow-real');
+      const ppEl = document.getElementById('calc-flow-person');
+      const achEl = document.getElementById('calc-ach');
+      const verdEl = document.getElementById('calc-verdict');
+
+      if (tag) tag.textContent = APP_STATE.xiaomiMode === 'pa1' ? `PA1 · MATE A1 (4–5 MÁY)` : `PA2 · LOMEDIQI DTH-A03`;
+      if (pTxt) pTxt.textContent = `${people} người`;
+      if (fTxt) fTxt.textContent = `${pct}%`;
+      if (rEl) rEl.textContent = `${realFlow} m³/h`;
+      if (ppEl) ppEl.textContent = `${perPerson.toFixed(1)} m³/h/người`;
+      if (achEl) achEl.textContent = `${ach.toFixed(2)} lần/giờ`;
+      if (verdEl) {
+        if (perPerson >= 30) {
+          verdEl.textContent = `Đạt chuẩn tối ưu (< 750 ppm CO₂)`;
+          verdEl.style.color = `var(--tertiary)`;
+        } else if (perPerson >= 22) {
+          verdEl.textContent = `Đạt mức cơ bản (~900 ppm CO₂)`;
+          verdEl.style.color = `var(--warning)`;
+        } else {
+          verdEl.textContent = `Thiếu khí tươi — Cần tăng mức quạt`;
+          verdEl.style.color = `var(--error)`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. A6 SINGLE-LINE SCHEMATIC RENDERER (INLINE + MODAL SYNCED)
+    // =========================================================================
+    function buildA6SvgMarkup(prefix) {
+      const nodes = [
+        { id: 'meter', x: 30, y: 32, w: 120, h: 66, label: `CÔNG TƠ 1P`, sub: `20(80)A · 2×10mm²`, col: `var(--mep-elec)` },
+        { id: 'spd', x: 180, y: 120, w: 125, h: 60, label: `SPD TYPE 2`, sub: `40kA · PE 10mm²`, col: `var(--mep-ground)` },
+        { id: 'mccb-main', x: 180, y: 32, w: 140, h: 66, label: `MCCB TỔNG 50A`, sub: `2P 6kA · 11.0kW`, col: `var(--primary)` },
+        { id: 'db-t1', x: 380, y: 12, w: 280, h: 52, label: `TỦ T1 · MCB 32A + RCBO 30mA`, sub: `Bếp 4.0mm² (32A) · Ổ cắm 2.5 · Đèn 1.5`, col: `var(--mep-elec)` },
+        { id: 'db-t2', x: 380, y: 74, w: 280, h: 52, label: `TỦ T2 · MCB 32A + RCBO 30mA`, sub: `Master + PN2 · ĐH 2×16A · Nóng lạnh 20A`, col: `var(--mep-elec)` },
+        { id: 'db-t3', x: 380, y: 136, w: 280, h: 52, label: `TỦ T3 · MCB 32A + RCBO 30mA`, sub: `PN3 + PN4 · ĐH 2×16A · Khí tươi 16A`, col: `var(--mep-fresh)` },
+        { id: 'db-t4', x: 380, y: 198, w: 280, h: 52, label: `TỦ T4 · MCB 25A + RCBO 30mA`, sub: `Thờ + PN5 · Máy giặt 20A · Sân phơi`, col: `var(--mep-elec)` },
+        { id: 'db-tum', x: 380, y: 260, w: 280, h: 52, label: `TỦ TUM/MÁI · MCB 20A + RCBO`, sub: `Bơm 16A · TDN 1.5kW (20A) · Dàn nóng`, col: `var(--mep-copper)` }
+      ];
+
+      let lines = `
+        <line x1="150" y1="65" x2="180" y2="65" stroke="var(--mep-elec)" stroke-width="3"/>
+        <line x1="242" y1="98" x2="242" y2="120" stroke="var(--mep-ground)" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="242" y1="180" x2="242" y2="215" stroke="var(--mep-ground)" stroke-width="2"/>
+        <line x1="226" y1="215" x2="258" y2="215" stroke="var(--mep-ground)" stroke-width="2"/>
+        <line x1="232" y1="221" x2="252" y2="221" stroke="var(--mep-ground)" stroke-width="2"/>
+        <line x1="238" y1="227" x2="246" y2="227" stroke="var(--mep-ground)" stroke-width="2"/>
+        <text x="242" y="244" text-anchor="middle" fill="var(--mep-ground)" font-family="var(--font-label)" font-size="11">Rđ ≤ 4Ω</text>
+        <line x1="320" y1="65" x2="352" y2="65" stroke="var(--primary)" stroke-width="3.5"/>
+        <line x1="352" y1="38" x2="352" y2="286" stroke="var(--primary)" stroke-width="3.5"/>
+        <line x1="352" y1="38" x2="380" y2="38" stroke="var(--primary)" stroke-width="2.5"/>
+        <line x1="352" y1="100" x2="380" y2="100" stroke="var(--primary)" stroke-width="2.5"/>
+        <line x1="352" y1="162" x2="380" y2="162" stroke="var(--primary)" stroke-width="2.5"/>
+        <line x1="352" y1="224" x2="380" y2="224" stroke="var(--primary)" stroke-width="2.5"/>
+        <line x1="352" y1="286" x2="380" y2="286" stroke="var(--primary)" stroke-width="2.5"/>
+      `;
+
+      let nodeSvg = nodes.map(function (n) {
+        const selClass = (n.id === APP_STATE.selectedA6Id) ? ' is-selected' : '';
+        return `
+          <g class="a6-node${selClass}" data-a6-id="${n.id}" onclick="selectA6Node('${n.id}')">
+            <rect class="node-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6" fill="var(--surface-container)" stroke="${n.col}" stroke-width="1.5"/>
+            <text x="${n.x + 12}" y="${n.y + 22}" fill="var(--on-surface)" font-family="var(--font-label)" font-size="12" font-weight="600">${n.label}</text>
+            <text x="${n.x + 12}" y="${n.y + 40}" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10.5">${n.sub}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg class="a6-svg" viewBox="0 0 690 326" role="img" aria-label="Sơ đồ nguyên lý cấp điện tổng A6">
+          ${lines}
+          ${nodeSvg}
+        </svg>
+      `;
+    }
+
+    function renderA6Schematics() {
+      const inlineHost = document.getElementById('a6-inline-host');
+      const modalHost = document.getElementById('a6-modal-host');
+      const markup = buildA6SvgMarkup('inline');
+      if (inlineHost) inlineHost.innerHTML = markup;
+      if (modalHost) modalHost.innerHTML = markup;
+      renderA6DetailPanel();
+    }
+
+    function renderA6DetailPanel() {
+      const node = A6_NODES[APP_STATE.selectedA6Id] || A6_NODES['mccb-main'];
+      const title = document.getElementById('a6-sel-title');
+      const code = document.getElementById('a6-sel-code');
+      const rows = document.getElementById('a6-sel-rows');
+      const note = document.getElementById('a6-sel-note');
+      if (!title || !code || !rows || !note) return;
+
+      title.textContent = node.title;
+      code.textContent = node.code;
+      rows.innerHTML = '';
+      node.specs.forEach(function (pair) {
+        const r = document.createElement('div');
+        r.className = 'inspect-row';
+        const k = document.createElement('span');
+        k.className = 'inspect-key';
+        k.textContent = pair[0];
+        const v = document.createElement('span');
+        v.className = 'inspect-val';
+        v.textContent = pair[1];
+        r.appendChild(k);
+        r.appendChild(v);
+        rows.appendChild(r);
+      });
+      note.textContent = node.note;
+    }
+
+    // =========================================================================
+    // 8. HOISTED UI EVENT HANDLERS (CALLED FROM INLINE HTML)
+    // =========================================================================
+    function setArchMode(mode) {
+      APP_STATE.archMode = mode;
+      applyArchModeToScene();
+      updateHudStatus();
+      scheduleSaveState();
+    }
+
+    function syncExplodeFromSlider(val) {
+      APP_STATE.explodePct = Math.max(0, Math.min(100, Number(val) || 0));
+      applyExplodeToScene();
+      updateHudStatus();
+      scheduleSaveState();
+    }
+
+    function setExplodePreset(val) {
+      APP_STATE.explodePct = val;
+      applyExplodeToScene();
+      updateHudStatus();
+      scheduleSaveState();
+    }
+
+    function setFloorFocus(focus) {
+      APP_STATE.floorFocus = focus;
+      applyFloorFocusToScene();
+      if (focus !== 'all') {
+        const gap = (APP_STATE.explodePct / 100) * 3.0;
+        camState.goalTarget.set(0, FLOOR_BASE_Y[focus] + focus * gap + 1.5, 0);
+        camState.goalRadius = 18;
+      } else {
+        camState.goalTarget.set(0, 8.2, 0);
+        camState.goalRadius = 28;
+      }
+      scheduleSaveState();
+    }
+
+    function toggleFlowAnimation() {
+      APP_STATE.flowEnabled = !APP_STATE.flowEnabled;
+      const btn = document.getElementById('btn-toggle-flow');
+      const lbl = document.getElementById('flow-state-label');
+      if (btn) btn.classList.toggle('is-on', APP_STATE.flowEnabled);
+      if (lbl) lbl.textContent = APP_STATE.flowEnabled ? `ĐANG CHẠY` : `TẠM DỪNG`;
+      scheduleSaveState();
+    }
+
+    function toggleCallouts() {
+      APP_STATE.calloutsEnabled = !APP_STATE.calloutsEnabled;
+      const btn = document.getElementById('btn-toggle-callouts');
+      const lbl = document.getElementById('callouts-state-label');
+      if (btn) btn.classList.toggle('is-on', APP_STATE.calloutsEnabled);
+      if (lbl) lbl.textContent = APP_STATE.calloutsEnabled ? `HIỆN` : `ẨN`;
+      scheduleSaveState();
+    }
+
+    function setXiaomiMode(mode) {
+      APP_STATE.xiaomiMode = mode;
+      APP_STATE.layers.fresh = true;
+      applyLayersToScene();
+      scheduleSaveState();
+    }
+
+    function toggleLayer(layerKey) {
+      APP_STATE.layers[layerKey] = !APP_STATE.layers[layerKey];
+      applyLayersToScene();
+      scheduleSaveState();
+    }
+
+    function setAllLayers(stateVal) {
+      Object.keys(APP_STATE.layers).forEach(function (k) {
+        APP_STATE.layers[k] = stateVal;
+      });
+      applyLayersToScene();
+      scheduleSaveState();
+    }
+
+    function setCameraPreset(preset) {
+      const gap = (APP_STATE.explodePct / 100) * 3.0;
+      const midY = 7.2 + 2 * gap;
+      if (preset === 'iso') {
+        camState.goalTarget.set(0, midY, 0);
+        camState.goalTheta = 0.72;
+        camState.goalPhi = 1.08;
+        camState.goalRadius = 28;
+      } else if (preset === 'front') {
+        camState.goalTarget.set(0, midY, 0);
+        camState.goalTheta = 0.02;
+        camState.goalPhi = 1.42;
+        camState.goalRadius = 27;
+      } else if (preset === 'side') {
+        camState.goalTarget.set(0, midY, 0);
+        camState.goalTheta = Math.PI / 2;
+        camState.goalPhi = 1.4;
+        camState.goalRadius = 26;
+      } else if (preset === 'shaft') {
+        camState.goalTarget.set(1.9, midY, -1.9);
+        camState.goalTheta = 0.85;
+        camState.goalPhi = 1.15;
+        camState.goalRadius = 12;
+      } else if (preset === 'roof') {
+        camState.goalTarget.set(0, FLOOR_BASE_Y[4] + 4 * gap + 1.0, -1.5);
+        camState.goalTheta = 0.55;
+        camState.goalPhi = 0.92;
+        camState.goalRadius = 14;
+      } else if (preset === 'top') {
+        camState.goalTarget.set(0, midY, 0);
+        camState.goalTheta = 0.01;
+        camState.goalPhi = 0.22;
+        camState.goalRadius = 29;
+      }
+      ['iso', 'front', 'side', 'shaft', 'roof', 'top'].forEach(function (k) {
+        const btn = document.getElementById('cam-' + k);
+        if (btn) btn.classList.toggle('is-active', k === preset);
+      });
+    }
+
+    function resetWorkspaceView() {
+      APP_STATE.archMode = 'xray';
+      APP_STATE.explodePct = 35;
+      APP_STATE.floorFocus = 'all';
+      APP_STATE.flowEnabled = true;
+      APP_STATE.calloutsEnabled = true;
+      setAllLayers(true);
+      applyArchModeToScene();
+      applyExplodeToScene();
+      applyFloorFocusToScene();
+      setCameraPreset('iso');
+      closeInspectDrawer();
+      scheduleSaveState();
+    }
+
+    function openInspectDefault() {
+      // Pick the Xiaomi Lomediqi or Cold Water Riser as sample inspectable
+      for (let i = 0; i < inspectables.length; i++) {
+        const obj = inspectables[i];
+        if (obj.visible && obj.userData && obj.userData.inspect) {
+          if (obj.userData.inspect.title.indexOf('Lomediqi') !== -1 || obj.userData.inspect.title.indexOf('Mate A1') !== -1) {
+            selectInspectMesh(obj);
+            return;
+          }
+        }
+      }
+      if (inspectables.length > 0) selectInspectMesh(inspectables[0]);
+    }
+
+    function closeInspectDrawer() {
+      const drawer = document.getElementById('inspect-drawer');
+      if (drawer) drawer.classList.add('is-collapsed');
+      if (selectedMesh && selectedMesh.userData.origMat) {
+        selectedMesh.material = selectedMesh.userData.origMat;
+        selectedMesh = null;
+      }
+    }
+
+    function updateVentCalc(peopleVal) {
+      APP_STATE.peopleCount = Number(peopleVal) || 6;
+      recalcVentilation();
+      scheduleSaveState();
+    }
+
+    function updateFanPct(pctVal) {
+      APP_STATE.fanPct = Number(pctVal) || 80;
+      recalcVentilation();
+      scheduleSaveState();
+    }
+
+    function selectA6Node(nodeId) {
+      APP_STATE.selectedA6Id = nodeId;
+      renderA6Schematics();
+      scheduleSaveState();
+    }
+
+    function jumpToSelectedA6Floor() {
+      const node = A6_NODES[APP_STATE.selectedA6Id] || A6_NODES['mccb-main'];
+      closeA6Modal();
+      setFloorFocus(node.floor);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openA6Modal() {
+      const m = document.getElementById('a6-modal');
+      if (m) m.classList.add('is-open');
+    }
+
+    function closeA6Modal() {
+      const m = document.getElementById('a6-modal');
+      if (m) m.classList.remove('is-open');
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP & SHIM API LIFECYCLE
+    // =========================================================================
+    function syncAllUIAndScene() {
+      const pSlider = document.getElementById('slider-people');
+      if (pSlider) pSlider.value = APP_STATE.peopleCount;
+      const fSlider = document.getElementById('slider-fan-pct');
+      if (fSlider) fSlider.value = APP_STATE.fanPct;
+
+      const btnFlow = document.getElementById('btn-toggle-flow');
+      const lblFlow = document.getElementById('flow-state-label');
+      if (btnFlow) btnFlow.classList.toggle('is-on', APP_STATE.flowEnabled);
+      if (lblFlow) lblFlow.textContent = APP_STATE.flowEnabled ? `ĐANG CHẠY` : `TẠM DỪNG`;
+
+      const btnCall = document.getElementById('btn-toggle-callouts');
+      const lblCall = document.getElementById('callouts-state-label');
+      if (btnCall) btnCall.classList.toggle('is-on', APP_STATE.calloutsEnabled);
+      if (lblCall) lblCall.textContent = APP_STATE.calloutsEnabled ? `HIỆN` : `ẨN`;
+
+      applyArchModeToScene();
+      applyExplodeToScene();
+      applyLayersToScene();
+      applyFloorFocusToScene();
+      renderA6Schematics();
+      recalcVentilation();
+    }
+
+    async function bootstrapApp() {
+      initCalloutElements();
+      initThreeScene();
+      syncAllUIAndScene();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.archMode) APP_STATE.archMode = saved.archMode;
+            if (typeof saved.explodePct === 'number') APP_STATE.explodePct = saved.explodePct;
+            if (saved.floorFocus !== undefined) APP_STATE.floorFocus = saved.floorFocus;
+            if (typeof saved.flowEnabled === 'boolean') APP_STATE.flowEnabled = saved.flowEnabled;
+            if (typeof saved.calloutsEnabled === 'boolean') APP_STATE.calloutsEnabled = saved.calloutsEnabled;
+            if (saved.xiaomiMode) APP_STATE.xiaomiMode = saved.xiaomiMode;
+            if (typeof saved.peopleCount === 'number') APP_STATE.peopleCount = saved.peopleCount;
+            if (typeof saved.fanPct === 'number') APP_STATE.fanPct = saved.fanPct;
+            if (saved.layers && typeof saved.layers === 'object') {
+              Object.keys(APP_STATE.layers).forEach(function (k) {
+                if (typeof saved.layers[k] === 'boolean') APP_STATE.layers[k] = saved.layers[k];
+              });
+            }
+            if (saved.selectedA6Id) APP_STATE.selectedA6Id = saved.selectedA6Id;
+            syncAllUIAndScene();
+          }
+        } catch (err) {
+          // Proceed with defaults
+        }
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (e) {}
+      }
+
+      // Keyboard shortcut: X to toggle X-Ray / Solid
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'x' || e.key === 'X') {
+          setArchMode(APP_STATE.archMode === 'xray' ? 'solid' : 'xray');
+        } else if (e.key === 'Escape') {
+          closeA6Modal();
+          closeInspectDrawer();
+        }
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', bootstrapApp);
+  </script>
+</body>
+</html>

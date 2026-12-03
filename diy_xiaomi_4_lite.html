@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAD 3D: Hệ Thống Cấp Khí Tươi DIY - Xiaomi Smart Air Purifier 4 Lite</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #eef2f6;
+      font-family: 'Inter', sans-serif;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    /* Custom CAD Range Slider */
+    input[type="range"].cad-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].cad-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].cad-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    /* Custom thin scrollbar */
+    .cad-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .cad-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .cad-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .cad-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 3D Floating Dimension Labels */
+    .dim-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #0284c7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+      white-space: nowrap;
+      z-index: 5;
+      transition: opacity 0.2s ease;
+    }
+    .dim-label::before {
+      content: '';
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #0284c7;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- 3D Viewport Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D Dimension Labels Overlay -->
+  <div id="dim-labels-layer" class="fixed inset-0 pointer-events-none z-10 hidden"></div>
+
+  <!-- Top CAD Header Bar -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Brand & Title Card -->
+    <div class="pointer-events-auto flex items-center gap-3 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-xl px-3.5 py-2 shadow-sm">
+      <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-inner shrink-0">
+        <!-- CAD Blueprint Icon -->
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">DIY Cấp Khí Tươi • Xiaomi 4 Lite</h1>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+            TỈ LỆ 1:1 (MM)
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-500 hidden sm:block">Mô hình lắp ráp 3D tương tác • Chuẩn áp suất dương kiểu Lomediqi DTH-A03</p>
+      </div>
+    </div>
+
+    <!-- Top Right Action Controls -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="btn-toggle-sidebar" class="lg:hidden flex items-center gap-1.5 bg-white/90 backdrop-blur-md hover:bg-white text-slate-700 border border-slate-200/90 rounded-xl px-3 py-2 text-xs font-semibold shadow-sm transition">
+        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span>Bảng điều khiển</span>
+      </button>
+
+      <button id="btn-open-cutlist" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-3.5 py-2 text-xs font-semibold shadow-sm transition">
+        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+        </svg>
+        <span>Bảng cắt Formex 10mm</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Control & Component Tree Sidebar -->
+  <aside id="left-sidebar" class="fixed top-16 bottom-16 left-3 w-80 max-w-[calc(100vw-1.5rem)] z-20 flex flex-col gap-2.5 pointer-events-none transition-transform duration-300 translate-x-0">
+    <div class="pointer-events-auto flex-1 overflow-y-auto cad-scroll bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg flex flex-col gap-4">
+
+      <!-- 1. Exploded View Control -->
+      <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <label for="explode-slider" class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            Bung chi tiết (Exploded View)
+          </label>
+          <span id="explode-value" class="font-mono text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">0%</span>
+        </div>
+        <input id="explode-slider" type="range" min="0" max="100" value="0" class="cad-slider" />
+        <div class="flex items-center justify-between gap-1.5 mt-2.5">
+          <button data-explode="0" class="explode-preset flex-1 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 hover:border-sky-400 text-slate-700 transition">Lắp kín (0%)</button>
+          <button data-explode="50" class="explode-preset flex-1 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 hover:border-sky-400 text-slate-700 transition">Tách vừa (50%)</button>
+          <button data-explode="100" class="explode-preset flex-1 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 hover:border-sky-400 text-slate-700 transition">Bung hết (100%)</button>
+        </div>
+      </div>
+
+      <!-- 2. Airflow & Mixing Valve Modes -->
+      <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+            Chế độ Van Trộn Gió (Servo)
+          </span>
+          <span id="servo-angle-badge" class="font-mono text-[10px] font-semibold text-slate-600 bg-slate-200/80 px-1.5 py-0.5 rounded">Góc 0°</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-1.5">
+          <button data-mode="fresh" class="mode-btn active text-left px-2.5 py-2 rounded-lg border text-xs font-semibold transition flex items-center justify-between bg-sky-600 text-white border-sky-600 shadow-sm">
+            <span>1. Cấp khí tươi 100%</span>
+            <span class="font-mono text-[10px] opacity-90">O₂ Ngoài trời</span>
+          </button>
+          <button data-mode="mix" class="mode-btn text-left px-2.5 py-2 rounded-lg border text-xs font-semibold transition flex items-center justify-between bg-white text-slate-700 border-slate-200 hover:border-sky-300">
+            <span>2. Pha trộn 50% Tươi / 50% Phòng</span>
+            <span class="font-mono text-[10px] text-slate-500">Tiết kiệm ĐH</span>
+          </button>
+          <button data-mode="recirc" class="mode-btn text-left px-2.5 py-2 rounded-lg border text-xs font-semibold transition flex items-center justify-between bg-white text-slate-700 border-slate-200 hover:border-sky-300">
+            <span>3. Lọc tuần hoàn 100%</span>
+            <span class="font-mono text-[10px] text-slate-500">Đóng gió ngoài</span>
+          </button>
+        </div>
+
+        <!-- Airflow Legend -->
+        <div class="mt-2.5 pt-2 border-t border-slate-200/80 grid grid-cols-3 gap-1 text-[10px] font-medium text-slate-600">
+          <div class="flex items-center gap-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block shrink-0"></span>
+            <span>Khí tươi O₂</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
+            <span>Khí phòng</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+            <span>Khí sạch HEPA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Display & CAD Toggles -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-1">Hiển thị kỹ thuật</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="toggle-xray" class="cad-toggle flex items-center justify-between px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            <span>Chế độ X-Ray</span>
+            <span class="dot w-2 h-2 rounded-full bg-slate-300"></span>
+          </button>
+          <button id="toggle-dims" class="cad-toggle flex items-center justify-between px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            <span>Kích thước 3D</span>
+            <span class="dot w-2 h-2 rounded-full bg-slate-300"></span>
+          </button>
+          <button id="toggle-airflow" class="cad-toggle active flex items-center justify-between px-2.5 py-2 rounded-xl border border-sky-300 bg-sky-50 text-xs font-semibold text-sky-800 transition">
+            <span>Luồng khí</span>
+            <span class="dot w-2 h-2 rounded-full bg-sky-500"></span>
+          </button>
+          <button id="toggle-ptc" class="cad-toggle flex items-center justify-between px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            <span>Sưởi gốm PTC</span>
+            <span class="dot w-2 h-2 rounded-full bg-slate-300"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Component List -->
+      <div class="flex-1 flex flex-col min-h-[160px]">
+        <div class="flex items-center justify-between px-1 mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cấu tạo từng bộ phận (11)</span>
+          <span class="text-[10px] text-slate-400">Click để xem</span>
+        </div>
+        <div id="component-list" class="space-y-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Part Specification Inspector Card -->
+  <aside id="inspector-panel" class="fixed top-16 right-3 w-80 max-w-[calc(100vw-1.5rem)] z-20 pointer-events-none transition-all duration-300 translate-x-[120%] opacity-0">
+    <div class="pointer-events-auto bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-4 shadow-xl flex flex-col gap-3 max-h-[calc(100vh-8.5rem)] overflow-y-auto cad-scroll">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <span id="part-code" class="inline-block font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 text-sky-800 mb-1">PART-01</span>
+          <h2 id="part-title" class="text-sm font-bold text-slate-900 leading-snug">Tên bộ phận</h2>
+        </div>
+        <button id="btn-close-inspector" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" title="Đóng">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Technical Specs Grid -->
+      <div class="grid grid-cols-1 gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+        <div>
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Kích thước chuẩn (mm)</div>
+          <div id="part-dims" class="font-mono text-xs font-semibold text-slate-800 mt-0.5">244 x 244 x 355 mm</div>
+        </div>
+        <div class="border-t border-slate-200/70 pt-2">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Vật liệu chế tạo</div>
+          <div id="part-material" class="text-xs font-medium text-slate-700 mt-0.5">Nhựa Formex 10mm</div>
+        </div>
+      </div>
+
+      <!-- Fabrication & Sealing Guide -->
+      <div>
+        <div class="text-[11px] font-bold text-slate-800 mb-1 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" />
+          </svg>
+          Hướng dẫn gia công & làm kín
+        </div>
+        <p id="part-guide" class="text-xs text-slate-600 leading-relaxed bg-sky-50/50 border border-sky-100 rounded-xl p-2.5">
+          Mô tả chi tiết cách gia công.
+        </p>
+      </div>
+
+      <button id="btn-focus-part" class="w-full py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+        <span>Phóng to vào bộ phận này</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Bottom Camera Presets Bar -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.5rem)]">
+    <div class="flex items-center gap-1 bg-white/90 backdrop-blur-md border border-slate-200/90 rounded-2xl p-1.5 shadow-lg overflow-x-auto cad-scroll">
+      <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2">Góc nhìn:</span>
+      <button data-cam="overview" class="cam-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition whitespace-nowrap">Toàn cảnh</button>
+      <button data-cam="plenum" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">Buồng Áp Suất & Van Trộn</button>
+      <button data-cam="prefilter" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">Hộp Tiền Lọc & Tường</button>
+      <button data-cam="top" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">Nhìn từ trên xuống</button>
+    </div>
+  </nav>
+
+  <!-- Formex 10mm Cut-List Modal -->
+  <div id="cutlist-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Bảng Kích Thước Cắt Tấm Formex Dày 10mm (Cut-List)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Kích thước đã tính trừ độ dày ván 10mm để ghép mộng vuông chuẩn lọt lòng</p>
+        </div>
+        <button id="btn-close-cutlist" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Content -->
+      <div class="p-5 overflow-y-auto cad-scroll space-y-5">
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-sky-700">Tổng diện tích Formex 10mm</div>
+            <div class="font-mono text-lg font-bold text-slate-900 mt-0.5">~0.68 m²</div>
+            <div class="text-[11px] text-slate-500">1 tấm 1.2m × 2.4m dư dùng thoải mái</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-emerald-700">Keo dán & Liên kết</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">Keo 502 + Keo Silicone A500</div>
+            <div class="text-[11px] text-slate-500">Bắt thêm vít gỗ 25mm gia cố góc</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-amber-700">Gioăng làm kín EPDM</div>
+            <div class="text-sm font-bold text-slate-900 mt-0.5">Bản 15mm × Dày 5mm</div>
+            <div class="text-[11px] text-slate-500">Cần ~2.2 mét cho viền máy & nắp lọc</div>
+          </div>
+        </div>
+
+        <!-- Cut-List Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-semibold">
+                <th class="py-2.5 px-3">Cụm chi tiết</th>
+                <th class="py-2.5 px-3">Tên tấm cắt</th>
+                <th class="py-2.5 px-3 font-mono">Dài × Rộng (mm)</th>
+                <th class="py-2.5 px-3 text-center">SL</th>
+                <th class="py-2.5 px-3">Ghi chú gia công / Khoét lỗ</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-sky-700" rowspan="4">1. Buồng Áp Suất<br><span class="font-mono text-[10px] text-slate-500">(Lọt lòng 244×244×355)</span></td>
+                <td class="py-2.5 px-3">Tấm đáy hộp</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">264 × 264</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">1</td>
+                <td class="py-2.5 px-3">Dán 4 vách đứng lên trên mặt tấm đáy</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">Vách trước & sau</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">355 × 264</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">2</td>
+                <td class="py-2.5 px-3">Mặt bên/sau khoét lỗ tròn Ø110mm ở tâm cao 185mm</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">Vách trái & phải</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">355 × 244</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">2</td>
+                <td class="py-2.5 px-3">Mép trên cùng dán gioăng EPDM 15×5mm chạy kín chu vi</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3">Nẹp đỡ chống tụt máy</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">240 × 15</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">2</td>
+                <td class="py-2.5 px-3">Dán sát đáy trong để tạo khe thoáng 10mm dưới đáy máy</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="py-2.5 px-3 font-semibold text-emerald-700" rowspan="4">2. Hộp Tiền Lọc G4<br><span class="font-mono text-[10px] text-slate-500">(Lọt lòng 250×250×150)</span></td>
+                <td class="py-2.5 px-3">Tấm đáy hộp lọc</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">270 × 170</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">1</td>
+                <td class="py-2.5 px-3">Đặt nằm ngang theo chiều luồng gió dài 150mm</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="py-2.5 px-3">Vách đầu vào & đầu ra</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">270 × 250</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">2</td>
+                <td class="py-2.5 px-3">Khoét lỗ tròn Ø110mm chính tâm cả 2 tấm để gắn bích ống</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="py-2.5 px-3">Vách hông trái & phải</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">250 × 150</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">2</td>
+                <td class="py-2.5 px-3">Mặt trong dán 2 cặp ray chữ U giữ khay bông lọc G4</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="py-2.5 px-3">Nắp bảo trì phía trên</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">270 × 170</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">1</td>
+                <td class="py-2.5 px-3">Dán thêm gờ định vị 248×148mm mặt dưới + gioăng EPDM</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-amber-700">3. Hộp Van Trộn Gió</td>
+                <td class="py-2.5 px-3">Vách hộp & Lá van lật</td>
+                <td class="py-2.5 px-3 font-mono font-semibold">140 × 140 (×4)</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">4</td>
+                <td class="py-2.5 px-3">1 mặt khoét 150×100mm gắn lưới, lá van 136×136mm viền xốp</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between px-5 py-3.5 border-t border-slate-200 bg-slate-50">
+        <span class="text-xs text-slate-500">Mẹo: Dùng dao rọc giấy lưỡi lớn + thước nhôm cắt 3-4 đường là đứt ngọt tấm Formex 10mm.</span>
+        <button id="btn-copy-cutlist" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Sao chép bảng cắt</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg">Đã sao chép vào bộ nhớ tạm</span>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 3D CAD INTERACTIVE VIEWER: XIAOMI 4 LITE POSITIVE-PRESSURE FRESH AIR SYSTEM
+     * Scale: 1 Three.js World Unit = 100 mm (1 mm = 0.01 units)
+     * ============================================================================
+     */
+
+    // 1. TECHNICAL METADATA FOR ALL 11 ASSEMBLIES
+    const PARTS_METADATA = [
+      {
+        id: 'purifier_body',
+        code: 'MOD-01',
+        name: 'Máy lọc Xiaomi Smart Air Purifier 4 Lite',
+        dims: '240 × 240 × 533.5 mm (Phần dưới cao 350 mm)',
+        material: 'Nhựa ABS mờ cao cấp, quạt ly tâm DC không chổi than, màn hình OLED',
+        colorHex: '#0284c7',
+        guide: 'Không cần khoan cắt vỏ máy. Đặt lọt phần thân dưới (350mm có lỗ hút gió 4 mặt) vào trong Buồng Áp Suất. Cảm biến PM2.5 và nhiệt/ẩm nằm ở nửa trên vẫn đo chính xác không khí trong phòng. Máy không dùng chip RFID nên không báo lỗi khi độ đường gió.',
+        focusOffset: { x: 2.5, y: 3.4, z: 0 },
+        camPos: { x: 5.5, y: 5.2, z: 5.5 }
+      },
+      {
+        id: 'hepa_filter',
+        code: 'MOD-02',
+        name: 'Lõi lọc trụ tròn HEPA E12 + Than hoạt tính',
+        dims: 'Ø200 × 310 mm (Tiết diện trụ tròn)',
+        material: 'Màng lọc HEPA H12/E12 gấp nếp + Lõi than hoạt tính khử mùi VOC',
+        colorHex: '#0d9488',
+        guide: 'Nằm bên trong khoang dưới của Xiaomi 4 Lite. Nhờ có Hộp Tiền Lọc G4 chặn bụi thô và côn trùng từ ngoài trời, lõi HEPA zin giữ được tuổi thọ 8–12 tháng. Khi cần thay lõi, chỉ cần nhấc thẳng máy 4 Lite ra khỏi Buồng Áp Suất.',
+        focusOffset: { x: 2.5, y: 1.9, z: 0 },
+        camPos: { x: 4.8, y: 3.2, z: 4.6 }
+      },
+      {
+        id: 'plenum_box',
+        code: 'MOD-03',
+        name: 'Buồng Áp Suất (Plenum Intake Box)',
+        dims: 'Lọt lòng: 244 × 244 × 355 mm | Phủ bì: 264 × 264 × 365 mm',
+        material: 'Tấm nhựa Formex (PVC Foam) dày 10mm + Keo dán chuyên dụng',
+        colorHex: '#3b82f6',
+        guide: 'Ghép 4 vách đứng lên tấm đáy 264×264mm tạo khoang hở mặt trên. Khe hở 2mm mỗi bên giúp máy 4 Lite (240mm) trượt vào nhẹ nhàng. Bịt kín các khe góc bằng keo Silicone A500 để không thất thoát áp suất dương.',
+        focusOffset: { x: 2.5, y: 1.8, z: 0 },
+        camPos: { x: 4.6, y: 3.6, z: 4.8 }
+      },
+      {
+        id: 'epdm_gasket',
+        code: 'MOD-04',
+        name: 'Gioăng cao su xốp làm kín EPDM',
+        dims: 'Bản rộng 15 mm × Dày 5 mm (Chu vi ~1020 mm)',
+        material: 'Cao su xốp EPDM có lớp keo dán sẵn 1 mặt, đàn hồi cao',
+        colorHex: '#334155',
+        guide: 'Dán chạy liên tục quanh mép trên cùng của thành Buồng Áp Suất (cao độ 365mm). Khi đặt máy Xiaomi 4 Lite vào, trọng lượng 4.8kg của máy ép chặt lên gioăng cao su tạo độ kín khí gần như tuyệt đối mà không cần bắt vít.',
+        focusOffset: { x: 2.5, y: 3.65, z: 0 },
+        camPos: { x: 4.4, y: 4.6, z: 4.2 }
+      },
+      {
+        id: 'mixing_damper',
+        code: 'MOD-05',
+        name: 'Cụm Van Trộn Gió 2 Ngả & Servo MG996R',
+        dims: 'Hộp 140 × 140 × 140 mm | Cửa gió phòng 150 × 100 mm | Ống Ø110 mm',
+        material: 'Formex 10mm / Mica trong + Lá van lật + Động cơ Servo MG996R',
+        colorHex: '#f59e0b',
+        guide: 'Đặt giữa Quạt tăng áp và Buồng Áp Suất. Lá van lật bên trong quay 3 góc: 0° (100% khí tươi ngoài trời), 45° (Pha trộn 50% khí tươi + 50% khí phòng để tiết kiệm điều hòa), 90° (Đóng kín gió ngoài khi trời nồm ẩm >85%).',
+        focusOffset: { x: 0.55, y: 1.85, z: 0 },
+        camPos: { x: 1.2, y: 3.5, z: 3.8 }
+      },
+      {
+        id: 'inline_fan',
+        code: 'MOD-06',
+        name: 'Quạt Tăng Áp Đồng Trục (Inline Duct Fan)',
+        dims: 'Cổ nối Ø110 mm × Dài 230 mm | Lưu lượng 180–220 m³/h',
+        material: 'Vỏ nhựa ABS chống cháy, động cơ DC Brushless siêu êm (<35 dB)',
+        colorHex: '#6366f1',
+        guide: 'Bắt buộc phải có để bù tổn thất cột áp tĩnh (≥150 Pa) qua đường ống và 2 lớp lọc. Lắp sau Hộp Tiền Lọc để cánh quạt luôn sạch bụi. Cấp nguồn điều tốc PWM từ mạch ESP32.',
+        focusOffset: { x: -0.95, y: 1.85, z: 0 },
+        camPos: { x: -0.5, y: 3.4, z: 3.8 }
+      },
+      {
+        id: 'prefilter_box',
+        code: 'MOD-07',
+        name: 'Hộp Tiền Lọc Bụi Thô G4 (Pre-filter Box)',
+        dims: 'Lọt lòng: 250 × 250 × 150 mm | Phủ bì: 270 × 270 × 170 mm',
+        material: 'Formex 10mm + 2 lớp Bông lọc G4 (15mm) + 1 lưới Than hoạt tính',
+        colorHex: '#10b981',
+        guide: 'Nắp phía trên làm dạng tháo rời có dán gioăng EPDM để dễ dàng rút khay bông lọc G4 ra giặt/thay mỗi 3–4 tuần. Hai mặt trước/sau khoét lỗ Ø110mm gắn mặt bích nối ống.',
+        focusOffset: { x: -2.65, y: 1.85, z: 0 },
+        camPos: { x: -2.2, y: 3.8, z: 4.0 }
+      },
+      {
+        id: 'wall_pipe',
+        code: 'MOD-08',
+        name: 'Tuyến Ống uPVC Ø110mm Xuyên Tường (Dốc 3°)',
+        dims: 'Đường kính Ø110 mm | Tường dày 200 mm | Góc nghiêng 3°',
+        material: 'Ống nhựa uPVC Bình Minh/Tiền Phong Ø110mm + Cút nối + Keo bọt PU',
+        colorHex: '#64748b',
+        guide: 'Khoan rút lõi tường Ø114mm đặt ống nghiêng dốc ra ngoài trời một góc 2°–3°. Độ dốc này giúp nước mưa tạt hoặc nước ngưng tụ tự chảy thoát ra ngoài, tuyệt đối không chảy ngược vào Hộp Tiền Lọc.',
+        focusOffset: { x: -4.8, y: 1.75, z: 0 },
+        camPos: { x: -4.2, y: 3.3, z: 4.5 }
+      },
+      {
+        id: 'inox_hood',
+        code: 'MOD-09',
+        name: 'Chụp Thông Gió Ngoài Trời Inox 304',
+        dims: 'Cổ ống Ø110 mm | Chụp cầu Ø165 mm | Lưới mắt 1.2 mm',
+        material: 'Thép không gỉ Inox 304 dày 0.8mm chống ăn mòn ngoài trời',
+        colorHex: '#94a3b8',
+        guide: 'Gắn chặt vào đầu ống Ø110mm mặt ngoài tường và bắn keo Silicone chịu thời tiết quanh viền. Có các lá chớp hướng xuống chống mưa hắt và lưới Inox chắn muỗi, côn trùng.',
+        focusOffset: { x: -6.35, y: 1.68, z: 0 },
+        camPos: { x: -8.2, y: 2.8, z: 3.2 }
+      },
+      {
+        id: 'esp32_ctrl',
+        code: 'MOD-10',
+        name: 'Bộ Điều Khiển Thông Minh ESP32 & Cảm Biến CO₂',
+        dims: 'Hộp mạch 95 × 65 × 32 mm | Cảm biến hồng ngoại MH-Z19C / SCD40',
+        material: 'Vi điều khiển ESP32 + Cảm biến NDIR CO₂ + Màn hình OLED 0.96"',
+        colorHex: '#8b5cf6',
+        guide: 'Gắn bên hông Buồng Áp Suất. Tự động điều tốc quạt tăng áp theo nồng độ CO₂ thực tế (<650ppm chạy êm 25%, >900ppm tăng tốc 100%) và điều khiển Servo đóng bớt van gió tươi khi độ ẩm ngoài trời quá cao.',
+        focusOffset: { x: 3.1, y: 2.7, z: 1.4 },
+        camPos: { x: 4.6, y: 3.4, z: 3.4 }
+      },
+      {
+        id: 'ptc_heater',
+        code: 'MOD-11',
+        name: 'Thanh Sưởi Gốm PTC An Toàn (Tùy chọn mùa đông)',
+        dims: '120 × 60 × 35 mm | Công suất 300W (24V / 220V)',
+        material: 'Lõi gốm bán dẫn PTC tự ổn nhiệt + Cánh tản nhiệt nhôm + Rơ-le 65°C',
+        colorHex: '#ef4444',
+        guide: 'Lắp bên trong Buồng Áp Suất ngay trước cửa nạp gió vào lõi lọc. Dành cho khu vực miền Bắc vào mùa đông rét buốt, giúp làm ấm nhẹ luồng khí tươi ngoài trời trước khi thổi vào phòng ngủ.',
+        focusOffset: { x: 1.7, y: 1.0, z: 0 },
+        camPos: { x: 3.5, y: 2.8, z: 3.5 }
+      }
+    ];
+
+    // 2. GLOBAL STATE
+    const state = {
+      explode: 0,            // 0..1
+      targetExplode: 0,
+      mode: 'fresh',         // 'fresh' | 'mix' | 'recirc'
+      targetServoAngle: 0,   // radians
+      currentServoAngle: 0,
+      xray: false,
+      showDims: false,
+      showAirflow: true,
+      showPTC: false,
+      selectedPartId: null,
+      hoveredPartId: null,
+      camAnimating: false,
+      targetCamPos: new THREE.Vector3(4.5, 5.2, 8.2),
+      targetCamLook: new THREE.Vector3(-0.8, 2.2, 0),
+    };
+
+    // 3. PROCEDURAL CANVAS TEXTURES (Crisp, reliable, zero external image dependencies)
+    function createXiaomiOLEDTexture(pm25 = 8, co2 = 465, temp = 24, hum = 58, modeText = 'KHÍ TƯƠI 100%') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      // Deep OLED black circle background
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Outer glowing ring (emerald green = healthy air)
+      ctx.beginPath();
+      ctx.arc(128, 128, 114, 0, Math.PI * 2);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+
+      // Subtle inner tick ring
+      ctx.beginPath();
+      ctx.arc(128, 128, 98, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // PM2.5 Value
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 64px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(pm25).padStart(2, '0'), 128, 98);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 15px Inter, sans-serif';
+      ctx.fillText('PM2.5 µg/m³', 128, 138);
+
+      // Temp & Humidity row
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '600 16px JetBrains Mono, monospace';
+      ctx.fillText(`${temp}°C  |  ${hum}%`, 128, 168);
+
+      // Mode badge
+      ctx.fillStyle = '#10b981';
+      ctx.font = 'bold 13px Inter, sans-serif';
+      ctx.fillText(modeText, 128, 198);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createESP32ScreenTexture(co2 = 465, fanPct = 45, modeShort = 'FRESH 100%') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#020617';
+      ctx.fillRect(0, 0, 256, 128);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, 248, 120);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 16px JetBrains Mono, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(`CO2: ${co2} ppm`, 16, 36);
+
+      ctx.fillStyle = '#10b981';
+      ctx.font = 'bold 15px JetBrains Mono, monospace';
+      ctx.fillText(`PWM FAN: ${fanPct}%`, 16, 68);
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = 'bold 14px JetBrains Mono, monospace';
+      ctx.fillText(`VALVE: ${modeShort}`, 16, 100);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createHepaPleatTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, 0, 512, 256);
+
+      // Vertical HEPA pleats
+      const pleats = 64;
+      const w = 512 / pleats;
+      for (let i = 0; i < pleats; i++) {
+        const grad = ctx.createLinearGradient(i * w, 0, (i + 1) * w, 0);
+        grad.addColorStop(0, '#64748b');
+        grad.addColorStop(0.5, '#f1f5f9');
+        grad.addColorStop(1, '#475569');
+        ctx.fillStyle = grad;
+        ctx.fillRect(i * w, 0, w, 256);
+      }
+      // Subtle cyan antimicrobial tint
+      ctx.fillStyle = 'rgba(13, 148, 136, 0.16)';
+      ctx.fillRect(0, 0, 512, 256);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createIntakePerforationTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.fillStyle = '#334155';
+      const cols = 16;
+      const rows = 16;
+      const stepX = 256 / cols;
+      const stepY = 256 / rows;
+      for (let r = 1; r < rows - 1; r++) {
+        for (let c = 1; c < cols - 1; c++) {
+          ctx.beginPath();
+          ctx.arc(c * stepX + stepX / 2, r * stepY + stepY / 2, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+
+    function createG4FilterTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Fibrous synthetic cotton speckles
+      for (let i = 0; i < 1800; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        ctx.strokeStyle = Math.random() > 0.4 ? 'rgba(255,255,255,0.85)' : 'rgba(56,189,248,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + (Math.random() - 0.5) * 14, y + (Math.random() - 0.5) * 14);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      return tex;
+    }
+
+    // 4. THREE.JS SCENE SETUP
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#eef2f6');
+    scene.fog = new THREE.FogExp2('#eef2f6', 0.022);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.copy(state.targetCamPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.copy(state.targetCamLook);
+    controls.minDistance = 2.0;
+    controls.maxDistance = 24.0;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    // Cancel camera preset tween if user manually interacts
+    controls.addEventListener('start', () => {
+      state.camAnimating = false;
+    });
+
+    // Studio Lighting Setup
+    const hemiLight = new THREE.HemisphereLight('#ffffff', '#cbd5e1', 0.85);
+    hemiLight.position.set(0, 15, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight('#ffffff', 0.95);
+    dirLight.position.set(8, 14, 10);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 35;
+    const d = 9;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight('#bae6fd', 0.45);
+    fillLight.position.set(-10, 6, -8);
+    scene.add(fillLight);
+
+    // Architectural Studio Grid Floor
+    const floorGroup = new THREE.Group();
+    const gridHelper = new THREE.GridHelper(24, 48, '#94a3b8', '#cbd5e1');
+    gridHelper.position.y = 0.002;
+    floorGroup.add(gridHelper);
+
+    const floorPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(36, 36),
+      new THREE.ShadowMaterial({ opacity: 0.14 })
+    );
+    floorPlane.rotation.x = -Math.PI / 2;
+    floorPlane.receiveShadow = true;
+    floorGroup.add(floorPlane);
+    scene.add(floorGroup);
+
+    // 5. SHARED MATERIALS & X-RAY REGISTRY
+    const xrayMaterials = []; // Materials that turn translucent in X-Ray mode
+    const selectableMeshes = []; // Meshes that respond to raycast click/hover
+    const assemblyGroups = {}; // Map partId -> { group, basePos, explodeOffset, subParts }
+
+    function registerPartMesh(mesh, partId, isShell = false) {
+      mesh.userData.partId = partId;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      selectableMeshes.push(mesh);
+      if (isShell && mesh.material) {
+        mesh.material.userData = mesh.material.userData || {};
+        mesh.material.userData.origOpacity = mesh.material.opacity !== undefined ? mesh.material.opacity : 1.0;
+        mesh.material.userData.origTransparent = !!mesh.material.transparent;
+        xrayMaterials.push(mesh.material);
+      }
+      return mesh;
+    }
+
+    // Standard CAD Materials
+    const matFormexWhite = () => new THREE.MeshStandardMaterial({
+      color: '#f8fafc',
+      roughness: 0.45,
+      metalness: 0.05,
+    });
+    const matXiaomiABS = () => new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      roughness: 0.32,
+      metalness: 0.04,
+    });
+    const matEPDMBlack = new THREE.MeshStandardMaterial({
+      color: '#1e293b',
+      roughness: 0.85,
+      metalness: 0.05,
+    });
+    const matPVCGray = () => new THREE.MeshStandardMaterial({
+      color: '#64748b',
+      roughness: 0.35,
+      metalness: 0.12,
+    });
+    const matInox304 = new THREE.MeshStandardMaterial({
+      color: '#cbd5e1',
+      roughness: 0.24,
+      metalness: 0.88,
+    });
+    const matClearAcrylic = new THREE.MeshPhysicalMaterial({
+      color: '#e0f2fe',
+      transparent: true,
+      opacity: 0.35,
+      roughness: 0.12,
+      metalness: 0.05,
+      depthWrite: false,
+    });
+
+    // Helper: Add crisp CAD edges to a box or mesh
+    function addEdgeLines(mesh, color = '#94a3b8', opacity = 0.45) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry, 28);
+      const line = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+      );
+      mesh.add(line);
+    }
+
+    // 6. BUILD ALL 3D ASSEMBLIES (EXACT PROPORTIONS IN MM -> 100MM = 1 UNIT)
+    // Core coordinates:
+    // Plenum center X = 2.50, Z = 0, Y = 0..3.65
+    // Air duct centerline Y = 1.85, Z = 0
+
+    // ------------------------------------------------------------------------
+    // MOD-03: BUỒNG ÁP SUẤT (PLENUM INTAKE BOX: inner 244x244x355, outer 264x264x365)
+    // ------------------------------------------------------------------------
+    const plenumGroup = new THREE.Group();
+    plenumGroup.position.set(2.50, 0, 0);
+    scene.add(plenumGroup);
+    assemblyGroups['plenum_box'] = {
+      group: plenumGroup,
+      basePos: new THREE.Vector3(2.50, 0, 0),
+      explodeOffset: new THREE.Vector3(0, 0, 0), // Anchor base
+    };
+
+    const pMat = matFormexWhite();
+    // Bottom plate: 2.64 x 0.10 x 2.64
+    const pBottom = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.10, 2.64), pMat), 'plenum_box', true);
+    pBottom.position.set(0, 0.05, 0);
+    addEdgeLines(pBottom);
+    plenumGroup.add(pBottom);
+
+    // Front wall (+Z = +1.27): 2.64 x 3.55 x 0.10
+    const pFront = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(2.64, 3.55, 0.10), pMat), 'plenum_box', true);
+    pFront.position.set(0, 1.875, 1.27);
+    addEdgeLines(pFront);
+    plenumGroup.add(pFront);
+
+    // Back wall (-Z = -1.27): 2.64 x 3.55 x 0.10
+    const pBack = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(2.64, 3.55, 0.10), pMat), 'plenum_box', true);
+    pBack.position.set(0, 1.875, -1.27);
+    addEdgeLines(pBack);
+    plenumGroup.add(pBack);
+
+    // Right wall (+X = +1.27): 0.10 x 3.55 x 2.44
+    const pRight = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(0.10, 3.55, 2.44), pMat), 'plenum_box', true);
+    pRight.position.set(1.27, 1.875, 0);
+    addEdgeLines(pRight);
+    plenumGroup.add(pRight);
+
+    // Left wall (-X = -1.27): 0.10 x 3.55 x 2.44 (with Ø110mm flange collar at Y=1.85)
+    const pLeft = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(0.10, 3.55, 2.44), pMat), 'plenum_box', true);
+    pLeft.position.set(-1.27, 1.875, 0);
+    addEdgeLines(pLeft);
+    plenumGroup.add(pLeft);
+
+    // Dark interior bore hole illusion + Ø110mm flange ring on left wall
+    const intakeHoleDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.54, 0.54, 0.12, 32),
+      new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.9 })
+    );
+    intakeHoleDisc.rotation.z = Math.PI / 2;
+    intakeHoleDisc.position.set(-1.27, 1.85, 0);
+    plenumGroup.add(intakeHoleDisc);
+
+    const plenumFlange = registerPartMesh(
+      new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.08, 32), matPVCGray()),
+      'plenum_box',
+      false
+    );
+    plenumFlange.rotation.z = Math.PI / 2;
+    plenumFlange.position.set(-1.35, 1.85, 0);
+    addEdgeLines(plenumFlange, '#334155', 0.4);
+    plenumGroup.add(plenumFlange);
+
+    // Bottom support rails inside Plenum
+    [-0.9, 0.9].forEach(zPos => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.08, 0.15), matPVCGray());
+      rail.position.set(0, 0.14, zPos);
+      plenumGroup.add(rail);
+    });
+
+    // ------------------------------------------------------------------------
+    // MOD-04: GIOĂNG CAO SU XỐP EPDM (15mm wide x 5mm thick on top rim Y=3.65)
+    // ------------------------------------------------------------------------
+    const gasketGroup = new THREE.Group();
+    gasketGroup.position.set(2.50, 3.675, 0);
+    scene.add(gasketGroup);
+    assemblyGroups['epdm_gasket'] = {
+      group: gasketGroup,
+      basePos: new THREE.Vector3(2.50, 3.675, 0),
+      explodeOffset: new THREE.Vector3(0, 1.35, 0),
+    };
+
+    const gBarFB = new THREE.BoxGeometry(2.64, 0.05, 0.15);
+    const gBarLR = new THREE.BoxGeometry(0.15, 0.05, 2.34);
+    const gFront = registerPartMesh(new THREE.Mesh(gBarFB, matEPDMBlack), 'epdm_gasket');
+    gFront.position.set(0, 0, 1.245);
+    const gBack = registerPartMesh(new THREE.Mesh(gBarFB, matEPDMBlack), 'epdm_gasket');
+    gBack.position.set(0, 0, -1.245);
+    const gLeft = registerPartMesh(new THREE.Mesh(gBarLR, matEPDMBlack), 'epdm_gasket');
+    gLeft.position.set(-1.245, 0, 0);
+    const gRight = registerPartMesh(new THREE.Mesh(gBarLR, matEPDMBlack), 'epdm_gasket');
+    gRight.position.set(1.245, 0, 0);
+    gasketGroup.add(gFront, gBack, gLeft, gRight);
+
+    // ------------------------------------------------------------------------
+    // MOD-02: LÕI LỌC TRỤ TRÒN HEPA E12 + THAN HOẠT TÍNH (Ø200 x 310 mm)
+    // ------------------------------------------------------------------------
+    const hepaGroup = new THREE.Group();
+    hepaGroup.position.set(2.50, 1.82, 0);
+    scene.add(hepaGroup);
+    assemblyGroups['hepa_filter'] = {
+      group: hepaGroup,
+      basePos: new THREE.Vector3(2.50, 1.82, 0),
+      explodeOffset: new THREE.Vector3(0, 2.85, 1.65), // Lifts out & forward so clearly inspectable!
+    };
+
+    const hepaTex = createHepaPleatTexture();
+    const hepaOuter = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.CylinderGeometry(1.00, 1.00, 2.94, 48, 1, true),
+        new THREE.MeshStandardMaterial({ map: hepaTex, roughness: 0.75, side: THREE.DoubleSide })
+      ),
+      'hepa_filter'
+    );
+    hepaGroup.add(hepaOuter);
+
+    // Activated Carbon inner cylinder
+    const carbonCore = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.CylinderGeometry(0.84, 0.84, 2.92, 36),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.9 })
+      ),
+      'hepa_filter'
+    );
+    hepaGroup.add(carbonCore);
+
+    // Top & Bottom filter end-caps
+    [1.50, -1.50].forEach((yOff) => {
+      const cap = registerPartMesh(
+        new THREE.Mesh(
+          new THREE.CylinderGeometry(1.02, 1.02, 0.08, 48),
+          new THREE.MeshStandardMaterial({ color: '#0f766e', roughness: 0.5 })
+        ),
+        'hepa_filter'
+      );
+      cap.position.y = yOff;
+      hepaGroup.add(cap);
+    });
+
+    // Fabric pull handle on HEPA filter
+    const pullTab = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.35, 0.03), new THREE.MeshStandardMaterial({ color: '#0284c7' })),
+      'hepa_filter'
+    );
+    pullTab.position.set(0, 1.35, 1.02);
+    hepaGroup.add(pullTab);
+
+    // ------------------------------------------------------------------------
+    // MOD-01: MÁY LỌC KHÔNG KHÍ XIAOMI SMART AIR PURIFIER 4 LITE (240x240x533.5mm)
+    // ------------------------------------------------------------------------
+    const purifierGroup = new THREE.Group();
+    purifierGroup.position.set(2.50, 0.18, 0); // Seated inside Plenum Box on bottom rails
+    scene.add(purifierGroup);
+    assemblyGroups['purifier_body'] = {
+      group: purifierGroup,
+      basePos: new THREE.Vector3(2.50, 0.18, 0),
+      explodeOffset: new THREE.Vector3(0, 4.95, 0),
+    };
+
+    const xiaomiShellMat = matXiaomiABS();
+    const intakePerfTex = createIntakePerforationTexture();
+    const xiaomiLowerMat = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      map: intakePerfTex,
+      roughness: 0.38,
+    });
+
+    // Lower perforated air intake body (height 345mm -> Y = 0..3.45 inside purifierGroup)
+    const lowerBody = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(2.38, 3.45, 2.38), xiaomiLowerMat),
+      'purifier_body',
+      true
+    );
+    lowerBody.position.set(0, 1.725, 0);
+    addEdgeLines(lowerBody, '#cbd5e1', 0.5);
+    purifierGroup.add(lowerBody);
+
+    // Partition deck & centrifugal fan housing at Y = 3.45..3.60
+    const midDeck = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(2.40, 0.15, 2.40), new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.4 })),
+      'purifier_body',
+      true
+    );
+    midDeck.position.set(0, 3.525, 0);
+    purifierGroup.add(midDeck);
+
+    // Upper clean housing (Y = 3.60..5.25)
+    const upperBody = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(2.40, 1.65, 2.40), xiaomiShellMat),
+      'purifier_body',
+      true
+    );
+    upperBody.position.set(0, 4.425, 0);
+    addEdgeLines(upperBody, '#cbd5e1', 0.55);
+    purifierGroup.add(upperBody);
+
+    // Top radial exhaust grille slats (Y = 5.28)
+    const topGrilleFrame = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.08, 2.32), new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.35 })),
+      'purifier_body',
+      true
+    );
+    topGrilleFrame.position.set(0, 5.29, 0);
+    purifierGroup.add(topGrilleFrame);
+
+    for (let i = -4; i <= 4; i++) {
+      const slat = new THREE.Mesh(
+        new THREE.BoxGeometry(2.12, 0.04, 0.04),
+        new THREE.MeshStandardMaterial({ color: '#94a3b8' })
+      );
+      slat.position.set(0, 5.33, i * 0.22);
+      purifierGroup.add(slat);
+    }
+
+    // Internal Centrifugal Impeller Fan (visible in X-Ray / Top view)
+    const xiaomiImpeller = new THREE.Group();
+    xiaomiImpeller.position.set(0, 4.35, 0);
+    const impellerHub = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.38, 0.45, 24),
+      new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.4 })
+    );
+    xiaomiImpeller.add(impellerHub);
+    for (let b = 0; b < 9; b++) {
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.38, 0.03),
+        new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.3 })
+      );
+      const angle = (b / 9) * Math.PI * 2;
+      blade.position.set(Math.cos(angle) * 0.52, 0, Math.sin(angle) * 0.52);
+      blade.rotation.y = -angle + 0.45;
+      xiaomiImpeller.add(blade);
+    }
+    purifierGroup.add(xiaomiImpeller);
+
+    // Circular OLED Display on front upper face (+Z = +1.205)
+    let oledTexture = createXiaomiOLEDTexture(8, 465, 24, 58, 'KHÍ TƯƠI 100%');
+    const oledScreenMat = new THREE.MeshBasicMaterial({ map: oledTexture });
+    const oledDisc = registerPartMesh(
+      new THREE.Mesh(new THREE.CircleGeometry(0.42, 48), oledScreenMat),
+      'purifier_body'
+    );
+    oledDisc.position.set(0, 4.45, 1.206);
+    purifierGroup.add(oledDisc);
+
+    // Chrome bezel around OLED screen
+    const oledBezel = new THREE.Mesh(
+      new THREE.RingGeometry(0.42, 0.45, 48),
+      new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.8, roughness: 0.2 })
+    );
+    oledBezel.position.set(0, 4.45, 1.205);
+    purifierGroup.add(oledBezel);
+
+    // Side release latch buttons (characteristic Xiaomi 4 Lite latches at Y = 3.52)
+    [-1.21, 1.21].forEach(xSide => {
+      const latch = new THREE.Mesh(
+        new THREE.BoxGeometry(0.04, 0.16, 0.32),
+        new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.4 })
+      );
+      latch.position.set(xSide, 3.52, 0);
+      purifierGroup.add(latch);
+    });
+
+    // ------------------------------------------------------------------------
+    // MOD-05: CỤM VAN TRỘN GIÓ 2 NGẢ & SERVO MG996R (X = 0.50, Y = 1.85, Z = 0)
+    // ------------------------------------------------------------------------
+    const damperGroup = new THREE.Group();
+    damperGroup.position.set(0.45, 1.85, 0);
+    scene.add(damperGroup);
+    assemblyGroups['mixing_damper'] = {
+      group: damperGroup,
+      basePos: new THREE.Vector3(0.45, 1.85, 0),
+      explodeOffset: new THREE.Vector3(-1.15, 0, 0),
+    };
+
+    // Transparent acrylic/polycarbonate mixing chamber (140 x 140 x 140 mm) so internal flap is always clear
+    const damperBox = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(1.40, 1.40, 1.40), matClearAcrylic.clone()),
+      'mixing_damper'
+    );
+    addEdgeLines(damperBox, '#0284c7', 0.65);
+    damperGroup.add(damperBox);
+
+    // Right outlet collar connecting to Plenum Box (+X)
+    const damperOutCollar = registerPartMesh(
+      new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.42, 32), matPVCGray()),
+      'mixing_damper'
+    );
+    damperOutCollar.rotation.z = Math.PI / 2;
+    damperOutCollar.position.set(0.85, 0, 0);
+    damperGroup.add(damperOutCollar);
+
+    // Left fresh-air inlet collar (-X)
+    const damperInCollar = registerPartMesh(
+      new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.35, 32), matPVCGray()),
+      'mixing_damper'
+    );
+    damperInCollar.rotation.z = Math.PI / 2;
+    damperInCollar.position.set(-0.85, 0, 0);
+    damperGroup.add(damperInCollar);
+
+    // Front (+Z = +0.72) Indoor Recirculation Grille (150 x 100 mm)
+    const recircFrame = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(1.50, 1.00, 0.12), matFormexWhite()),
+      'mixing_damper'
+    );
+    recircFrame.position.set(0, 0, 0.74);
+    addEdgeLines(recircFrame, '#64748b', 0.6);
+    damperGroup.add(recircFrame);
+
+    // Louver slats on 150x100mm indoor intake
+    for (let s = -3; s <= 3; s++) {
+      const louver = new THREE.Mesh(
+        new THREE.BoxGeometry(1.34, 0.03, 0.10),
+        new THREE.MeshStandardMaterial({ color: '#475569' })
+      );
+      louver.position.set(0, s * 0.12, 0.76);
+      louver.rotation.x = 0.35;
+      damperGroup.add(louver);
+    }
+
+    // Internal Rotating Damper Flap (pivoted at corner (-0.62, 0, +0.62) so it swings between +Z port and -X port!)
+    const damperPivot = new THREE.Group();
+    damperPivot.position.set(-0.62, 0, 0.62);
+    damperGroup.add(damperPivot);
+
+    const damperBlade = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(1.24, 1.28, 0.06),
+        new THREE.MeshStandardMaterial({ color: '#f59e0b', roughness: 0.35, metalness: 0.1 })
+      ),
+      'mixing_damper'
+    );
+    // At rotation.y = 0, blade extends along +X (from -0.62 to +0.62 at Z = +0.62), sealing the +Z indoor grille!
+    // At rotation.y = -Math.PI/4 (-45 deg), blade bisects the chamber (50/50 mix)!
+    // At rotation.y = -Math.PI/2 (-90 deg), blade extends along -Z (from +0.62 to -0.62 at X = -0.62), sealing the -X fresh air pipe!
+    damperBlade.position.set(0.62, 0, 0);
+    addEdgeLines(damperBlade, '#b45309', 0.8);
+    damperPivot.add(damperBlade);
+
+    // Vertical brass axle shaft extending up to Servo
+    const axleShaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.04, 0.04, 1.65, 16),
+      new THREE.MeshStandardMaterial({ color: '#eab308', metalness: 0.85, roughness: 0.2 })
+    );
+    axleShaft.position.set(0, 0.12, 0);
+    damperPivot.add(axleShaft);
+
+    // Black MG996R Servo Motor mounted on top of the Mixing Damper
+    const servoBody = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(0.41, 0.38, 0.20),
+        new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.45 })
+      ),
+      'mixing_damper'
+    );
+    servoBody.position.set(-0.52, 0.92, 0.62);
+    addEdgeLines(servoBody, '#475569', 0.6);
+    damperGroup.add(servoBody);
+
+    // Aluminum Servo Horn
+    const servoHorn = new THREE.Mesh(
+      new THREE.BoxGeometry(0.26, 0.04, 0.08),
+      new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.8, roughness: 0.25 })
+    );
+    servoHorn.position.set(0, 0.78, 0);
+    damperPivot.add(servoHorn);
+
+    // ------------------------------------------------------------------------
+    // MOD-06: QUẠT TĂNG ÁP ĐỒNG TRỤC (INLINE DUCT FAN Ø110MM)
+    // ------------------------------------------------------------------------
+    const fanGroup = new THREE.Group();
+    fanGroup.position.set(-1.15, 1.85, 0);
+    scene.add(fanGroup);
+    assemblyGroups['inline_fan'] = {
+      group: fanGroup,
+      basePos: new THREE.Vector3(-1.15, 1.85, 0),
+      explodeOffset: new THREE.Vector3(-2.45, 0, 0),
+    };
+
+    const fanHousingMat = new THREE.MeshStandardMaterial({
+      color: '#334155',
+      roughness: 0.35,
+      metalness: 0.25,
+    });
+
+    // Main barrel body (Ø150mm x 140mm)
+    const fanBarrel = registerPartMesh(
+      new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.30, 36), fanHousingMat),
+      'inline_fan',
+      true
+    );
+    fanBarrel.rotation.z = Math.PI / 2;
+    addEdgeLines(fanBarrel, '#64748b', 0.4);
+    fanGroup.add(fanBarrel);
+
+    // Tapered inlet & outlet Ø110mm collars
+    [-0.85, 0.85].forEach(xOff => {
+      const collar = registerPartMesh(
+        new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.45, 32), fanHousingMat),
+        'inline_fan',
+        true
+      );
+      collar.rotation.z = Math.PI / 2;
+      collar.position.set(xOff, 0, 0);
+      fanGroup.add(collar);
+    });
+
+    // Mounting base bracket
+    const fanFoot = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.12, 1.30), new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.6 })),
+      'inline_fan'
+    );
+    fanFoot.position.set(0, -0.78, 0);
+    fanGroup.add(fanFoot);
+
+    // Top electrical junction box
+    const fanJBox = registerPartMesh(
+      new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.25, 0.38), new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4 })),
+      'inline_fan'
+    );
+    fanJBox.position.set(0, 0.82, 0);
+    fanGroup.add(fanJBox);
+
+    // Internal Spinning Turbine Rotor (visible in X-Ray mode)
+    const inlineRotor = new THREE.Group();
+    const rotorHub = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.60, 20),
+      new THREE.MeshStandardMaterial({ color: '#38bdf8', roughness: 0.3 })
+    );
+    rotorHub.rotation.z = Math.PI / 2;
+    inlineRotor.add(rotorHub);
+    for (let k = 0; k < 7; k++) {
+      const tBlade = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.42, 0.03),
+        new THREE.MeshStandardMaterial({ color: '#0ea5e9', roughness: 0.25 })
+      );
+      const a = (k / 7) * Math.PI * 2;
+      tBlade.position.set(0, Math.cos(a) * 0.42, Math.sin(a) * 0.42);
+      tBlade.rotation.x = a;
+      tBlade.rotation.y = 0.55;
+      inlineRotor.add(tBlade);
+    }
+    fanGroup.add(inlineRotor);
+
+    // ------------------------------------------------------------------------
+    // MOD-07: HỘP TIỀN LỌC BỤI THÔ G4 (PRE-FILTER BOX: 250x250x150mm, Formex 10mm)
+    // ------------------------------------------------------------------------
+    const prefilterGroup = new THREE.Group();
+    prefilterGroup.position.set(-2.95, 1.85, 0);
+    scene.add(prefilterGroup);
+    assemblyGroups['prefilter_box'] = {
+      group: prefilterGroup,
+      basePos: new THREE.Vector3(-2.95, 1.85, 0),
+      explodeOffset: new THREE.Vector3(-3.80, 0, 0),
+    };
+
+    const pfMat = matFormexWhite();
+    // Outer dimensions: X length = 1.70 (150mm inner + 2x10mm), Y height = 2.70 (250mm inner + 2x10mm), Z width = 2.70
+    // Bottom plate
+    const pfBottom = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.10, 2.70), pfMat), 'prefilter_box', true);
+    pfBottom.position.set(0, -1.30, 0);
+    addEdgeLines(pfBottom);
+    prefilterGroup.add(pfBottom);
+
+    // Front (+Z) & Back (-Z) side walls
+    [-1.30, 1.30].forEach(zSide => {
+      const side = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(1.50, 2.50, 0.10), pfMat), 'prefilter_box', true);
+      side.position.set(0, 0, zSide);
+      addEdgeLines(side);
+      prefilterGroup.add(side);
+    });
+
+    // Left (-X) & Right (+X) end plates with Ø110mm pipe flanges
+    [-0.80, 0.80].forEach(xEnd => {
+      const endPlate = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.50, 2.70), pfMat), 'prefilter_box', true);
+      endPlate.position.set(xEnd, 0, 0);
+      addEdgeLines(endPlate);
+      prefilterGroup.add(endPlate);
+
+      const flange = registerPartMesh(
+        new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.25, 32), matPVCGray()),
+        'prefilter_box'
+      );
+      flange.rotation.z = Math.PI / 2;
+      flange.position.set(xEnd + (xEnd > 0 ? 0.12 : -0.12), 0, 0);
+      prefilterGroup.add(flange);
+    });
+
+    // Sub-parts inside Pre-filter Box that animate out on Exploded View!
+    const pfTopLid = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(1.70, 0.10, 2.70), matFormexWhite()), 'prefilter_box', true);
+    pfTopLid.position.set(0, 1.30, 0);
+    addEdgeLines(pfTopLid, '#0284c7', 0.65);
+    prefilterGroup.add(pfTopLid);
+
+    // Lid handle
+    const lidHandle = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.08, 0.65),
+      new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.4 })
+    );
+    lidHandle.position.set(0, 0.09, 0);
+    pfTopLid.add(lidHandle);
+
+    // 2x G4 Coarse Filter Cotton Pads (15mm thick each) + 1x Activated Carbon Mesh (5mm)
+    const g4Tex = createG4FilterTexture();
+    const g4PadMat = new THREE.MeshStandardMaterial({ map: g4Tex, roughness: 0.9 });
+    const g4Pad1 = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.42, 2.42), g4PadMat), 'prefilter_box');
+    g4Pad1.position.set(-0.35, 0, 0);
+    prefilterGroup.add(g4Pad1);
+
+    const g4Pad2 = registerPartMesh(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.42, 2.42), g4PadMat), 'prefilter_box');
+    g4Pad2.position.set(0.0, 0, 0);
+    prefilterGroup.add(g4Pad2);
+
+    const carbonSheet = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 2.42, 2.42),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 })
+      ),
+      'prefilter_box'
+    );
+    carbonSheet.position.set(0.35, 0, 0);
+    prefilterGroup.add(carbonSheet);
+
+    // Store sub-part animation references for Pre-filter Box
+    assemblyGroups['prefilter_box'].subParts = {
+      lid: pfTopLid,
+      g4_1: g4Pad1,
+      g4_2: g4Pad2,
+      carbon: carbonSheet,
+    };
+
+    // ------------------------------------------------------------------------
+    // MOD-08: TƯỜNG CẮT LỚP 200MM & ỐNG uPVC Ø110MM DỐC 3 ĐỘ RA NGOÀI TRỜI
+    // ------------------------------------------------------------------------
+    const wallPipeGroup = new THREE.Group();
+    wallPipeGroup.position.set(-4.95, 1.80, 0);
+    scene.add(wallPipeGroup);
+    assemblyGroups['wall_pipe'] = {
+      group: wallPipeGroup,
+      basePos: new THREE.Vector3(-4.95, 1.80, 0),
+      explodeOffset: new THREE.Vector3(-5.15, 0, 0),
+    };
+
+    // Architectural Cutaway Wall (thickness 200mm = 2.00 units, centered at local X = -0.35 => world X = -4.30 to -6.30)
+    const wallMesh = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(2.00, 6.20, 5.20),
+        new THREE.MeshPhysicalMaterial({
+          color: '#cbd5e1',
+          transparent: true,
+          opacity: 0.42,
+          roughness: 0.6,
+          metalness: 0.05,
+          depthWrite: false,
+        })
+      ),
+      'wall_pipe'
+    );
+    wallMesh.position.set(-0.35, 1.30, 0);
+    addEdgeLines(wallMesh, '#64748b', 0.55);
+    wallPipeGroup.add(wallMesh);
+
+    // uPVC Ø110mm Pipe tilted 3 degrees downward toward outdoor (-X)
+    const slopeRad = (3 * Math.PI) / 180; // 3 degrees downward toward -X
+    const pipeLength = 2.65;
+    const upvcPipe = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.CylinderGeometry(0.55, 0.55, pipeLength, 36),
+        matPVCGray()
+      ),
+      'wall_pipe'
+    );
+    // Cylinder along Y rotated by PI/2 - slopeRad tilts -X end downward!
+    upvcPipe.rotation.z = Math.PI / 2 - slopeRad;
+    upvcPipe.position.set(-0.20, -0.02, 0);
+    addEdgeLines(upvcPipe, '#334155', 0.35);
+    wallPipeGroup.add(upvcPipe);
+
+    // Wall sleeve seal ring (PU foam / silicone collar)
+    const wallSealRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.58, 0.05, 16, 36),
+      matEPDMBlack
+    );
+    wallSealRing.rotation.y = Math.PI / 2;
+    wallSealRing.position.set(0.65, 0.03, 0);
+    wallPipeGroup.add(wallSealRing);
+
+    // ------------------------------------------------------------------------
+    // MOD-09: CHỤP THÔNG GIÓ INOX 304 Ø110MM NGOÀI TRỜI
+    // ------------------------------------------------------------------------
+    const hoodGroup = new THREE.Group();
+    // Aligned with outdoor end of sloped pipe (world X = -6.45, Y = 1.71)
+    hoodGroup.position.set(-6.45, 1.71, 0);
+    scene.add(hoodGroup);
+    assemblyGroups['inox_hood'] = {
+      group: hoodGroup,
+      basePos: new THREE.Vector3(-6.45, 1.71, 0),
+      explodeOffset: new THREE.Vector3(-6.60, 0, 0),
+    };
+
+    // Mounting flange against exterior wall
+    const hoodFlange = registerPartMesh(
+      new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.06, 36), matInox304),
+      'inox_hood'
+    );
+    hoodFlange.rotation.z = Math.PI / 2;
+    hoodFlange.position.set(0.12, 0, 0);
+    hoodGroup.add(hoodFlange);
+
+    // Spherical/Half-dome Rain Hood
+    const domeGeo = new THREE.SphereGeometry(0.78, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.55);
+    const hoodDome = registerPartMesh(new THREE.Mesh(domeGeo, matInox304), 'inox_hood');
+    hoodDome.rotation.z = Math.PI / 2;
+    hoodDome.position.set(0.10, 0, 0);
+    hoodGroup.add(hoodDome);
+
+    // Rain Louver Slats & Insect Screen underneath
+    for (let l = -2; l <= 2; l++) {
+      const rainFin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.03, 1.15),
+        matInox304
+      );
+      rainFin.position.set(-0.45, l * 0.20, 0);
+      rainFin.rotation.z = 0.45; // Angled downward to shed rain
+      hoodGroup.add(rainFin);
+    }
+
+    // ------------------------------------------------------------------------
+    // MOD-10: BỘ ĐIỀU KHIỂN THÔNG MINH ESP32 & CẢM BIẾN CO2 MH-Z19C
+    // ------------------------------------------------------------------------
+    const espGroup = new THREE.Group();
+    espGroup.position.set(3.25, 2.75, 1.48);
+    scene.add(espGroup);
+    assemblyGroups['esp32_ctrl'] = {
+      group: espGroup,
+      basePos: new THREE.Vector3(3.25, 2.75, 1.48),
+      explodeOffset: new THREE.Vector3(0.85, 0.35, 1.15),
+    };
+
+    const espEnclosure = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 0.65, 0.32),
+        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.4 })
+      ),
+      'esp32_ctrl',
+      true
+    );
+    addEdgeLines(espEnclosure, '#64748b', 0.6);
+    espGroup.add(espEnclosure);
+
+    // Mini OLED Telemetry Screen on ESP32 box
+    let espScreenTex = createESP32ScreenTexture(465, 45, 'FRESH 100%');
+    const espScreenMat = new THREE.MeshBasicMaterial({ map: espScreenTex });
+    const espScreen = registerPartMesh(
+      new THREE.Mesh(new THREE.PlaneGeometry(0.68, 0.34), espScreenMat),
+      'esp32_ctrl'
+    );
+    espScreen.position.set(0, 0.06, 0.165);
+    espGroup.add(espScreen);
+
+    // Internal Gold MH-Z19C CO2 Sensor & ESP32 PCB (visible in X-Ray mode)
+    const mhz19Sensor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.22, 0.12),
+      new THREE.MeshStandardMaterial({ color: '#eab308', metalness: 0.85, roughness: 0.2 })
+    );
+    mhz19Sensor.position.set(-0.22, -0.14, 0.02);
+    espGroup.add(mhz19Sensor);
+
+    // Signal Cable routing from ESP32 to Servo MG996R
+    const cableCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(2.85, 2.65, 1.48),
+      new THREE.Vector3(1.50, 2.65, 1.48),
+      new THREE.Vector3(0.45, 2.85, 0.95),
+      new THREE.Vector3(-0.07, 2.77, 0.62),
+    ]);
+    const cableMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(cableCurve, 32, 0.022, 8, false),
+      new THREE.MeshStandardMaterial({ color: '#8b5cf6', roughness: 0.5 })
+    );
+    scene.add(cableMesh);
+    assemblyGroups['esp32_ctrl'].cableMesh = cableMesh;
+
+    // ------------------------------------------------------------------------
+    // MOD-11: THANH SƯỞI GỐM PTC AN TOÀN (OPTIONAL WINTER HEATER INSIDE PLENUM)
+    // ------------------------------------------------------------------------
+    const ptcGroup = new THREE.Group();
+    ptcGroup.position.set(1.65, 1.15, 0);
+    ptcGroup.visible = state.showPTC;
+    scene.add(ptcGroup);
+    assemblyGroups['ptc_heater'] = {
+      group: ptcGroup,
+      basePos: new THREE.Vector3(1.65, 1.15, 0),
+      explodeOffset: new THREE.Vector3(-0.65, 1.25, 1.45),
+    };
+
+    const ptcBody = registerPartMesh(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(0.35, 0.65, 1.20),
+        new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.35, metalness: 0.4 })
+      ),
+      'ptc_heater'
+    );
+    ptcGroup.add(ptcBody);
+
+    // Aluminum heatsink fins
+    for (let f = -5; f <= 5; f++) {
+      const fin = new THREE.Mesh(
+        new THREE.BoxGeometry(0.40, 0.60, 0.03),
+        matInox304
+      );
+      fin.position.set(0, 0, f * 0.10);
+      ptcGroup.add(fin);
+    }
+
+    // 7. AERODYNAMIC AIRFLOW PARTICLE SIMULATION SYSTEM
+    const airflowGroup = new THREE.Group();
+    scene.add(airflowGroup);
+
+    const PARTICLE_COUNT = 260;
+    const particles = [];
+    const pSphereGeo = new THREE.SphereGeometry(0.052, 10, 10);
+
+    const matFreshAir = new THREE.MeshBasicMaterial({ color: '#0284c7' }); // Blue = Fresh O2 Air
+    const matRoomAir = new THREE.MeshBasicMaterial({ color: '#f59e0b' });  // Amber = Indoor Recirculation Air
+    const matCleanAir = new THREE.MeshBasicMaterial({ color: '#10b981' }); // Emerald = Purified HEPA Output
+
+    // Define 3 smooth CatmullRomCurves for the 3 airflow paths
+    const freshPathCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-6.75, 1.65, 0),
+      new THREE.Vector3(-5.00, 1.78, 0),
+      new THREE.Vector3(-2.95, 1.85, 0),
+      new THREE.Vector3(-1.15, 1.85, 0),
+      new THREE.Vector3(0.45, 1.85, 0),
+      new THREE.Vector3(1.45, 1.85, 0),
+      new THREE.Vector3(2.50, 2.25, 0),
+    ]);
+
+    const roomPathCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.45, 1.85, 1.95),
+      new THREE.Vector3(0.45, 1.85, 0.85),
+      new THREE.Vector3(0.55, 1.85, 0.10),
+      new THREE.Vector3(1.45, 1.85, 0),
+      new THREE.Vector3(2.50, 2.25, 0),
+    ]);
+
+    const cleanOutputCurves = [
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(2.50, 3.65, 0),
+        new THREE.Vector3(2.50, 5.45, 0),
+        new THREE.Vector3(2.50, 7.15, 0),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(2.15, 3.65, 0.25),
+        new THREE.Vector3(2.05, 5.45, 0.35),
+        new THREE.Vector3(1.85, 7.05, 0.55),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(2.85, 3.65, -0.25),
+        new THREE.Vector3(2.95, 5.45, -0.35),
+        new THREE.Vector3(3.15, 7.05, -0.55),
+      ]),
+    ];
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      let streamType = 'clean';
+      let curve = cleanOutputCurves[i % cleanOutputCurves.length];
+      let mat = matCleanAir;
+
+      if (i < 110) {
+        streamType = 'fresh';
+        curve = freshPathCurve;
+        mat = matFreshAir;
+      } else if (i < 185) {
+        streamType = 'room';
+        curve = roomPathCurve;
+        mat = matRoomAir;
+      }
+
+      const mesh = new THREE.Mesh(pSphereGeo, mat);
+      airflowGroup.add(mesh);
+
+      particles.push({
+        mesh,
+        streamType,
+        curve,
+        t: Math.random(),
+        speed: 0.22 + Math.random() * 0.12,
+        jitterX: (Math.random() - 0.5) * 0.34,
+        jitterY: (Math.random() - 0.5) * 0.34,
+        jitterZ: (Math.random() - 0.5) * 0.34,
+      });
+    }
+
+    // 8. 3D CAD DIMENSION ANNOTATIONS (PROJECTED TO SCREEN OVERLAY)
+    const dimLabelsLayer = document.getElementById('dim-labels-layer');
+    const DIMENSION_SPECS = [
+      { text: 'Xiaomi 4 Lite: 240 × 240 × 533.5 mm', pos: new THREE.Vector3(2.50, 5.65, 0) },
+      { text: 'Buồng Áp Suất: 244 × 244 × 355 mm', pos: new THREE.Vector3(3.85, 1.85, 1.35) },
+      { text: 'Gioăng EPDM: 15 × 5 mm', pos: new THREE.Vector3(3.85, 3.68, 1.35) },
+      { text: 'Cửa gió phòng: 150 × 100 mm', pos: new THREE.Vector3(0.45, 1.05, 0.85) },
+      { text: 'Quạt tăng áp: Ø110 mm', pos: new THREE.Vector3(-1.15, 2.85, 0) },
+      { text: 'Hộp Tiền Lọc G4: 250 × 250 × 150 mm', pos: new THREE.Vector3(-2.95, 3.45, 0) },
+      { text: 'Ống uPVC Ø110 mm (Dốc 3°)', pos: new THREE.Vector3(-4.15, 2.55, 0) },
+      { text: 'Tường dày: 200 mm', pos: new THREE.Vector3(-5.30, 4.95, 2.60) },
+    ];
+
+    const dimElements = DIMENSION_SPECS.map(spec => {
+      const el = document.createElement('div');
+      el.className = 'dim-label';
+      el.textContent = spec.text;
+      dimLabelsLayer.appendChild(el);
+      return { el, pos: spec.pos };
+    });
+
+    function updateDimensionLabels() {
+      if (!state.showDims) {
+        dimLabelsLayer.classList.add('hidden');
+        return;
+      }
+      dimLabelsLayer.classList.remove('hidden');
+      const halfW = window.innerWidth / 2;
+      const halfH = window.innerHeight / 2;
+
+      dimElements.forEach(item => {
+        const projected = item.pos.clone().project(camera);
+        if (projected.z > 1) {
+          item.el.style.opacity = '0';
+        } else {
+          item.el.style.opacity = '1';
+          const x = projected.x * halfW + halfW;
+          const y = -(projected.y * halfH) + halfH;
+          item.el.style.left = `${x}px`;
+          item.el.style.top = `${y}px`;
+        }
+      });
+    }
+
+    // 9. UI INTERACTIVITY & SELECTION LOGIC
+    const componentListEl = document.getElementById('component-list');
+    const inspectorPanel = document.getElementById('inspector-panel');
+    const toastBox = document.getElementById('toast-box');
+    const toastMsg = document.getElementById('toast-msg');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastBox.classList.remove('opacity-0', 'translate-y-2');
+      toastBox.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBox.classList.add('opacity-0', 'translate-y-2');
+        toastBox.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    // Build Component Tree Buttons
+    PARTS_METADATA.forEach(part => {
+      const btn = document.createElement('button');
+      btn.dataset.partId = part.id;
+      btn.className = 'part-list-btn w-full text-left px-2.5 py-2 rounded-xl border border-transparent hover:bg-slate-100/90 text-xs font-medium text-slate-700 transition flex items-center justify-between gap-2';
+      btn.innerHTML = `
+        <div class="flex items-center gap-2 truncate">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${part.colorHex}"></span>
+          <span class="truncate">${part.name}</span>
+        </div>
+        <span class="font-mono text-[10px] text-slate-400 shrink-0">${part.code}</span>
+      `;
+      btn.addEventListener('click', () => selectPart(part.id));
+      componentListEl.appendChild(btn);
+    });
+
+    function selectPart(partId) {
+      state.selectedPartId = partId;
+
+      // Update sidebar active state
+      document.querySelectorAll('.part-list-btn').forEach(btn => {
+        if (btn.dataset.partId === partId) {
+          btn.classList.add('bg-sky-50', 'border-sky-300', 'text-sky-900', 'font-semibold');
+          btn.classList.remove('border-transparent');
+        } else {
+          btn.classList.remove('bg-sky-50', 'border-sky-300', 'text-sky-900', 'font-semibold');
+          btn.classList.add('border-transparent');
+        }
+      });
+
+      // Highlight 3D meshes of selected part
+      selectableMeshes.forEach(mesh => {
+        if (!mesh.material || !mesh.material.emissive) return;
+        if (mesh.userData.partId === partId) {
+          mesh.material.emissive.setHex(0x0284c7);
+          mesh.material.emissiveIntensity = 0.28;
+        } else {
+          mesh.material.emissive.setHex(0x000000);
+          mesh.material.emissiveIntensity = 0;
+        }
+      });
+
+      if (!partId) {
+        inspectorPanel.classList.add('translate-x-[120%]', 'opacity-0');
+        return;
+      }
+
+      const meta = PARTS_METADATA.find(p => p.id === partId);
+      if (!meta) return;
+
+      // If user clicks PTC heater, automatically make it visible
+      if (partId === 'ptc_heater' && !state.showPTC) {
+        document.getElementById('toggle-ptc').click();
+      }
+
+      document.getElementById('part-code').textContent = meta.code;
+      document.getElementById('part-title').textContent = meta.name;
+      document.getElementById('part-dims').textContent = meta.dims;
+      document.getElementById('part-material').textContent = meta.material;
+      document.getElementById('part-guide').textContent = meta.guide;
+
+      inspectorPanel.classList.remove('translate-x-[120%]', 'opacity-0');
+    }
+
+    document.getElementById('btn-close-inspector').addEventListener('click', () => selectPart(null));
+
+    document.getElementById('btn-focus-part').addEventListener('click', () => {
+      if (!state.selectedPartId) return;
+      const meta = PARTS_METADATA.find(p => p.id === state.selectedPartId);
+      const asm = assemblyGroups[state.selectedPartId];
+      if (!meta || !asm) return;
+
+      const currentCenter = asm.basePos.clone().addScaledVector(asm.explodeOffset, state.explode);
+      state.targetCamLook.copy(currentCenter);
+      state.targetCamPos.set(
+        currentCenter.x + 2.4,
+        currentCenter.y + 1.8,
+        currentCenter.z + 3.4
+      );
+      state.camAnimating = true;
+    });
+
+    // Raycasting for 3D Click & Hover
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 5) return; // Ignore orbit drags
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const visibleMeshes = selectableMeshes.filter(m => {
+        let obj = m;
+        while (obj) {
+          if (!obj.visible) return false;
+          obj = obj.parent;
+        }
+        return true;
+      });
+
+      const hits = raycaster.intersectObjects(visibleMeshes, false);
+      if (hits.length > 0) {
+        const hitPartId = hits[0].object.userData.partId;
+        selectPart(hitPartId);
+      } else {
+        selectPart(null);
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(selectableMeshes, false);
+      renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+    });
+
+    // Exploded View Slider & Presets
+    const explodeSlider = document.getElementById('explode-slider');
+    const explodeValueEl = document.getElementById('explode-value');
+
+    function setExplodePercent(pct) {
+      explodeSlider.value = pct;
+      explodeValueEl.textContent = `${pct}%`;
+      state.targetExplode = pct / 100;
+    }
+
+    explodeSlider.addEventListener('input', (e) => {
+      setExplodePercent(Number(e.target.value));
+    });
+
+    document.querySelectorAll('.explode-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setExplodePercent(Number(btn.dataset.explode));
+      });
+    });
+
+    // Airflow Mixing Modes
+    const servoAngleBadge = document.getElementById('servo-angle-badge');
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        state.mode = mode;
+
+        // Update active button style
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.classList.remove('bg-sky-600', 'text-white', 'border-sky-600', 'shadow-sm');
+          b.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+          const sub = b.querySelector('span:last-child');
+          if (sub) sub.classList.replace('opacity-90', 'text-slate-500');
+        });
+        btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+        btn.classList.add('bg-sky-600', 'text-white', 'border-sky-600', 'shadow-sm');
+        const activeSub = btn.querySelector('span:last-child');
+        if (activeSub) activeSub.classList.replace('text-slate-500', 'opacity-90');
+
+        // Set Servo Angle & Update OLED Telemetry
+        if (mode === 'fresh') {
+          state.targetServoAngle = 0; // 0 deg seals +Z indoor port
+          servoAngleBadge.textContent = 'Góc 0°';
+          oledDisc.material.map = createXiaomiOLEDTexture(7, 455, 24, 56, 'KHÍ TƯƠI 100%');
+          espScreen.material.map = createESP32ScreenTexture(455, 75, 'FRESH 100%');
+        } else if (mode === 'mix') {
+          state.targetServoAngle = -Math.PI / 4; // -45 deg bisects chamber
+          servoAngleBadge.textContent = 'Góc 45°';
+          oledDisc.material.map = createXiaomiOLEDTexture(9, 540, 23, 52, 'PHA TRỘN 50/50');
+          espScreen.material.map = createESP32ScreenTexture(540, 50, 'MIX 50/50');
+        } else {
+          state.targetServoAngle = -Math.PI / 2; // -90 deg seals -X fresh air pipe
+          servoAngleBadge.textContent = 'Góc 90°';
+          oledDisc.material.map = createXiaomiOLEDTexture(6, 780, 22, 48, 'TUẦN HOÀN 100%');
+          espScreen.material.map = createESP32ScreenTexture(780, 15, 'RECIRC 100%');
+        }
+        oledDisc.material.needsUpdate = true;
+        espScreen.material.needsUpdate = true;
+      });
+    });
+
+    // Technical Toggles (X-Ray, Dimensions, Airflow, PTC Heater)
+    function updateToggleButtonUI(btn, active) {
+      const dot = btn.querySelector('.dot');
+      if (active) {
+        btn.classList.add('border-sky-300', 'bg-sky-50', 'text-sky-800');
+        btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+        dot.classList.replace('bg-slate-300', 'bg-sky-500');
+      } else {
+        btn.classList.remove('border-sky-300', 'bg-sky-50', 'text-sky-800');
+        btn.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+        dot.classList.replace('bg-sky-500', 'bg-slate-300');
+      }
+    }
+
+    document.getElementById('toggle-xray').addEventListener('click', (e) => {
+      state.xray = !state.xray;
+      updateToggleButtonUI(e.currentTarget, state.xray);
+      xrayMaterials.forEach(mat => {
+        if (state.xray) {
+          mat.transparent = true;
+          mat.opacity = 0.22;
+          mat.depthWrite = false;
+        } else {
+          mat.transparent = mat.userData.origTransparent;
+          mat.opacity = mat.userData.origOpacity;
+          mat.depthWrite = !mat.userData.origTransparent;
+        }
+        mat.needsUpdate = true;
+      });
+    });
+
+    document.getElementById('toggle-dims').addEventListener('click', (e) => {
+      state.showDims = !state.showDims;
+      updateToggleButtonUI(e.currentTarget, state.showDims);
+      updateDimensionLabels();
+    });
+
+    document.getElementById('toggle-airflow').addEventListener('click', (e) => {
+      state.showAirflow = !state.showAirflow;
+      updateToggleButtonUI(e.currentTarget, state.showAirflow);
+      airflowGroup.visible = state.showAirflow;
+    });
+
+    document.getElementById('toggle-ptc').addEventListener('click', (e) => {
+      state.showPTC = !state.showPTC;
+      updateToggleButtonUI(e.currentTarget, state.showPTC);
+      ptcGroup.visible = state.showPTC;
+    });
+
+    // Camera Presets
+    const CAM_PRESETS = {
+      overview: { pos: new THREE.Vector3(4.5, 5.2, 8.2), look: new THREE.Vector3(-0.8, 2.2, 0) },
+      plenum:   { pos: new THREE.Vector3(3.2, 3.6, 5.0), look: new THREE.Vector3(1.5, 2.3, 0) },
+      prefilter:{ pos: new THREE.Vector3(-2.8, 3.8, 5.2), look: new THREE.Vector3(-3.4, 1.9, 0) },
+      top:      { pos: new THREE.Vector3(-0.8, 10.5, 0.2), look: new THREE.Vector3(-0.8, 1.8, 0) },
+    };
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.cam;
+        const preset = CAM_PRESETS[key];
+        if (!preset) return;
+
+        document.querySelectorAll('.cam-btn').forEach(b => {
+          b.classList.remove('bg-slate-900', 'text-white');
+          b.classList.add('text-slate-700', 'hover:bg-slate-100');
+        });
+        btn.classList.add('bg-slate-900', 'text-white');
+        btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+
+        state.targetCamPos.copy(preset.pos);
+        state.targetCamLook.copy(preset.look);
+        state.camAnimating = true;
+      });
+    });
+
+    // Mobile Sidebar Toggle
+    const leftSidebar = document.getElementById('left-sidebar');
+    let sidebarOpen = true;
+    document.getElementById('btn-toggle-sidebar').addEventListener('click', () => {
+      sidebarOpen = !sidebarOpen;
+      if (sidebarOpen) {
+        leftSidebar.classList.remove('-translate-x-[120%]');
+      } else {
+        leftSidebar.classList.add('-translate-x-[120%]');
+      }
+    });
+
+    // Cut-List Modal & Copy to Clipboard
+    const cutlistModal = document.getElementById('cutlist-modal');
+    document.getElementById('btn-open-cutlist').addEventListener('click', () => {
+      cutlistModal.classList.remove('hidden');
+      cutlistModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-cutlist').addEventListener('click', () => {
+      cutlistModal.classList.add('hidden');
+      cutlistModal.classList.remove('flex');
+    });
+    cutlistModal.addEventListener('click', (e) => {
+      if (e.target === cutlistModal) {
+        cutlistModal.classList.add('hidden');
+        cutlistModal.classList.remove('flex');
+      }
+    });
+
+    document.getElementById('btn-copy-cutlist').addEventListener('click', () => {
+      const cutListText = [
+        'BẢNG KÍCH THƯỚC CẮT TẤM FORMEX 10MM - HỆ THỐNG CẤP KHÍ TƯƠI XIAOMI 4 LITE',
+        '1. Buồng Áp Suất (Lọt lòng 244x244x355mm):',
+        '- Tấm đáy hộp: 264 x 264 mm (SL: 1)',
+        '- Vách trước & sau: 355 x 264 mm (SL: 2) -> Khoét lỗ Ø110mm tâm cao 185mm',
+        '- Vách trái & phải: 355 x 244 mm (SL: 2) -> Dán gioăng EPDM 15x5mm mép trên',
+        '- Nẹp đỡ đáy máy: 240 x 15 mm (SL: 2)',
+        '2. Hộp Tiền Lọc G4 (Lọt lòng 250x250x150mm):',
+        '- Tấm đáy hộp lọc: 270 x 170 mm (SL: 1)',
+        '- Vách đầu vào & đầu ra: 270 x 250 mm (SL: 2) -> Khoét lỗ Ø110mm chính tâm',
+        '- Vách hông trái & phải: 250 x 150 mm (SL: 2)',
+        '- Nắp bảo trì phía trên: 270 x 170 mm (SL: 1)',
+        '3. Hộp Van Trộn Gió 2 Ngả:',
+        '- Vách hộp: 140 x 140 mm (SL: 4) + Lá van lật 136 x 136 mm (SL: 1)'
+      ].join('\n');
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = cutListText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép bảng kích thước cắt Formex 10mm!');
+      } catch (err) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen trong bảng.');
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // 10. MAIN ANIMATION LOOP
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      // 1. Smoothly interpolate Exploded View factor
+      state.explode += (state.targetExplode - state.explode) * Math.min(1, dt * 8);
+
+      Object.keys(assemblyGroups).forEach(key => {
+        const item = assemblyGroups[key];
+        item.group.position.copy(item.basePos).addScaledVector(item.explodeOffset, state.explode);
+
+        // Sub-part animations for Pre-filter Box (lid lifts up, G4 & carbon filters fan out)
+        if (key === 'prefilter_box' && item.subParts) {
+          item.subParts.lid.position.y = 1.30 + state.explode * 1.45;
+          item.subParts.g4_1.position.y = state.explode * 0.85;
+          item.subParts.g4_1.position.z = state.explode * 0.55;
+          item.subParts.g4_2.position.y = state.explode * 0.55;
+          item.subParts.g4_2.position.z = state.explode * 1.15;
+          item.subParts.carbon.position.y = state.explode * 0.25;
+          item.subParts.carbon.position.z = state.explode * 1.75;
+        }
+        if (key === 'esp32_ctrl' && item.cableMesh) {
+          item.cableMesh.visible = state.explode < 0.08;
+        }
+      });
+
+      // 2. Smoothly rotate Servo MG996R & Mixing Damper Blade
+      state.currentServoAngle += (state.targetServoAngle - state.currentServoAngle) * Math.min(1, dt * 9);
+      damperPivot.rotation.y = state.currentServoAngle;
+
+      // 3. Spin Xiaomi 4 Lite Centrifugal Impeller & Inline Duct Fan Turbine
+      xiaomiImpeller.rotation.y -= dt * 11.0;
+      const inlineSpeed = state.mode === 'fresh' ? 16.0 : state.mode === 'mix' ? 10.5 : 2.0;
+      inlineRotor.rotation.x += dt * inlineSpeed;
+
+      // 4. Update Airflow Particles along active paths
+      if (state.showAirflow) {
+        particles.forEach(p => {
+          let active = true;
+          let speedMult = 1.0;
+
+          if (p.streamType === 'fresh') {
+            if (state.mode === 'recirc') active = false;
+            if (state.mode === 'mix') speedMult = 0.75;
+          } else if (p.streamType === 'room') {
+            if (state.mode === 'fresh') active = false;
+            if (state.mode === 'mix') speedMult = 0.75;
+          }
+
+          p.mesh.visible = active;
+          if (!active) return;
+
+          p.t += dt * p.speed * speedMult;
+          if (p.t > 1) p.t -= 1;
+
+          const pt = p.curve.getPointAt(p.t);
+          p.mesh.position.set(
+            pt.x + p.jitterX * 0.55,
+            pt.y + p.jitterY * 0.55,
+            pt.z + p.jitterZ * 0.55
+          );
+          // Pulse particle scale smoothly at entry/exit
+          const edgeFade = Math.sin(p.t * Math.PI);
+          p.mesh.scale.setScalar(0.55 + edgeFade * 0.65);
+        });
+      }
+
+      // 5. Smooth Camera Preset Tweening
+      if (state.camAnimating) {
+        camera.position.lerp(state.targetCamPos, Math.min(1, dt * 5));
+        controls.target.lerp(state.targetCamLook, Math.min(1, dt * 5));
+        if (camera.position.distanceTo(state.targetCamPos) < 0.03) {
+          state.camAnimating = false;
+        }
+      }
+
+      controls.update();
+      updateDimensionLabels();
+      renderer.render(scene, camera);
+    }
+
+    // Handle Window Resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Start on Window Load
+    window.onload = function () {
+      animate();
+    };
+  </script>
+</body>
+</html>

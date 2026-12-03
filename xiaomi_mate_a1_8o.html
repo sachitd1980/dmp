@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAD 3D: 8 Option Lắp Đặt - Máy Cấp Khí Tươi Xiaomi MATE A1</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #eaf0f6;
+      font-family: 'Inter', sans-serif;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+    /* Custom CAD Range Slider */
+    input[type="range"].cad-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].cad-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].cad-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369a1;
+    }
+    /* Custom Thin Scrollbar */
+    .cad-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .cad-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .cad-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .cad-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* 3D Floating CAD Dimension Labels */
+    .dim-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #0284c7;
+      padding: 2px 7px;
+      border-radius: 5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      white-space: nowrap;
+      z-index: 6;
+      transition: opacity 0.15s ease;
+    }
+    .dim-label::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #0284c7;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .dim-label.warn {
+      border-color: #dc2626;
+      color: #991b1b;
+      background: rgba(254, 242, 242, 0.96);
+    }
+    .dim-label.warn::before {
+      background: #dc2626;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- 3D Viewport Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D Floating Dimension Callouts Layer -->
+  <div id="dim-labels-layer" class="fixed inset-0 pointer-events-none z-10 hidden"></div>
+
+  <!-- Top CAD Header Bar -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <!-- Brand & Model Info -->
+    <div class="pointer-events-auto flex items-center gap-3 bg-white/92 backdrop-blur-md border border-slate-200/90 rounded-xl px-3.5 py-2 shadow-sm">
+      <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-inner shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 tracking-tight">CAD 3D: 8 Option Lắp Đặt • Xiaomi MATE A1</h1>
+          <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+            330×175×505 mm • 200 m³/h • ÁP SUẤT DƯƠNG
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-500 hidden sm:block">Chọn từng phân loại Taobao/Tmall để mô phỏng kết cấu cửa/tường, lưu lượng thực tế & tư vấn mua hàng</p>
+      </div>
+    </div>
+
+    <!-- Top Right Action Buttons -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="btn-toggle-left" class="lg:hidden flex items-center gap-1.5 bg-white/92 backdrop-blur-md hover:bg-white text-slate-700 border border-slate-200/90 rounded-xl px-2.5 py-2 text-xs font-semibold shadow-sm transition">
+        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span>8 Option</span>
+      </button>
+
+      <button id="btn-toggle-right" class="xl:hidden flex items-center gap-1.5 bg-white/92 backdrop-blur-md hover:bg-white text-slate-700 border border-slate-200/90 rounded-xl px-2.5 py-2 text-xs font-semibold shadow-sm transition">
+        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Tư vấn</span>
+      </button>
+
+      <button id="btn-open-compare" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl px-3.5 py-2 text-xs font-semibold shadow-md transition">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span>Bảng so sánh 8 Option</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Sidebar: 8 Options Selector + Interactive Environment Simulators + CAD Controls -->
+  <aside id="left-sidebar" class="fixed top-16 bottom-16 left-3 w-80 max-w-[calc(100vw-1.5rem)] z-20 flex flex-col pointer-events-none transition-transform duration-300 translate-x-0">
+    <div class="pointer-events-auto flex-1 overflow-y-auto cad-scroll bg-white/92 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3.5">
+
+      <!-- 1. 8 Official Installation Options Selector -->
+      <div>
+        <div class="flex items-center justify-between px-1 mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1. Chọn 1 trong 8 Option lắp đặt</span>
+          <span class="font-mono text-[10px] font-semibold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">MATE A1</span>
+        </div>
+        <div id="options-list" class="space-y-1.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- 2. Context-Aware Interactive Field Simulator -->
+      <div id="field-sim-card" class="bg-sky-50/85 border border-sky-200/90 rounded-xl p-3">
+        <!-- Populated dynamically per option (e.g., Window Height Slider for Opt 1, AC Copper Pipe Conflict Toggle for Opt 4/5) -->
+      </div>
+
+      <!-- 3. Exploded View Control -->
+      <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <label for="explode-slider" class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            Bung chi tiết (Exploded View)
+          </label>
+          <span id="explode-value" class="font-mono text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">0%</span>
+        </div>
+        <input id="explode-slider" type="range" min="0" max="100" value="0" class="cad-slider" />
+        <div class="flex items-center justify-between gap-1.5 mt-2">
+          <button data-explode="0" class="explode-preset flex-1 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 hover:border-sky-400 text-slate-700 transition">Lắp kín (0%)</button>
+          <button data-explode="50" class="explode-preset flex-1 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 hover:border-sky-400 text-slate-700 transition">Tách vừa (50%)</button>
+          <button data-explode="100" class="explode-preset flex-1 py-1 text-[11px] font-semibold rounded-lg bg-white border border-slate-200 hover:border-sky-400 text-slate-700 transition">Bung hết (100%)</button>
+        </div>
+      </div>
+
+      <!-- 4. CAD Technical Toggles -->
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Hiển thị kỹ thuật</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="toggle-xray" class="cad-toggle flex items-center justify-between px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            <span>Xuyên thấu vỏ</span>
+            <span class="dot w-2 h-2 rounded-full bg-slate-300"></span>
+          </button>
+          <button id="toggle-wall" class="cad-toggle active flex items-center justify-between px-2.5 py-2 rounded-xl border border-sky-300 bg-sky-50 text-xs font-semibold text-sky-800 transition">
+            <span>Khung cửa/tường</span>
+            <span class="dot w-2 h-2 rounded-full bg-sky-500"></span>
+          </button>
+          <button id="toggle-dims" class="cad-toggle flex items-center justify-between px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            <span>Kích thước 3D</span>
+            <span class="dot w-2 h-2 rounded-full bg-slate-300"></span>
+          </button>
+          <button id="toggle-airflow" class="cad-toggle active flex items-center justify-between px-2.5 py-2 rounded-xl border border-sky-300 bg-sky-50 text-xs font-semibold text-sky-800 transition">
+            <span>Luồng khí</span>
+            <span class="dot w-2 h-2 rounded-full bg-sky-500"></span>
+          </button>
+        </div>
+
+        <!-- Airflow Particle Legend -->
+        <div class="mt-2 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[10px] font-medium text-slate-600 px-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block shrink-0"></span>
+            <span>Khí tươi thô (Ngoài trời)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-500 inline-block shrink-0"></span>
+            <span>Khí sạch HEPA H11</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Right Sidebar: Buying & Installation Advisor + Aerodynamic Telemetry + Part Inspector -->
+  <aside id="right-sidebar" class="fixed top-16 bottom-16 right-3 w-80 max-w-[calc(100vw-1.5rem)] z-20 flex flex-col pointer-events-none transition-transform duration-300 translate-x-0">
+    <div class="pointer-events-auto flex-1 overflow-y-auto cad-scroll bg-white/94 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3.5 shadow-lg flex flex-col gap-3.5">
+
+      <!-- Active Option Header & Suitability Badge -->
+      <div class="border-b border-slate-100 pb-2.5">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span id="adv-opt-code" class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 text-sky-800">OPTION 01</span>
+          <span id="adv-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Khuyên dùng</span>
+        </div>
+        <h2 id="adv-title" class="text-sm font-bold text-slate-900 leading-snug">Loại khe cửa sổ trượt bên trái và bên phải (105–145cm)</h2>
+        <p id="adv-target" class="text-[11px] text-slate-500 mt-0.5">Phù hợp: Cửa sổ lùa ngang 2 cánh, không cần khoan tường.</p>
+      </div>
+
+      <!-- Real-Time Aerodynamic Telemetry -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Hiệu suất khí động học thực tế</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="bg-white border border-slate-200/80 rounded-lg p-2">
+            <div class="text-[9px] text-slate-400 font-medium">Lưu lượng gió</div>
+            <div id="telem-flow" class="font-mono text-xs font-bold text-sky-700 mt-0.5">195 m³/h</div>
+            <div id="telem-pct" class="font-mono text-[9px] font-semibold text-emerald-600">98% công suất</div>
+          </div>
+          <div class="bg-white border border-slate-200/80 rounded-lg p-2">
+            <div class="text-[9px] text-slate-400 font-medium">Trở lực ống</div>
+            <div id="telem-pressure" class="font-mono text-xs font-bold text-slate-800 mt-0.5">~10 Pa</div>
+            <div id="telem-pressure-note" class="text-[9px] text-slate-500">Thoáng gió</div>
+          </div>
+          <div class="bg-white border border-slate-200/80 rounded-lg p-2">
+            <div class="text-[9px] text-slate-400 font-medium">Độ ồn ước tính</div>
+            <div id="telem-noise" class="font-mono text-xs font-bold text-slate-800 mt-0.5">26–34 dBA</div>
+            <div id="telem-noise-note" class="text-[9px] text-slate-500">Êm ban đêm</div>
+          </div>
+        </div>
+
+        <!-- Warning / Bottleneck Banner -->
+        <div id="adv-warning-box" class="mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-snug bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium">
+          Giữ nguyên tiết diện hút lớn nên máy đạt gần 100% lưu lượng 200 m³/h mà không bị rít gió.
+        </div>
+      </div>
+
+      <!-- Practical Buying & Installation Advice -->
+      <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3">
+        <div class="text-xs font-bold text-amber-950 mb-1.5 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+          Tư vấn mua hàng & lưu ý thi công
+        </div>
+        <ul id="adv-tips-list" class="space-y-1.5 text-[11px] text-slate-700 leading-relaxed list-disc pl-4">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <!-- Complete Kit Parts List (Clickable to inspect 3D part) -->
+      <div>
+        <div class="flex items-center justify-between px-1 mb-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Phụ kiện đi kèm bộ (Nhấp xem 3D)</span>
+        </div>
+        <div id="kit-parts-list" class="space-y-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Selected 3D Part Detail Inspector Card (Appears when clicking any 3D part or kit item) -->
+      <div id="part-detail-card" class="hidden bg-slate-900 text-white rounded-xl p-3 shadow-md">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-700 pb-2">
+          <div>
+            <span class="text-[9px] font-mono uppercase tracking-wider text-sky-400">CHI TIẾT ĐANG CHỌN</span>
+            <h3 id="sel-part-name" class="text-xs font-bold text-white mt-0.5">Tên bộ phận</h3>
+          </div>
+          <button id="btn-clear-part" class="text-slate-400 hover:text-white p-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="mt-2 space-y-1.5 text-[11px]">
+          <div>
+            <span class="text-slate-400">Kích thước: </span>
+            <span id="sel-part-dims" class="font-mono font-semibold text-sky-300">270 × 360 mm</span>
+          </div>
+          <p id="sel-part-note" class="text-slate-300 leading-relaxed">Ghi chú kỹ thuật chi tiết.</p>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Bottom Camera Presets Bar -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.5rem)]">
+    <div class="flex items-center gap-1 bg-white/92 backdrop-blur-md border border-slate-200/90 rounded-2xl p-1.5 shadow-lg overflow-x-auto cad-scroll">
+      <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2">Góc nhìn:</span>
+      <button data-cam="overview" class="cam-btn active px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition whitespace-nowrap">Toàn cảnh (3/4)</button>
+      <button data-cam="exterior" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">Mặt ngoài trời</button>
+      <button data-cam="interior" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">Mặt trong phòng</button>
+      <button data-cam="joint" class="cam-btn px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition whitespace-nowrap">Cận cảnh đầu nối</button>
+    </div>
+  </nav>
+
+  <!-- Full 8-Option Comparison Matrix Modal -->
+  <div id="compare-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Bảng Đối Chiếu Kỹ Thuật 8 Option Lắp Đặt — Xiaomi MATE A1 (200 m³/h)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Nhấp vào bất kỳ dòng nào để chuyển mô hình 3D sang đúng Option đó</p>
+        </div>
+        <button id="btn-close-compare" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto cad-scroll">
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-semibold">
+                <th class="py-2.5 px-3">Option</th>
+                <th class="py-2.5 px-3">Tên phân loại trên Taobao / Tmall</th>
+                <th class="py-2.5 px-3">Kết cấu cửa / tường</th>
+                <th class="py-2.5 px-3 font-mono">Lưu lượng thực</th>
+                <th class="py-2.5 px-3">Đánh giá & Khuyến nghị</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody" class="divide-y divide-slate-200 text-slate-700">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-5 py-3 border-t border-slate-200 bg-slate-50 text-xs text-slate-500">
+        <span>Lưu ý mua hàng: Chọn bản <strong>Mijia (米家版 - 200 m³/h)</strong> để điều khiển qua App Mi Home và mua kèm 1–2 cặp lõi HEPA H11 dự phòng.</span>
+        <button id="btn-close-compare-2" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 3D CAD INTERACTIVE VIEWER: XIAOMI MATE A1 (330x175x505mm) — ALL 8 OPTIONS
+     * Scale: 1 Three.js World Unit = 100 mm (1 mm = 0.01 units)
+     * Architectural Divider Plane: X = 0 (Outdoor = -X, Indoor Room = +X)
+     * ============================================================================
+     */
+
+    // 1. COMPLETE ENGINEERING DATA FOR ALL 8 TAOBAO/TMALL OPTIONS
+    const OPTIONS_DATA = [
+      {
+        id: 1,
+        code: 'OPTION 01',
+        shortName: '1. Cửa sổ trượt ngang (105–145cm)',
+        fullName: 'Loại khe cửa sổ trượt bên trái và bên phải (105–145cm)',
+        badgeText: 'Khuyến nghị (Không khoan)',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        pillClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        target: 'Cửa sổ lùa ngang 2 cánh (trượt trái/phải) có chiều cao lọt lòng khung 105–145 cm.',
+        flowText: '195 m³/h',
+        flowPct: '98% công suất',
+        pressureText: '~10 Pa',
+        pressureNote: 'Thoáng gió',
+        noiseText: '26–34 dBA',
+        noiseNote: 'Êm ban đêm',
+        warningType: 'good',
+        warningText: 'Giữ nguyên tiết diện hút lớn (190×70mm → Ø150mm) nên máy đạt gần 100% lưu lượng 200 m³/h mà không bị rít gió.',
+        tips: [
+          'Đo chính xác chiều cao lọt lòng ray cửa sổ lùa: khớp chuẩn từ 105 cm đến 145 cm nhờ 2 tấm nhựa lồng trượt (mỗi tấm cao 75 cm, rộng 17 cm).',
+          'Yêu cầu gờ ray cửa sổ rộng tối thiểu 2 cm để kẹp cố định tấm nhựa.',
+          'Dán kỹ cuộn gioăng xốp (硬板密封条) đi kèm vào khe hở giữa 2 cánh kính lùa để chống lọt tiếng ồn xe cộ và mất nhiệt điều hòa.'
+        ],
+        kitParts: [
+          { partKey: 'mate_unit', name: 'Thân máy Xiaomi MATE A1 (Bản Mi Home)', dims: '330 × 175 × 505 mm', note: 'Đặt trong phòng, hút khí tươi từ mặt sau qua lõi HEPA H11 và thổi khí sạch áp suất dương lên đỉnh máy.' },
+          { partKey: 'hepa_filter', name: 'Lõi lọc HEPA H11 trở lực thấp', dims: '240 × 310 × 45 mm', note: 'Lọc bụi mịn PM2.5, tuổi thọ 4–6 tháng khi chạy 24/24. Nên mua thêm 1–2 cặp dự phòng khi đặt hàng.' },
+          { partKey: 'rear_plate', name: 'Mặt bích sau máy (后盖板)', dims: '270 × 360 mm | Cổ Ø150 mm', note: 'Gài khớp vào mặt lưng máy MATE A1 để nối ống dẫn gió mềm Ø150 mm.' },
+          { partKey: 'flex_duct', name: 'Ống dẫn gió mềm (导风管)', dims: 'Đường kính Ø150 mm | Dài 1500 mm', note: 'Có thể cắt ngắn bớt cho gọn để giảm trở lực đường ống.' },
+          { partKey: 'opt1_panels', name: '2 tấm nhựa cứng lồng trượt (子母板)', dims: '170 × 750 × 20 mm (×2 tấm)', note: 'Kéo trượt chỉnh chiều cao 105–145 cm, khóa cố định bằng bộ ốc vít + gioăng xốp đi kèm.' },
+          { partKey: 'opt1_adapter', name: 'Đầu hút mỏ dẹt (扁嘴取风头) & Chớp mưa', dims: 'Oval 190 × 70 mm → Cổ Ø150 mm', note: 'Gắn đầu mỏ dẹt vào lỗ oval trên tấm nhựa, mặt ngoài ốp lá chớp chắn mưa 70 × 190 mm.' }
+        ]
+      },
+      {
+        id: 2,
+        code: 'OPTION 02',
+        shortName: '2. Cửa sổ mở quay/hất (Chu vi 3m)',
+        fullName: 'Cửa sổ trượt bên trong và bên ngoài có khe hở (Chu vi 3m)',
+        badgeText: 'Cửa mở quay vừa',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        pillClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        target: 'Cửa sổ mở hất ra ngoài hoặc mở quay vào trong cỡ vừa (tổng chu vi khe mở ≤ 3 m).',
+        flowText: '192 m³/h',
+        flowPct: '96% công suất',
+        pressureText: '~11 Pa',
+        pressureNote: 'Thoáng gió',
+        noiseText: '28–37 dBA',
+        noiseNote: 'Cách âm vừa',
+        warningType: 'info',
+        warningText: 'Không cần khoan tường và lắp được cho cửa mở hất/mở quay, nhưng vải bạt mỏng cách âm kém hơn tấm nhựa cứng Option 1.',
+        tips: [
+          'Cách đo chu vi cửa: Mở cánh cửa ra góc mong muốn, đo tổng chiều dài 3 cạnh khe hở (Cạnh trên + Cạnh đứng + Cạnh dưới). Nếu ≤ 300 cm thì chọn bản 3m này.',
+          'Lau sạch bụi và dầu mỡ trên khung nhôm/nhựa trước khi dán băng dính gai (魔术贴) để keo bám chắc dưới nắng.',
+          'Nếu phòng bật máy lạnh thường xuyên, nên đóng bớt khe cửa mở vừa đủ cho cổ ống Ø150 mm để hạn chế thất thoát nhiệt qua vải.'
+        ],
+        kitParts: [
+          { partKey: 'mate_unit', name: 'Thân máy Xiaomi MATE A1', dims: '330 × 175 × 505 mm', note: 'Tạo áp suất dương nhẹ đẩy khí cũ giàu CO2 thoát qua khe chân cửa.' },
+          { partKey: 'rear_plate', name: 'Mặt bích sau máy & Ống Ø150 mm', dims: '270 × 360 mm | Ống Ø150 × 1500 mm', note: 'Kết nối mặt lưng máy với cổ lưới trên tấm vải bạt.' },
+          { partKey: 'opt2_cloth', name: 'Tấm vải bạt chống thấm có khóa kéo (软布)', dims: 'Chu vi viền dán tối đa 3.0 m (300 cm)', note: 'Dán cố định lên khung cửa và cánh cửa bằng cuộn băng dính gai Velcro (魔术贴).' },
+          { partKey: 'opt2_screen', name: 'Cổ nối lưới chắn côn trùng (防虫网)', dims: 'Đường kính Ø150 mm', note: 'Kẹp khóa kéo bao quanh cổ lưới Ø150 mm, ngăn muỗi và côn trùng bay vào ống.' }
+        ]
+      },
+      {
+        id: 3,
+        code: 'OPTION 03',
+        shortName: '3. Cửa sổ mở quay/hất (Chu vi 4m)',
+        fullName: 'Cửa sổ trượt bên trong và bên ngoài có khe hở (Chu vi 4m)',
+        badgeText: 'Cửa mở quay lớn',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        pillClass: 'bg-sky-50 text-sky-700 border-sky-200',
+        target: 'Cửa sổ mở quay cánh cao hoặc cửa thông ban công (tổng chu vi khe mở từ 3 m đến 4 m).',
+        flowText: '192 m³/h',
+        flowPct: '96% công suất',
+        pressureText: '~11 Pa',
+        pressureNote: 'Thoáng gió',
+        noiseText: '29–38 dBA',
+        noiseNote: 'Cách âm vừa',
+        warningType: 'info',
+        warningText: 'Bản mở rộng của Option 2 với dải vải bạt dài 4m cho các khung cửa cao tới 1.8–2.0 m.',
+        tips: [
+          'Chỉ chọn bản 4m khi tổng 3 cạnh khe mở của cửa lớn hơn 300 cm (ví dụ cửa cao 1.6m × rộng 0.8m → 1.6 + 0.8 + 0.8 = 3.2m).',
+          'Khi không dùng máy hoặc gặp mưa bão lớn, bạn có thể kéo mở khóa kéo để đóng khít cánh cửa sổ lại bình thường mà không cần bóc băng dính.'
+        ],
+        kitParts: [
+          { partKey: 'mate_unit', name: 'Thân máy Xiaomi MATE A1', dims: '330 × 175 × 505 mm', note: 'Cấp khí tươi 200 m³/h liên tục cho phòng rộng tới 50 m².' },
+          { partKey: 'rear_plate', name: 'Mặt bích sau máy & Ống Ø150 mm', dims: '270 × 360 mm | Ống Ø150 × 1500 mm', note: 'Kết nối kín khí từ sau máy tới cổ lưới trên bạt.' },
+          { partKey: 'opt3_cloth', name: 'Tấm vải bạt chống thấm cỡ lớn (软布 4m)', dims: 'Chu vi viền dán tối đa 4.0 m (400 cm)', note: 'Đi kèm cuộn băng dính gai Velcro bản rộng dán quanh khung cửa lớn.' },
+          { partKey: 'opt3_screen', name: 'Cổ nối lưới chắn côn trùng (防虫网)', dims: 'Đường kính Ø150 mm', note: 'Lưới mắt nhỏ chắn côn trùng, dễ tháo vệ sinh.' }
+        ]
+      },
+      {
+        id: 4,
+        code: 'OPTION 04',
+        shortName: '4. Lỗ điều hòa (Lỗ trống Ø50mm)',
+        fullName: 'Lỗ hút gió điều hòa không khí (Lỗ lắp 50mm)',
+        badgeText: 'Bóp gió 60% • Cẩn trọng',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        pillClass: 'bg-rose-50 text-rose-700 border-rose-200',
+        target: 'Tận dụng lỗ chờ ống đồng máy lạnh ĐANG ĐỂ TRỐNG có đường kính Ø50–55 mm.',
+        flowText: '80 m³/h',
+        flowPct: '40% công suất',
+        pressureText: '~68 Pa',
+        pressureNote: 'Thắt cổ chai!',
+        noiseText: '38–46 dBA',
+        noiseNote: 'Có tiếng rít gió',
+        warningType: 'danger',
+        warningText: 'CẢNH BÁO: Tiết diện ống Ø50mm chỉ bằng 1/9 ống chuẩn Ø150mm, làm giảm 60% lưu lượng gió và KHÔNG THỂ nhét chung nếu lỗ đã có sẵn ống đồng điều hòa!',
+        tips: [
+          'Chỉ mua Option này nếu tường nhà bạn có lỗ chờ điều hòa Ø50–55 mm đang bỏ trống hoàn toàn (chưa luồn ống đồng).',
+          'Nếu lỗ đã có bó ống đồng + ống nước ngưng (chiếm 40–50 mm), ống nhựa cứng Ø50 mm của bộ này sẽ không thể đút vừa.',
+          'Đầu ống Ø50 mm cắt vát 45° dài 42 cm phải đặt quay mặt vát xuống dưới khi thò ra ngoài tường để chống mưa tạt.'
+        ],
+        kitParts: [
+          { partKey: 'mate_unit', name: 'Thân máy Xiaomi MATE A1', dims: '330 × 175 × 505 mm', note: 'Quạt ly tâm sẽ chạy ở cột áp cao hơn do tiết diện đầu vào bị thu nhỏ.' },
+          { partKey: 'rear_plate', name: 'Mặt bích sau máy & Ống Ø150 mm', dims: '270 × 360 mm | Ống Ø150 × 1500 mm', note: 'Nối từ sau máy tới côn thu Ø150→Ø50 mm.' },
+          { partKey: 'opt4_reducer', name: 'Côn thu bậc thang (变径头 Ø150→Ø50)', dims: 'Đầu lớn Ø150 mm → Đầu nhỏ Ø50 mm', note: 'Ép luồng gió từ ống Ø150 mm vào ống xuyên tường Ø50 mm.' },
+          { partKey: 'opt4_pipe', name: 'Ống nhựa cứng xuyên tường (管子 Ø50)', dims: 'Đường kính Ø50 mm × Dài 420 mm', note: 'Đầu ngoài cắt vát chéo 45° chống mưa; cần trét keo bọt PU quanh lỗ tường.' }
+        ]
+      },
+      {
+        id: 5,
+        code: 'OPTION 05',
+        shortName: '5. Lỗ điều hòa (Lỗ trống Ø65mm)',
+        fullName: 'Lỗ hút gió điều hòa không khí (Lỗ tương thích 65mm)',
+        badgeText: 'Bóp gió 48% • Lỗ trống',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        pillClass: 'bg-amber-50 text-amber-700 border-amber-200',
+        target: 'Tận dụng lỗ chờ điều hòa ĐANG ĐỂ TRỐNG cỡ chuẩn Ø65–70 mm.',
+        flowText: '105 m³/h',
+        flowPct: '52% công suất',
+        pressureText: '~48 Pa',
+        pressureNote: 'Hạn chế gió',
+        noiseText: '35–43 dBA',
+        noiseNote: 'Hơi ồn mức cao',
+        warningType: 'warn',
+        warningText: 'Thoáng hơn bản 50mm khoảng 30%, đủ dùng cho phòng ngủ nhỏ 1–2 người nhưng vẫn không nhét chung được với ống đồng máy lạnh có sẵn.',
+        tips: [
+          'Nếu buộc phải đi qua lỗ chờ điều hòa trống mà không được khoan tường, hãy ưu tiên chọn bản 65mm này thay vì bản 50mm.',
+          'Đo đường kính lòng lỗ chờ trên tường: phải đạt tối thiểu 66–68 mm mới đút lọt ống cứng Ø65 mm.'
+        ],
+        kitParts: [
+          { partKey: 'mate_unit', name: 'Thân máy Xiaomi MATE A1', dims: '330 × 175 × 505 mm', note: 'Đặt sát vị trí lỗ chờ điều hòa để đoạn ống mềm Ø150 mm ngắn nhất.' },
+          { partKey: 'rear_plate', name: 'Mặt bích sau máy & Ống Ø150 mm', dims: '270 × 360 mm | Ống Ø150 × 1500 mm', note: 'Kèm lưới chắn côn trùng Ø150 mm gắn tại cổ côn thu.' },
+          { partKey: 'opt5_reducer', name: 'Côn thu bậc thang (变径头 Ø150→Ø65)', dims: 'Đầu lớn Ø150 mm → Đầu nhỏ Ø65 mm', note: 'Chuyển tiếp từ ống mềm Ø150 mm sang ống xuyên tường Ø65 mm.' },
+          { partKey: 'opt5_pipe', name: 'Ống nhựa cứng xuyên tường (管子 Ø65)', dims: 'Đường kính Ø65 mm × Dài 420 mm', note: 'Đầu ngoài cắt vát 45° hướng xuống dưới ngăn nước mưa.' }
+        ]
+      },
+      {
+        id: 6,
+        code: 'OPTION 06',
+        shortName: '6. Khoét kính đơn (Lỗ Ø150mm)',
+        fullName: 'Loại cửa hút khí bằng kính một lớp có lỗ (Lỗ 150mm)',
+        badgeText: 'Mạnh nhất (200 m³/h)',
+        badgeClass: 'bg-cyan-100 text-cyan-800',
+        pillClass: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        target: 'Vách kính cố định hoặc ô kính trên cửa sổ làm bằng KÍNH THƯỜNG (kính đơn chưa tôi cường lực).',
+        flowText: '200 m³/h',
+        flowPct: '100% công suất',
+        pressureText: '~6 Pa',
+        pressureNote: 'Cực thoáng',
+        noiseText: '24–31 dBA',
+        noiseNote: 'Êm nhất',
+        warningType: 'warn',
+        warningText: 'QUAN TRỌNG: Chỉ khoét lỗ Ø150mm được trên kính thường (kính nổi/kính dán). Kính cường lực (Tempered Glass) sẽ nổ vỡ vụn ngay khi chạm mũi khoan!',
+        tips: [
+          'Nhờ thợ nhôm kính đến khoét lỗ tròn Ø150 mm bằng mũi khoan kim cương tại góc trên của ô kính cố định.',
+          'Giữ nguyên tiết diện Ø150 mm từ ngoài trời thẳng vào máy nên đạt 100% lưu lượng 200 m³/h và êm ái nhất trong 8 option.',
+          'Bắn keo Silicone trung tính quanh viền mặt bích kính và chụp chớp chắn mưa ngoài trời (190 × 70 mm).'
+        ],
+        kitParts: [
+          { partKey: 'mate_unit', name: 'Thân máy Xiaomi MATE A1', dims: '330 × 175 × 505 mm', note: 'Đạt tối đa 200 m³/h ngay ở cấp độ quạt tiêu chuẩn.' },
+          { partKey: 'rear_plate', name: 'Mặt bích sau máy & Ống Ø150 mm', dims: '270 × 360 mm | Ống Ø150 × 1500 mm', note: 'Nối trực tiếp giữa mặt lưng máy và mặt bích kẹp kính.' },
+          { partKey: 'opt6_flange', name: 'Mặt bích kẹp kính & Chụp chớp mưa (防雨栏)', dims: 'Lỗ kính Ø150 mm | Chớp ngoài 190 × 70 mm', note: 'Ốp chặt 2 mặt tấm kính, bên ngoài có nan chớp hướng xuống chống mưa tạt.' }
+        ]
+      },
+      {
+        id: 7,
+        code: 'OPTION 07',
+        shortName: '7. Khoan xuyên tường (Lỗ Ø125mm)',
+        fullName: 'Cửa hút gió gắn tường (Tương thích với lỗ 125mm)',
+        badgeText: 'Tốt nhất (Khoan tường)',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        pillClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        target: 'Nhà riêng hoặc căn hộ được phép khoan 1 lỗ rút lõi Ø125 mm xuyên tường gạch/bê tông.',
+        flowText: '180 m³/h',
+        flowPct: '90% công suất',
+        pressureText: '~16 Pa',
+        pressureNote: 'Rất thoáng',
+        noiseText: '25–32 dBA',
+        noiseNote: 'Cách âm tốt',
+        warningType: 'good',
+        warningText: 'Phương án bền vững và thẩm mỹ nhất: có sẵn ống bọc xốp bảo ôn chống ẩm tường, cách âm tốt và không làm vướng việc đóng mở cửa sổ.',
+        tips: [
+          'Thuê thợ khoan rút lõi bê tông mũi Ø125 mm, đặt ống nghiêng dốc 3° hướng ra ngoài trời để nước mưa/ngưng tụ tự thoát ra ngoài.',
+          'Ống xuyên tường dài 45.5 cm (lòng trong Ø110 mm, bọc ngoài lớp xốp đen bảo ôn thành Ø120 mm) có thể cắt bớt cho bằng độ dày tường nhà bạn.',
+          'Bơm keo bọt PU nở quanh khe hở giữa lớp xốp đen và lỗ tường gạch để cố định chắc chắn và chống thấm.'
+        ],
+        kitParts: [
+          { partKey: 'mate_unit', name: 'Thân máy Xiaomi MATE A1', dims: '330 × 175 × 505 mm', note: 'Có thể treo tường hoặc đặt sàn ngay sát lỗ khoan Ø125 mm.' },
+          { partKey: 'rear_plate', name: 'Mặt bích sau máy & Ống Ø150 mm', dims: '270 × 360 mm | Ống Ø150 × 1500 mm', note: 'Kèm lưới chắn côn trùng Ø150 mm lắp tại cổ côn.' },
+          { partKey: 'opt7_reducer', name: 'Côn chuyển đổi mặt tường (变径头)', dims: 'Viền ngoài 160 mm | Cổ Ø150 → Ø110 mm', note: 'Ốp thẩm mỹ che miệng lỗ khoan bên trong phòng.' },
+          { partKey: 'opt7_pipe', name: 'Ống xuyên tường bọc xốp bảo ôn + Chụp mưa (穿墙管)', dims: 'Lòng Ø110 mm | Phủ xốp Ø120 mm | Dài 455 mm', note: 'Tích hợp sẵn chụp chắn mưa 120 mm ở đầu ngoài trời và lớp xốp đen chống đọng sương tường.' }
+        ]
+      },
+      {
+        id: 8,
+        code: 'OPTION 08',
+        shortName: '8. Kẹp khe cửa (Khe trên 3cm)',
+        fullName: 'Loại thông gió khe cửa (Phù hợp khe cửa trên 3cm)',
+        badgeText: 'Giải pháp tình thế',
+        badgeClass: 'bg-slate-200 text-slate-800',
+        pillClass: 'bg-slate-100 text-slate-700 border-slate-300',
+        target: 'Cửa lùa ban công để hé khe hở rộng 3–5 cm hoặc ô chớp thông gió cố định trên cửa.',
+        flowText: '178 m³/h',
+        flowPct: '89% công suất',
+        pressureText: '~18 Pa',
+        pressureNote: 'Thoáng gió',
+        noiseText: '29–38 dBA',
+        noiseNote: 'Cần chèn xốp kín',
+        warningType: 'warn',
+        warningText: 'Đầu mỏ vịt dày 5 cm (cổ vào 3–5 cm, rộng 47 cm) không nhét vừa khe chân cửa thông thường (1 cm). Bạn phải để hé cửa lùa ban công rộng 4 cm và tự chèn xốp phần khe hở phía trên.',
+        tips: [
+          'Chỉ phù hợp khi bạn có cửa lùa thông ra ban công có mái che và chấp nhận để hé cánh cửa rộng ~4 cm.',
+          'Mua thêm thanh xốp chèn khe cửa hoặc tấm Formex cắt dải rộng 4 cm để bịt kín phần khe hở phía trên đầu mỏ vịt (47 cm), tránh thoát hơi lạnh điều hòa.'
+        ],
+        kitParts: [
+          { partKey: 'mate_unit', name: 'Thân máy Xiaomi MATE A1', dims: '330 × 175 × 505 mm', note: 'Đặt cạnh khe cửa ban công để dẫn ống ngắn nhất.' },
+          { partKey: 'rear_plate', name: 'Mặt bích sau máy & Ống Ø150 mm', dims: '270 × 360 mm | Ống Ø150 × 1500 mm', note: 'Nối qua vòng chuyển đổi Ø150→Ø160 mm.' },
+          { partKey: 'opt8_nozzle', name: 'Đầu hút mỏ vịt bản rộng (门缝头) & Vòng nối', dims: 'Miệng dẹt 470 × 50 mm → Cổ Ø160 mm', note: 'Kẹp vào khe cửa hé rộng ≥ 3 cm, nối ống qua vòng đệm Ø150 mm (圆环).' }
+        ]
+      }
+    ];
+
+    // 2. GLOBAL APPLICATION STATE
+    const state = {
+      activeOptionId: 1,
+      explode: 0,
+      targetExplode: 0,
+      xray: false,
+      showArch: true,
+      showDims: false,
+      showAirflow: true,
+      windowHeightCm: 125,        // Option 1 interactive slider (95..160 cm)
+      showExistingACPipes: false, // Option 4/5 interactive conflict simulator
+      selectedPartKey: null,
+      camAnimating: false,
+      targetCamPos: new THREE.Vector3(3.4, 5.2, 9.6),
+      targetCamLook: new THREE.Vector3(0.8, 3.0, 0),
+    };
+
+    // 3. PROCEDURAL CANVAS TEXTURES
+    function createMateOLEDTexture(flowM3H = 195, pm25 = 6) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(6, 6, 244, 244);
+
+      ctx.beginPath();
+      ctx.arc(128, 118, 78, Math.PI * 0.8, Math.PI * 2.2);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 58px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(pm25).padStart(2, '0'), 128, 112);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 15px Inter, sans-serif';
+      ctx.fillText('PM2.5 µg/m³', 128, 152);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 16px JetBrains Mono, monospace';
+      ctx.fillText(`Mijia • ${flowM3H} m³/h`, 128, 214);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createMateBrandTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 256, 64);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 28px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('MATE', 128, 32);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createHepaPleatTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 256, 256);
+
+      const pleats = 36;
+      const w = 256 / pleats;
+      for (let i = 0; i < pleats; i++) {
+        const grad = ctx.createLinearGradient(i * w, 0, (i + 1) * w, 0);
+        grad.addColorStop(0, '#94a3b8');
+        grad.addColorStop(0.5, '#ffffff');
+        grad.addColorStop(1, '#64748b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(i * w, 0, w, 256);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createBrickWallTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.42)';
+      ctx.lineWidth = 2;
+      const rows = 8;
+      const rowH = 256 / rows;
+      for (let r = 0; r < rows; r++) {
+        const y = r * rowH;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(256, y);
+        ctx.stroke();
+
+        const offset = (r % 2) * 32;
+        for (let x = offset; x < 256; x += 64) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + rowH);
+          ctx.stroke();
+        }
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 3);
+      return tex;
+    }
+
+    function createClothWeaveTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 128; i += 6) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 128); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(128, i); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 4);
+      return tex;
+    }
+
+    // Helper: Rounded Box Geometry for Xiaomi MATE A1 Main Housing
+    function createRoundedBoxGeometry(width, height, depth, radius) {
+      const shape = new THREE.Shape();
+      const hw = width / 2 - radius;
+      const hd = depth / 2 - radius;
+
+      shape.moveTo(-hw, -depth / 2);
+      shape.lineTo(hw, -depth / 2);
+      shape.absarc(hw, -hd, radius, -Math.PI / 2, 0, false);
+      shape.lineTo(width / 2, hd);
+      shape.absarc(hw, hd, radius, 0, Math.PI / 2, false);
+      shape.lineTo(-hw, depth / 2);
+      shape.absarc(-hw, hd, radius, Math.PI / 2, Math.PI, false);
+      shape.lineTo(-width / 2, -hd);
+      shape.absarc(-hw, -hd, radius, Math.PI, Math.PI * 1.5, false);
+
+      const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: height,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: 0.015,
+        bevelThickness: 0.015,
+      });
+      geom.rotateX(Math.PI / 2);
+      geom.center();
+      return geom;
+    }
+
+    // 4. THREE.JS SCENE, CAMERA & STUDIO LIGHTING
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#eaf0f6');
+    scene.fog = new THREE.FogExp2('#eaf0f6', 0.016);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.copy(state.targetCamPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.copy(state.targetCamLook);
+    controls.minDistance = 2.2;
+    controls.maxDistance = 26.0;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    controls.addEventListener('start', () => {
+      state.camAnimating = false;
+    });
+
+    // Studio Lighting
+    const hemiLight = new THREE.HemisphereLight('#ffffff', '#cbd5e1', 0.90);
+    hemiLight.position.set(0, 18, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight('#ffffff', 0.92);
+    dirLight.position.set(9, 16, 11);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 36;
+    const d = 10;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight('#bae6fd', 0.45);
+    fillLight.position.set(-12, 7, -9);
+    scene.add(fillLight);
+
+    // Architectural Floor: Outdoor (-X) vs Indoor Room (+X)
+    const gridHelper = new THREE.GridHelper(26, 52, '#94a3b8', '#cbd5e1');
+    gridHelper.position.y = 0.002;
+    scene.add(gridHelper);
+
+    const floorPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.ShadowMaterial({ opacity: 0.14 })
+    );
+    floorPlane.rotation.x = -Math.PI / 2;
+    floorPlane.receiveShadow = true;
+    scene.add(floorPlane);
+
+    const indoorFloorPad = new THREE.Mesh(
+      new THREE.BoxGeometry(7.5, 0.04, 8.0),
+      new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.85 })
+    );
+    indoorFloorPad.position.set(3.75, 0.02, 0);
+    indoorFloorPad.receiveShadow = true;
+    scene.add(indoorFloorPad);
+
+    // 5. SHARED MATERIALS & SELECTION REGISTRY
+    const xrayMaterials = [];
+    const selectableMeshes = [];
+    const explodableItems = [];
+
+    function registerSelectable(mesh, partKey, isShell = false) {
+      mesh.userData.partKey = partKey;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      selectableMeshes.push(mesh);
+      if (isShell && mesh.material) {
+        mesh.material.userData = mesh.material.userData || {};
+        mesh.material.userData.origOpacity = mesh.material.opacity !== undefined ? mesh.material.opacity : 1.0;
+        mesh.material.userData.origTransparent = !!mesh.material.transparent;
+        xrayMaterials.push(mesh.material);
+      }
+      return mesh;
+    }
+
+    function addEdgeLines(mesh, color = '#94a3b8', opacity = 0.45) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry, 26);
+      const line = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+      );
+      mesh.add(line);
+    }
+
+    const matWhiteABS = () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.30, metalness: 0.04 });
+    const matPVCGray = () => new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.40, metalness: 0.12 });
+    const matAlumFrame = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.35, metalness: 0.65 });
+    const matGlassPane = () => new THREE.MeshPhysicalMaterial({
+      color: '#bae6fd',
+      transparent: true,
+      opacity: 0.34,
+      roughness: 0.08,
+      metalness: 0.05,
+      depthWrite: false,
+    });
+    const matWallBrick = () => new THREE.MeshPhysicalMaterial({
+      color: '#cbd5e1',
+      map: createBrickWallTexture(),
+      transparent: true,
+      opacity: 0.52,
+      roughness: 0.72,
+      depthWrite: false,
+    });
+
+    // 6. CORE MACHINE ASSEMBLY: XIAOMI MATE A1 (330 x 175 x 505 mm)
+    const mateRootGroup = new THREE.Group();
+    mateRootGroup.position.set(3.35, 0.04, 0);
+    scene.add(mateRootGroup);
+
+    // 6A. Main Housing Group
+    const mateHousingGroup = new THREE.Group();
+    mateRootGroup.add(mateHousingGroup);
+    explodableItems.push({
+      obj: mateHousingGroup,
+      basePos: new THREE.Vector3(0, 0, 0),
+      explodeOffset: new THREE.Vector3(2.40, 0, 0),
+    });
+
+    const mateShell = registerSelectable(
+      new THREE.Mesh(createRoundedBoxGeometry(1.75, 5.05, 3.30, 0.16), matWhiteABS()),
+      'mate_unit',
+      true
+    );
+    mateShell.position.set(0, 2.525, 0);
+    addEdgeLines(mateShell, '#cbd5e1', 0.55);
+    mateHousingGroup.add(mateShell);
+
+    // Top Linear Louvered Clean Air Outlet Grille (+Y = 5.05)
+    const topOutletRecess = registerSelectable(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(1.38, 0.04, 2.92),
+        new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.4 })
+      ),
+      'mate_unit'
+    );
+    topOutletRecess.position.set(0, 5.06, 0);
+    mateHousingGroup.add(topOutletRecess);
+
+    for (let i = -5; i <= 5; i++) {
+      const slat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.03, 0.04, 2.86),
+        new THREE.MeshStandardMaterial({ color: '#94a3b8' })
+      );
+      slat.position.set(i * 0.12, 5.085, 0);
+      mateHousingGroup.add(slat);
+    }
+
+    // Front MATE Logo & Black Square OLED PM2.5 Display (+X = +0.88)
+    const brandPlate = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 0.24),
+      new THREE.MeshBasicMaterial({ map: createMateBrandTexture(), transparent: true })
+    );
+    brandPlate.rotation.y = Math.PI / 2;
+    brandPlate.position.set(0.892, 4.15, 0);
+    mateHousingGroup.add(brandPlate);
+
+    const oledScreenMat = new THREE.MeshBasicMaterial({ map: createMateOLEDTexture(195, 6) });
+    const oledSquare = registerSelectable(
+      new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.68, 0.68), oledScreenMat),
+      'mate_unit'
+    );
+    oledSquare.position.set(0.888, 2.75, 0);
+    addEdgeLines(oledSquare, '#334155', 0.8);
+    mateHousingGroup.add(oledSquare);
+
+    // Internal Centrifugal Blower Wheel (Visible in X-Ray mode)
+    const mateBlowerWheel = new THREE.Group();
+    mateBlowerWheel.position.set(0.10, 4.10, 0);
+    const blowerHub = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.45, 0.45, 1.45, 24),
+      new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.4 })
+    );
+    blowerHub.rotation.x = Math.PI / 2;
+    mateBlowerWheel.add(blowerHub);
+    for (let b = 0; b < 12; b++) {
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.03, 1.40),
+        new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.3 })
+      );
+      const ang = (b / 12) * Math.PI * 2;
+      blade.position.set(Math.cos(ang) * 0.56, Math.sin(ang) * 0.56, 0);
+      blade.rotation.z = ang + 0.4;
+      mateBlowerWheel.add(blade);
+    }
+    mateHousingGroup.add(mateBlowerWheel);
+
+    // 6B. Internal HEPA H11 Filter Cartridge (240 x 310 x 45 mm)
+    const hepaFilterGroup = new THREE.Group();
+    hepaFilterGroup.position.set(-0.35, 2.25, 0);
+    mateRootGroup.add(hepaFilterGroup);
+    explodableItems.push({
+      obj: hepaFilterGroup,
+      basePos: new THREE.Vector3(-0.35, 2.25, 0),
+      explodeOffset: new THREE.Vector3(1.15, 0, 0),
+    });
+
+    const hepaMesh = registerSelectable(
+      new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 3.10, 2.40),
+        new THREE.MeshStandardMaterial({ map: createHepaPleatTexture(), roughness: 0.72 })
+      ),
+      'hepa_filter'
+    );
+    addEdgeLines(hepaMesh, '#0d9488', 0.75);
+    hepaFilterGroup.add(hepaMesh);
+
+    // 6C. Removable Rear Mounting Plate (后盖板 — 270 x 360 mm with Ø150 mm collar)
+    const rearPlateGroup = new THREE.Group();
+    rearPlateGroup.position.set(-0.92, 2.25, 0);
+    mateRootGroup.add(rearPlateGroup);
+    explodableItems.push({
+      obj: rearPlateGroup,
+      basePos: new THREE.Vector3(-0.92, 2.25, 0),
+      explodeOffset: new THREE.Vector3(-0.15, 0, 0),
+    });
+
+    const rearPlatePanel = registerSelectable(
+      new THREE.Mesh(new THREE.BoxGeometry(0.08, 3.60, 2.70), matWhiteABS()),
+      'rear_plate',
+      true
+    );
+    addEdgeLines(rearPlatePanel, '#64748b', 0.6);
+    rearPlateGroup.add(rearPlatePanel);
+
+    const rearCollar150 = registerSelectable(
+      new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.26, 36), matWhiteABS()),
+      'rear_plate'
+    );
+    rearCollar150.rotation.z = Math.PI / 2;
+    rearCollar150.position.set(-0.14, -0.35, 0);
+    addEdgeLines(rearCollar150, '#0284c7', 0.65);
+    rearPlateGroup.add(rearCollar150);
+
+    // 7. DYNAMIC CORRUGATED FLEXIBLE DUCT (Ø150 MM) CONNECTING REAR PLATE TO ACTIVE OPTION
+    const flexDuctGroup = new THREE.Group();
+    scene.add(flexDuctGroup);
+    let flexDuctMesh = null;
+
+    function rebuildFlexibleDuct(startPt, endPt) {
+      if (flexDuctMesh) {
+        flexDuctGroup.remove(flexDuctMesh);
+        flexDuctMesh.geometry.dispose();
+        const idx = selectableMeshes.indexOf(flexDuctMesh);
+        if (idx !== -1) selectableMeshes.splice(idx, 1);
+      }
+      const mid1 = startPt.clone().lerp(endPt, 0.35);
+      mid1.y -= 0.12;
+      const mid2 = startPt.clone().lerp(endPt, 0.70);
+      mid2.y += 0.08;
+
+      const curve = new THREE.CatmullRomCurve3([startPt, mid1, mid2, endPt]);
+      const geo = new THREE.TubeGeometry(curve, 32, 0.74, 24, false);
+      const mat = new THREE.MeshStandardMaterial({
+        color: '#f8fafc',
+        roughness: 0.42,
+        metalness: 0.08,
+      });
+      flexDuctMesh = registerSelectable(new THREE.Mesh(geo, mat), 'flex_duct');
+      addEdgeLines(flexDuctMesh, '#94a3b8', 0.35);
+      flexDuctGroup.add(flexDuctMesh);
+      return curve;
+    }
+
+    // 8. DYNAMIC OPTION SCENE BUILDER (ARCHITECTURAL OPENING + OPTION KIT ACCESSORIES)
+    const optionSceneGroup = new THREE.Group();
+    scene.add(optionSceneGroup);
+
+    const archMeshes = [];
+    let optionExplodables = [];
+    let activeDuctTargetBase = new THREE.Vector3(0.45, 2.20, 0);
+    let activeDuctTargetExplode = new THREE.Vector3(-1.35, 0, 0);
+    let activeExteriorInletPt = new THREE.Vector3(-1.20, 2.20, 0);
+
+    function clearOptionScene() {
+      while (optionSceneGroup.children.length > 0) {
+        optionSceneGroup.remove(optionSceneGroup.children[0]);
+      }
+      for (let i = selectableMeshes.length - 1; i >= 0; i--) {
+        if (selectableMeshes[i].userData.isOptionPart) {
+          selectableMeshes.splice(i, 1);
+        }
+      }
+      for (let i = xrayMaterials.length - 1; i >= 0; i--) {
+        if (xrayMaterials[i].userData && xrayMaterials[i].userData.isOptionMat) {
+          xrayMaterials.splice(i, 1);
+        }
+      }
+      archMeshes.length = 0;
+      optionExplodables = [];
+    }
+
+    function regOptMesh(mesh, partKey, isShell = false) {
+      mesh.userData.partKey = partKey;
+      mesh.userData.isOptionPart = true;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      selectableMeshes.push(mesh);
+      if (isShell && mesh.material) {
+        mesh.material.userData = mesh.material.userData || {};
+        mesh.material.userData.isOptionMat = true;
+        mesh.material.userData.origOpacity = mesh.material.opacity !== undefined ? mesh.material.opacity : 1.0;
+        mesh.material.userData.origTransparent = !!mesh.material.transparent;
+        if (state.xray) {
+          mesh.material.transparent = true;
+          mesh.material.opacity = 0.22;
+          mesh.material.depthWrite = false;
+        }
+        xrayMaterials.push(mesh.material);
+      }
+      return mesh;
+    }
+
+    function addArchMesh(mesh) {
+      mesh.visible = state.showArch;
+      archMeshes.push(mesh);
+      optionSceneGroup.add(mesh);
+      return mesh;
+    }
+
+    function addOptExplodable(obj, basePos, explodeOffset) {
+      obj.position.copy(basePos);
+      optionSceneGroup.add(obj);
+      optionExplodables.push({ obj, basePos: basePos.clone(), explodeOffset: explodeOffset.clone() });
+      return obj;
+    }
+
+    // Build geometry for whichever of the 8 options is active
+    function buildActiveOptionScene(optId) {
+      clearOptionScene();
+
+      // OPTION 1: HORIZONTAL SLIDING WINDOW (105–145cm) + TELESCOPING PVC PANELS
+      if (optId === 1) {
+        const winH = state.windowHeightCm / 100;
+        const sillY = 1.60;
+        const winW = 6.20;
+
+        const lowerWall = new THREE.Mesh(new THREE.BoxGeometry(1.80, sillY, 7.60), matWallBrick());
+        lowerWall.position.set(0, sillY / 2, 0);
+        addArchMesh(lowerWall);
+
+        const frameTop = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.25, winW), matAlumFrame);
+        frameTop.position.set(0, sillY + winH + 0.125, 0);
+        const frameBot = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.20, winW), matAlumFrame);
+        frameBot.position.set(0, sillY + 0.10, 0);
+        const frameL = new THREE.Mesh(new THREE.BoxGeometry(0.75, winH, 0.22), matAlumFrame);
+        frameL.position.set(0, sillY + winH / 2, -winW / 2 + 0.11);
+        const frameR = new THREE.Mesh(new THREE.BoxGeometry(0.75, winH, 0.22), matAlumFrame);
+        frameR.position.set(0, sillY + winH / 2, winW / 2 - 0.11);
+        addArchMesh(frameTop); addArchMesh(frameBot); addArchMesh(frameL); addArchMesh(frameR);
+
+        const fixedGlass = new THREE.Mesh(new THREE.BoxGeometry(0.08, winH - 0.30, 3.04), matGlassPane());
+        fixedGlass.position.set(-0.12, sillY + winH / 2, -1.47);
+        addArchMesh(fixedGlass);
+
+        const slideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.08, winH - 0.30, 1.63), matGlassPane());
+        slideGlass.position.set(0.12, sillY + winH / 2, 0.46);
+        addArchMesh(slideGlass);
+
+        const panelsGroup = new THREE.Group();
+        const panelZ = 2.13;
+        const innerSpan = Math.max(2.0, winH - 0.20);
+
+        const lowerPlate = regOptMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(0.20, Math.min(7.50, innerSpan), 1.70), matWhiteABS()),
+          'opt1_panels'
+        );
+        lowerPlate.position.set(0, sillY + 0.15 + Math.min(7.50, innerSpan) / 2, 0);
+        addEdgeLines(lowerPlate, '#64748b', 0.55);
+        panelsGroup.add(lowerPlate);
+
+        const upperPlateH = Math.min(7.50, innerSpan);
+        const upperPlate = regOptMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(0.16, upperPlateH, 1.64), matWhiteABS()),
+          'opt1_panels'
+        );
+        upperPlate.position.set(-0.02, sillY + innerSpan - upperPlateH / 2 + 0.10, 0);
+        addEdgeLines(upperPlate, '#0284c7', 0.65);
+        panelsGroup.add(upperPlate);
+
+        const lockKnob = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.12, 0.15, 16),
+          new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.7 })
+        );
+        lockKnob.rotation.z = Math.PI / 2;
+        lockKnob.position.set(0.14, sillY + innerSpan * 0.52, 0);
+        panelsGroup.add(lockKnob);
+
+        addOptExplodable(panelsGroup, new THREE.Vector3(0, 0, panelZ), new THREE.Vector3(-1.35, 0, 0));
+
+        const adapterGroup = new THREE.Group();
+        const ovalBase = regOptMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.90, 0.75), matWhiteABS()),
+          'opt1_adapter'
+        );
+        ovalBase.position.set(0.18, 0, 0);
+        addEdgeLines(ovalBase, '#0284c7', 0.6);
+        adapterGroup.add(ovalBase);
+
+        const roundCollar = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.55, 32), matWhiteABS()),
+          'opt1_adapter'
+        );
+        roundCollar.rotation.z = Math.PI / 2;
+        roundCollar.position.set(0.55, 0, 0);
+        addEdgeLines(roundCollar, '#0284c7', 0.6);
+        adapterGroup.add(roundCollar);
+
+        const portY = sillY + 1.85;
+        addOptExplodable(adapterGroup, new THREE.Vector3(0.05, portY, panelZ), new THREE.Vector3(-0.75, 0, 0));
+
+        const hoodGroup = new THREE.Group();
+        const rainHood = regOptMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.90, 0.72), matWhiteABS()),
+          'opt1_adapter'
+        );
+        addEdgeLines(rainHood, '#64748b', 0.6);
+        hoodGroup.add(rainHood);
+        for (let r = -3; r <= 3; r++) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.62), matPVCGray());
+          fin.position.set(-0.04, r * 0.22, 0);
+          fin.rotation.z = 0.45;
+          hoodGroup.add(fin);
+        }
+        addOptExplodable(hoodGroup, new THREE.Vector3(-0.22, portY, panelZ), new THREE.Vector3(-2.35, 0, 0));
+
+        activeDuctTargetBase.set(0.85, portY, panelZ);
+        activeDuctTargetExplode.set(-0.75, 0, 0);
+        activeExteriorInletPt.set(-1.35, portY, panelZ);
+      }
+
+      // OPTION 2 & 3: CASEMENT/AWNING WINDOW + ZIPPERED CLOTH BAFFLE (3m or 4m)
+      else if (optId === 2 || optId === 3) {
+        const is4m = optId === 3;
+        const winH = is4m ? 14.5 : 10.5;
+        const winW = is4m ? 5.2 : 4.2;
+        const sillY = is4m ? 1.20 : 2.20;
+
+        const sillWall = new THREE.Mesh(new THREE.BoxGeometry(1.60, sillY, 7.20), matWallBrick());
+        sillWall.position.set(0, sillY / 2, 0);
+        addArchMesh(sillWall);
+
+        const fTop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, winW), matAlumFrame);
+        fTop.position.set(0, sillY + winH, 0);
+        const fBot = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.22, winW), matAlumFrame);
+        fBot.position.set(0, sillY, 0);
+        const fL = new THREE.Mesh(new THREE.BoxGeometry(0.55, winH, 0.22), matAlumFrame);
+        fL.position.set(0, sillY + winH / 2, -winW / 2);
+        const fR = new THREE.Mesh(new THREE.BoxGeometry(0.55, winH, 0.22), matAlumFrame);
+        fR.position.set(0, sillY + winH / 2, winW / 2);
+        addArchMesh(fTop); addArchMesh(fBot); addArchMesh(fL); addArchMesh(fR);
+
+        const sashPivot = new THREE.Group();
+        sashPivot.position.set(-0.15, sillY + winH / 2, -winW / 2 + 0.15);
+        sashPivot.rotation.y = 0.52;
+        const sashGlass = new THREE.Mesh(new THREE.BoxGeometry(0.08, winH - 0.35, winW - 0.30), matGlassPane());
+        sashGlass.position.set(0, 0, (winW - 0.30) / 2);
+        sashPivot.add(sashGlass);
+        addArchMesh(sashPivot);
+
+        const clothPartKey = is4m ? 'opt3_cloth' : 'opt2_cloth';
+        const screenPartKey = is4m ? 'opt3_screen' : 'opt2_screen';
+
+        const clothGroup = new THREE.Group();
+        const clothMat = new THREE.MeshStandardMaterial({
+          map: createClothWeaveTexture(),
+          color: '#f1f5f9',
+          roughness: 0.85,
+          side: THREE.DoubleSide,
+        });
+        const clothSheet = regOptMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(0.14, winH - 0.24, winW - 0.24), clothMat),
+          clothPartKey,
+          true
+        );
+        addEdgeLines(clothSheet, '#94a3b8', 0.45);
+        clothGroup.add(clothSheet);
+
+        const velcroBorder = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, winH - 0.14, winW - 0.14),
+          new THREE.MeshBasicMaterial({ color: '#cbd5e1', wireframe: true })
+        );
+        clothGroup.add(velcroBorder);
+
+        addOptExplodable(clothGroup, new THREE.Vector3(0.05, sillY + winH / 2, 0), new THREE.Vector3(-1.20, 0, 0));
+
+        const screenGroup = new THREE.Group();
+        const screenRing = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.32, 36), matWhiteABS()),
+          screenPartKey
+        );
+        screenRing.rotation.z = Math.PI / 2;
+        addEdgeLines(screenRing, '#0284c7', 0.65);
+        screenGroup.add(screenRing);
+
+        const meshDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.70, 0.70, 0.04, 32),
+          new THREE.MeshStandardMaterial({ color: '#64748b', metalness: 0.6, roughness: 0.4 })
+        );
+        meshDisc.rotation.z = Math.PI / 2;
+        screenGroup.add(meshDisc);
+
+        const portY = sillY + 2.20;
+        const portZ = 0.85;
+        addOptExplodable(screenGroup, new THREE.Vector3(0.16, portY, portZ), new THREE.Vector3(-0.65, 0, 0));
+
+        activeDuctTargetBase.set(0.32, portY, portZ);
+        activeDuctTargetExplode.set(-0.65, 0, 0);
+        activeExteriorInletPt.set(-1.35, portY, portZ);
+      }
+
+      // OPTION 4 & 5: AC RESERVE HOLE (Ø50mm OR Ø65mm) + CONFLICT SIMULATOR
+      else if (optId === 4 || optId === 5) {
+        const is65 = optId === 5;
+        const pipeRad = is65 ? 0.325 : 0.25;
+        const holeRad = is65 ? 0.35 : 0.28;
+        const reducerKey = is65 ? 'opt5_reducer' : 'opt4_reducer';
+        const pipeKey = is65 ? 'opt5_pipe' : 'opt4_pipe';
+        const portY = 2.40;
+
+        const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(2.20, 8.80, 6.40), matWallBrick());
+        wallMesh.position.set(0, 4.40, 0);
+        addArchMesh(wallMesh);
+
+        const sleeveRing = new THREE.Mesh(
+          new THREE.TorusGeometry(holeRad, 0.04, 16, 32),
+          new THREE.MeshStandardMaterial({ color: '#475569' })
+        );
+        sleeveRing.rotation.y = Math.PI / 2;
+        sleeveRing.position.set(1.11, portY, 0);
+        addArchMesh(sleeveRing);
+
+        const pipeGroup = new THREE.Group();
+        const pvcMat = state.showExistingACPipes
+          ? new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#dc2626', emissiveIntensity: 0.35, roughness: 0.35 })
+          : matWhiteABS();
+
+        const rigidPipe = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(pipeRad, pipeRad, 4.20, 32), pvcMat),
+          pipeKey
+        );
+        rigidPipe.rotation.z = Math.PI / 2;
+        addEdgeLines(rigidPipe, state.showExistingACPipes ? '#991b1b' : '#64748b', 0.6);
+        pipeGroup.add(rigidPipe);
+
+        addOptExplodable(pipeGroup, new THREE.Vector3(-0.65, portY, 0), new THREE.Vector3(-2.30, 0, 0));
+
+        const reducerGroup = new THREE.Group();
+        const coneMesh = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(pipeRad + 0.03, 0.76, 0.65, 36), matWhiteABS()),
+          reducerKey
+        );
+        coneMesh.rotation.z = Math.PI / 2;
+        addEdgeLines(coneMesh, '#0284c7', 0.6);
+        reducerGroup.add(coneMesh);
+
+        const flangeSquare = regOptMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.65, 1.65), matWhiteABS()),
+          reducerKey
+        );
+        flangeSquare.position.set(-0.28, 0, 0);
+        addEdgeLines(flangeSquare, '#94a3b8', 0.5);
+        reducerGroup.add(flangeSquare);
+
+        addOptExplodable(reducerGroup, new THREE.Vector3(1.42, portY, 0), new THREE.Vector3(-0.95, 0, 0));
+
+        if (state.showExistingACPipes) {
+          const acBundleGroup = new THREE.Group();
+          const line1 = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.14, 0.14, 5.20, 20),
+            new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 })
+          );
+          line1.rotation.z = Math.PI / 2;
+          line1.position.set(0, 0.09, -0.09);
+
+          const line2 = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.12, 0.12, 5.20, 20),
+            new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 })
+          );
+          line2.rotation.z = Math.PI / 2;
+          line2.position.set(0, 0.09, 0.10);
+
+          const drainPipe = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.11, 0.11, 5.20, 20),
+            new THREE.MeshStandardMaterial({ color: '#0284c7', roughness: 0.4 })
+          );
+          drainPipe.rotation.z = Math.PI / 2;
+          drainPipe.position.set(0, -0.11, 0);
+
+          const conflictRing = new THREE.Mesh(
+            new THREE.TorusGeometry(holeRad + 0.14, 0.06, 16, 36),
+            new THREE.MeshBasicMaterial({ color: '#dc2626' })
+          );
+          conflictRing.rotation.y = Math.PI / 2;
+          conflictRing.position.set(1.14, 0, 0);
+
+          acBundleGroup.add(line1, line2, drainPipe, conflictRing);
+          acBundleGroup.position.set(0, portY, 0);
+          optionSceneGroup.add(acBundleGroup);
+        }
+
+        activeDuctTargetBase.set(1.75, portY, 0);
+        activeDuctTargetExplode.set(-0.95, 0, 0);
+        activeExteriorInletPt.set(-3.10, portY, 0);
+      }
+
+      // OPTION 6: SINGLE-PANE GLASS WINDOW CUTOUT (Ø150 MM)
+      else if (optId === 6) {
+        const sillY = 1.60;
+        const winH = 11.5;
+        const winW = 5.60;
+        const portY = 3.20;
+
+        const lowerWall = new THREE.Mesh(new THREE.BoxGeometry(1.60, sillY, 7.20), matWallBrick());
+        lowerWall.position.set(0, sillY / 2, 0);
+        addArchMesh(lowerWall);
+
+        const fTop = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.24, winW), matAlumFrame);
+        fTop.position.set(0, sillY + winH, 0);
+        const fBot = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.24, winW), matAlumFrame);
+        fBot.position.set(0, sillY, 0);
+        const fL = new THREE.Mesh(new THREE.BoxGeometry(0.55, winH, 0.24), matAlumFrame);
+        fL.position.set(0, sillY + winH / 2, -winW / 2);
+        const fR = new THREE.Mesh(new THREE.BoxGeometry(0.55, winH, 0.24), matAlumFrame);
+        fR.position.set(0, sillY + winH / 2, winW / 2);
+        addArchMesh(fTop); addArchMesh(fBot); addArchMesh(fL); addArchMesh(fR);
+
+        const glassPane = new THREE.Mesh(new THREE.BoxGeometry(0.10, winH - 0.24, winW - 0.24), matGlassPane());
+        glassPane.position.set(0, sillY + winH / 2, 0);
+        addArchMesh(glassPane);
+
+        const glassFlangeGroup = new THREE.Group();
+        const innerRing = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.14, 36), matWhiteABS()),
+          'opt6_flange'
+        );
+        innerRing.rotation.z = Math.PI / 2;
+        addEdgeLines(innerRing, '#0284c7', 0.65);
+
+        const collar150 = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.45, 36), matWhiteABS()),
+          'opt6_flange'
+        );
+        collar150.rotation.z = Math.PI / 2;
+        collar150.position.set(0.24, 0, 0);
+        addEdgeLines(collar150, '#0284c7', 0.65);
+
+        glassFlangeGroup.add(innerRing, collar150);
+        addOptExplodable(glassFlangeGroup, new THREE.Vector3(0.08, portY, 0), new THREE.Vector3(-0.75, 0, 0));
+
+        const extHoodGroup = new THREE.Group();
+        const outerFlange = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 0.14, 36), matWhiteABS()),
+          'opt6_flange'
+        );
+        outerFlange.rotation.z = Math.PI / 2;
+
+        const rainCap = regOptMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.90, 0.74), matWhiteABS()),
+          'opt6_flange'
+        );
+        rainCap.position.set(-0.20, 0, 0);
+        addEdgeLines(rainCap, '#64748b', 0.6);
+        extHoodGroup.add(outerFlange, rainCap);
+
+        addOptExplodable(extHoodGroup, new THREE.Vector3(-0.10, portY, 0), new THREE.Vector3(-2.15, 0, 0));
+
+        activeDuctTargetBase.set(0.52, portY, 0);
+        activeDuctTargetExplode.set(-0.75, 0, 0);
+        activeExteriorInletPt.set(-1.35, portY, 0);
+      }
+
+      // OPTION 7: WALL-MOUNTED CORE-DRILLED BORE (Ø125 MM + INSULATED PIPE)
+      else if (optId === 7) {
+        const portY = 2.40;
+        const slopeRad = (3 * Math.PI) / 180;
+
+        const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(2.20, 8.80, 6.40), matWallBrick());
+        wallMesh.position.set(0, 4.40, 0);
+        addArchMesh(wallMesh);
+
+        const wallPipeGroup = new THREE.Group();
+
+        const foamSleeve = regOptMesh(
+          new THREE.Mesh(
+            new THREE.CylinderGeometry(0.60, 0.60, 3.80, 36),
+            new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.85 })
+          ),
+          'opt7_pipe'
+        );
+        foamSleeve.rotation.z = Math.PI / 2 - slopeRad;
+        foamSleeve.position.set(-0.55, 0.03, 0);
+        wallPipeGroup.add(foamSleeve);
+
+        const innerPVC = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 4.55, 36), matWhiteABS()),
+          'opt7_pipe'
+        );
+        innerPVC.rotation.z = Math.PI / 2 - slopeRad;
+        innerPVC.position.set(-0.45, 0.025, 0);
+        addEdgeLines(innerPVC, '#64748b', 0.45);
+        wallPipeGroup.add(innerPVC);
+
+        const extRainHood = regOptMesh(
+          new THREE.Mesh(
+            new THREE.SphereGeometry(0.64, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.52),
+            matWhiteABS()
+          ),
+          'opt7_pipe'
+        );
+        extRainHood.rotation.z = Math.PI / 2 - slopeRad;
+        extRainHood.position.set(-2.65, -0.09, 0);
+        wallPipeGroup.add(extRainHood);
+
+        addOptExplodable(wallPipeGroup, new THREE.Vector3(0, portY, 0), new THREE.Vector3(-2.35, 0, 0));
+
+        const wallFlangeGroup = new THREE.Group();
+        const wallPlate = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.12, 36), matWhiteABS()),
+          'opt7_reducer'
+        );
+        wallPlate.rotation.z = Math.PI / 2;
+        addEdgeLines(wallPlate, '#0284c7', 0.65);
+
+        const indoorCollar = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.38, 36), matWhiteABS()),
+          'opt7_reducer'
+        );
+        indoorCollar.rotation.z = Math.PI / 2;
+        indoorCollar.position.set(0.22, 0, 0);
+        addEdgeLines(indoorCollar, '#0284c7', 0.65);
+
+        wallFlangeGroup.add(wallPlate, indoorCollar);
+        addOptExplodable(wallFlangeGroup, new THREE.Vector3(1.16, portY, 0), new THREE.Vector3(-0.90, 0, 0));
+
+        activeDuctTargetBase.set(1.55, portY, 0);
+        activeDuctTargetExplode.set(-0.90, 0, 0);
+        activeExteriorInletPt.set(-3.10, portY - 0.10, 0);
+      }
+
+      // OPTION 8: DOOR GAP DUCKBILL NOZZLE (KHE CỬA TRÊN 3CM — 470x50 MM)
+      else if (optId === 8) {
+        const doorH = 14.5;
+        const doorW = 6.20;
+
+        const dTop = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.25, doorW), matAlumFrame);
+        dTop.position.set(0, doorH, 0);
+        const dL = new THREE.Mesh(new THREE.BoxGeometry(0.65, doorH, 0.25), matAlumFrame);
+        dL.position.set(0, doorH / 2, -doorW / 2);
+        const dR = new THREE.Mesh(new THREE.BoxGeometry(0.65, doorH, 0.25), matAlumFrame);
+        dR.position.set(0, doorH / 2, doorW / 2);
+        addArchMesh(dTop); addArchMesh(dL); addArchMesh(dR);
+
+        const fixedDoor = new THREE.Mesh(new THREE.BoxGeometry(0.10, doorH - 0.25, 3.00), matGlassPane());
+        fixedDoor.position.set(-0.12, doorH / 2, -1.45);
+        addArchMesh(fixedDoor);
+
+        const slideDoor = new THREE.Mesh(new THREE.BoxGeometry(0.10, doorH - 0.25, 2.55), matGlassPane());
+        slideDoor.position.set(0.12, doorH / 2, 1.32);
+        addArchMesh(slideDoor);
+
+        const duckbillGroup = new THREE.Group();
+        const flatMouth = regOptMesh(
+          new THREE.Mesh(new THREE.BoxGeometry(1.10, 4.70, 0.45), matWhiteABS()),
+          'opt8_nozzle'
+        );
+        flatMouth.position.set(0.10, 0, 0);
+        addEdgeLines(flatMouth, '#0284c7', 0.65);
+        duckbillGroup.add(flatMouth);
+
+        const collar160 = regOptMesh(
+          new THREE.Mesh(new THREE.CylinderGeometry(0.80, 0.80, 0.45, 36), matWhiteABS()),
+          'opt8_nozzle'
+        );
+        collar160.rotation.z = Math.PI / 2;
+        collar160.position.set(0.75, 0, 0);
+        addEdgeLines(collar160, '#0284c7', 0.65);
+        duckbillGroup.add(collar160);
+
+        const portY = 2.65;
+        const portZ = 2.75;
+        addOptExplodable(duckbillGroup, new THREE.Vector3(0, portY, portZ), new THREE.Vector3(-1.35, 0, 0));
+
+        activeDuctTargetBase.set(0.95, portY, portZ);
+        activeDuctTargetExplode.set(-1.35, 0, 0);
+        activeExteriorInletPt.set(-1.10, portY, portZ);
+      }
+
+      updateExplodedTransforms();
+      updateAirflowCurves();
+    }
+
+    // 9. DASHED EXPLODED ALIGNMENT GUIDE LINES
+    const guideLinesGroup = new THREE.Group();
+    guideLinesGroup.visible = false;
+    scene.add(guideLinesGroup);
+
+    const dashedMat = new THREE.LineDashedMaterial({
+      color: '#0284c7',
+      dashSize: 0.14,
+      gapSize: 0.08,
+    });
+
+    const guideMachineAxis = new THREE.Line(new THREE.BufferGeometry(), dashedMat);
+    const guidePortAxis = new THREE.Line(new THREE.BufferGeometry(), dashedMat);
+    guideLinesGroup.add(guideMachineAxis, guidePortAxis);
+
+    // 10. ANIMATED AIRFLOW PARTICLE SYSTEM (RAW OUTDOOR AIR -> HEPA H11 -> CLEAN POSITIVE PRESSURE)
+    const airflowGroup = new THREE.Group();
+    scene.add(airflowGroup);
+
+    const PARTICLE_COUNT = 220;
+    const particles = [];
+    const pGeo = new THREE.SphereGeometry(0.056, 10, 10);
+    const matRawAir = new THREE.MeshBasicMaterial({ color: '#f59e0b' });
+    const matCleanAir = new THREE.MeshBasicMaterial({ color: '#06b6d4' });
+
+    let intakeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-1.5, 2.2, 0),
+      new THREE.Vector3(0.5, 2.2, 0),
+      new THREE.Vector3(2.4, 2.0, 0),
+      new THREE.Vector3(3.0, 2.3, 0),
+    ]);
+
+    const cleanExhaustCurves = [
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(3.35, 2.50, 0),
+        new THREE.Vector3(3.35, 5.20, 0),
+        new THREE.Vector3(3.35, 7.10, 0),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(3.35, 2.50, -0.85),
+        new THREE.Vector3(3.45, 5.20, -1.05),
+        new THREE.Vector3(3.65, 7.00, -1.35),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(3.35, 2.50, 0.85),
+        new THREE.Vector3(3.45, 5.20, 1.05),
+        new THREE.Vector3(3.65, 7.00, 1.35),
+      ]),
+    ];
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const isRaw = i < 110;
+      const curve = isRaw ? intakeCurve : cleanExhaustCurves[i % cleanExhaustCurves.length];
+      const mesh = new THREE.Mesh(pGeo, isRaw ? matRawAir : matCleanAir);
+      airflowGroup.add(mesh);
+
+      particles.push({
+        mesh,
+        isRaw,
+        curve,
+        t: Math.random(),
+        baseSpeed: 0.25 + Math.random() * 0.12,
+        jx: (Math.random() - 0.5) * 0.35,
+        jy: (Math.random() - 0.5) * 0.35,
+        jz: (Math.random() - 0.5) * 0.35,
+      });
+    }
+
+    function updateAirflowCurves() {
+      const rearCollarWorld = new THREE.Vector3(
+        mateRootGroup.position.x + rearPlateGroup.position.x - 0.25,
+        mateRootGroup.position.y + rearPlateGroup.position.y - 0.35,
+        0
+      );
+      const ductTargetWorld = activeDuctTargetBase.clone().addScaledVector(activeDuctTargetExplode, state.explode);
+      const extInletWorld = activeExteriorInletPt.clone().addScaledVector(activeDuctTargetExplode, state.explode);
+
+      const ductCurve = rebuildFlexibleDuct(rearCollarWorld, ductTargetWorld);
+
+      intakeCurve = new THREE.CatmullRomCurve3([
+        extInletWorld,
+        ductTargetWorld,
+        ductCurve.getPointAt(0.5),
+        rearCollarWorld,
+        new THREE.Vector3(mateRootGroup.position.x - 0.35, 2.25, 0),
+      ]);
+
+      particles.forEach(p => {
+        if (p.isRaw) p.curve = intakeCurve;
+      });
+    }
+
+    // 11. 3D FLOATING DIMENSION CALLOUTS
+    const dimLabelsLayer = document.getElementById('dim-labels-layer');
+
+    function updateDimensionCallouts() {
+      if (!state.showDims) {
+        dimLabelsLayer.classList.add('hidden');
+        return;
+      }
+      dimLabelsLayer.classList.remove('hidden');
+      dimLabelsLayer.innerHTML = '';
+
+      const opt = OPTIONS_DATA.find(o => o.id === state.activeOptionId);
+      const callouts = [
+        { text: 'Xiaomi MATE A1: 330 × 175 × 505 mm', pos: new THREE.Vector3(3.35 + 2.4 * state.explode, 5.45, 0), warn: false },
+        { text: 'Mặt bích sau: 270 × 360 mm (Cổ Ø150)', pos: new THREE.Vector3(2.35, 4.15, 0), warn: false },
+        { text: 'Ống dẫn gió mềm Ø150 mm', pos: new THREE.Vector3(1.55, 2.75, 0), warn: false },
+      ];
+
+      if (opt.id === 1) {
+        callouts.push({ text: `Chiều cao cửa sổ: ${state.windowHeightCm} cm (Chuẩn 105–145cm)`, pos: new THREE.Vector3(0, 1.60 + state.windowHeightCm / 100 + 0.45, 0), warn: state.windowHeightCm < 105 || state.windowHeightCm > 145 });
+        callouts.push({ text: '2 tấm nhựa lồng trượt: 170 × 750 × 20 mm', pos: new THREE.Vector3(-0.35, 5.40, 2.13), warn: false });
+      } else if (opt.id === 2 || opt.id === 3) {
+        callouts.push({ text: `Bạt dán khóa kéo Velcro (Chu vi ${opt.id === 2 ? '3m' : '4m'})`, pos: new THREE.Vector3(0, 6.20, 0), warn: false });
+        callouts.push({ text: 'Lưới chắn côn trùng Ø150 mm', pos: new THREE.Vector3(0.25, 4.95, 0.85), warn: false });
+      } else if (opt.id === 4 || opt.id === 5) {
+        const dMm = opt.id === 4 ? 50 : 65;
+        callouts.push({ text: `Ống cứng xuyên tường Ø${dMm} × 420 mm`, pos: new THREE.Vector3(-1.45, 3.15, 0), warn: true });
+        callouts.push({ text: `Côn thu Ø150 → Ø${dMm} mm`, pos: new THREE.Vector3(1.42, 3.55, 0), warn: true });
+        if (state.showExistingACPipes) {
+          callouts.push({ text: 'XUNG ĐỘT: Đã có sẵn bó ống đồng điều hòa!', pos: new THREE.Vector3(0, 1.55, 0), warn: true });
+        }
+      } else if (opt.id === 6) {
+        callouts.push({ text: 'Kính đơn cố định khoét lỗ Ø150 mm', pos: new THREE.Vector3(0, 4.55, 0), warn: false });
+        callouts.push({ text: 'Chụp chớp mưa 190 × 70 mm', pos: new THREE.Vector3(-0.35, 3.20, 0), warn: false });
+      } else if (opt.id === 7) {
+        callouts.push({ text: 'Khoan rút lõi tường Ø125 mm (Dốc 3°)', pos: new THREE.Vector3(0, 3.55, 0), warn: false });
+        callouts.push({ text: 'Ống bọc xốp bảo ôn Ø120 × 455 mm', pos: new THREE.Vector3(-1.85, 3.15, 0), warn: false });
+      } else if (opt.id === 8) {
+        callouts.push({ text: 'Đầu mỏ vịt khe cửa: 470 × 50 mm → Ø160', pos: new THREE.Vector3(0.25, 5.25, 2.75), warn: false });
+      }
+
+      const halfW = window.innerWidth / 2;
+      const halfH = window.innerHeight / 2;
+      callouts.forEach(c => {
+        const proj = c.pos.clone().project(camera);
+        if (proj.z > 1) return;
+        const el = document.createElement('div');
+        el.className = c.warn ? 'dim-label warn' : 'dim-label';
+        el.textContent = c.text;
+        el.style.left = `${proj.x * halfW + halfW}px`;
+        el.style.top = `${-(proj.y * halfH) + halfH}px`;
+        dimLabelsLayer.appendChild(el);
+      });
+    }
+
+    // 12. UI RENDERING & EVENT HANDLERS
+    const optionsListEl = document.getElementById('options-list');
+    const fieldSimCardEl = document.getElementById('field-sim-card');
+    const kitPartsListEl = document.getElementById('kit-parts-list');
+    const partDetailCardEl = document.getElementById('part-detail-card');
+
+    OPTIONS_DATA.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.dataset.optId = opt.id;
+      btn.className = 'opt-btn w-full text-left px-2.5 py-2 rounded-xl border text-xs transition flex items-center justify-between gap-2 bg-white border-slate-200 hover:border-sky-300 text-slate-700';
+      btn.innerHTML = `
+        <span class="font-semibold truncate">${opt.shortName}</span>
+        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${opt.pillClass}">${opt.flowText}</span>
+      `;
+      btn.addEventListener('click', () => selectOption(opt.id));
+      optionsListEl.appendChild(btn);
+    });
+
+    function renderFieldSimulator(opt) {
+      if (opt.id === 1) {
+        const inRange = state.windowHeightCm >= 105 && state.windowHeightCm <= 145;
+        const statusHtml = inRange
+          ? `<span class="text-emerald-700 font-bold">✓ Khớp chuẩn (105–145 cm)</span>`
+          : state.windowHeightCm < 105
+            ? `<span class="text-amber-700 font-bold">⚠ Thấp hơn 105 cm: Cần cắt bớt tấm nhựa</span>`
+            : `<span class="text-rose-700 font-bold">⚠ Cao hơn 145 cm: Cần nối thêm tấm Formex</span>`;
+
+        fieldSimCardEl.innerHTML = `
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-sky-950">Thử chiều cao cửa sổ lùa</span>
+            <span id="win-h-val" class="font-mono text-xs font-bold text-sky-700 bg-white px-2 py-0.5 rounded border border-sky-200">${state.windowHeightCm} cm</span>
+          </div>
+          <input id="win-h-slider" type="range" min="95" max="160" value="${state.windowHeightCm}" class="cad-slider" />
+          <div id="win-h-status" class="text-[11px] mt-1.5">${statusHtml}</div>
+        `;
+
+        document.getElementById('win-h-slider').addEventListener('input', (e) => {
+          state.windowHeightCm = Number(e.target.value);
+          buildActiveOptionScene(1);
+          renderFieldSimulator(opt);
+        });
+      } else if (opt.id === 4 || opt.id === 5) {
+        fieldSimCardEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-900">Kiểm tra lỗ điều hòa có sẵn</div>
+              <div class="text-[10px] text-slate-500">Bật để thử nhét chung với ống đồng máy lạnh</div>
+            </div>
+            <button id="btn-sim-ac-pipes" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition shrink-0 ${state.showExistingACPipes ? 'bg-rose-600 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300 hover:border-rose-400'}">
+              ${state.showExistingACPipes ? 'Đang có ống đồng!' : 'Lỗ đang trống'}
+            </button>
+          </div>
+          ${state.showExistingACPipes ? `
+            <div class="mt-2 p-2 rounded-lg bg-rose-100/90 border border-rose-300 text-[11px] text-rose-900 font-medium leading-snug">
+              <strong>KHÔNG THỂ NHÉT CHUNG:</strong> Bó ống đồng bọc bảo ôn + ống nước ngưng đã chiếm 40–50mm, ống cứng Ø${opt.id === 4 ? '50' : '65'}mm bị kẹt hoàn toàn!
+            </div>
+          ` : ''}
+        `;
+
+        document.getElementById('btn-sim-ac-pipes').addEventListener('click', () => {
+          state.showExistingACPipes = !state.showExistingACPipes;
+          buildActiveOptionScene(opt.id);
+          renderFieldSimulator(opt);
+        });
+      } else {
+        fieldSimCardEl.innerHTML = `
+          <div class="text-xs font-bold text-sky-950 mb-1">Điều kiện thi công nhanh</div>
+          <p class="text-[11px] text-slate-600 leading-snug">${opt.target}</p>
+        `;
+      }
+    }
+
+    function selectOption(optId) {
+      state.activeOptionId = optId;
+      const opt = OPTIONS_DATA.find(o => o.id === optId);
+      if (!opt) return;
+
+      document.querySelectorAll('.opt-btn').forEach(btn => {
+        const isCurrent = Number(btn.dataset.optId) === optId;
+        if (isCurrent) {
+          btn.classList.add('bg-sky-600', 'text-white', 'border-sky-600', 'shadow-sm');
+          btn.classList.remove('bg-white', 'border-slate-200', 'text-slate-700');
+        } else {
+          btn.classList.remove('bg-sky-600', 'text-white', 'border-sky-600', 'shadow-sm');
+          btn.classList.add('bg-white', 'border-slate-200', 'text-slate-700');
+        }
+      });
+
+      renderFieldSimulator(opt);
+
+      document.getElementById('adv-opt-code').textContent = opt.code;
+      const badgeEl = document.getElementById('adv-badge');
+      badgeEl.textContent = opt.badgeText;
+      badgeEl.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${opt.badgeClass}`;
+      document.getElementById('adv-title').textContent = opt.fullName;
+      document.getElementById('adv-target').textContent = opt.target;
+
+      document.getElementById('telem-flow').textContent = opt.flowText;
+      document.getElementById('telem-pct').textContent = opt.flowPct;
+      document.getElementById('telem-pressure').textContent = opt.pressureText;
+      document.getElementById('telem-pressure-note').textContent = opt.pressureNote;
+      document.getElementById('telem-noise').textContent = opt.noiseText;
+      document.getElementById('telem-noise-note').textContent = opt.noiseNote;
+
+      const warnBox = document.getElementById('adv-warning-box');
+      warnBox.textContent = opt.warningText;
+      if (opt.warningType === 'danger') {
+        warnBox.className = 'mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-snug bg-rose-50 border border-rose-200 text-rose-800 font-medium';
+      } else if (opt.warningType === 'warn') {
+        warnBox.className = 'mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-snug bg-amber-50 border border-amber-200 text-amber-900 font-medium';
+      } else {
+        warnBox.className = 'mt-2 rounded-lg px-2.5 py-2 text-[11px] leading-snug bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium';
+      }
+
+      const tipsListEl = document.getElementById('adv-tips-list');
+      tipsListEl.innerHTML = opt.tips.map(t => `<li>${t}</li>`).join('');
+
+      kitPartsListEl.innerHTML = '';
+      opt.kitParts.forEach((kp, idx) => {
+        const itemBtn = document.createElement('button');
+        itemBtn.dataset.partKey = kp.partKey;
+        itemBtn.className = 'kit-item-btn w-full text-left px-2.5 py-2 rounded-xl border border-slate-200/80 bg-white hover:border-sky-400 text-xs transition flex items-center justify-between gap-2';
+        itemBtn.innerHTML = `
+          <div class="truncate">
+            <div class="font-semibold text-slate-800 truncate">${idx + 1}. ${kp.name}</div>
+            <div class="font-mono text-[10px] text-slate-500 truncate">${kp.dims}</div>
+          </div>
+          <svg class="w-3.5 h-3.5 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        `;
+        itemBtn.addEventListener('click', () => highlightPartByKey(kp.partKey));
+        kitPartsListEl.appendChild(itemBtn);
+      });
+
+      const numericFlow = parseInt(opt.flowText, 10) || 195;
+      oledSquare.material.map = createMateOLEDTexture(numericFlow, 6);
+      oledSquare.material.needsUpdate = true;
+
+      partDetailCardEl.classList.add('hidden');
+      state.selectedPartKey = null;
+      buildActiveOptionScene(optId);
+    }
+
+    function highlightPartByKey(partKey) {
+      state.selectedPartKey = partKey;
+
+      selectableMeshes.forEach(m => {
+        if (!m.material || !m.material.emissive) return;
+        if (m.userData.partKey === partKey) {
+          m.material.emissive.setHex(0x0284c7);
+          m.material.emissiveIntensity = 0.30;
+        } else {
+          m.material.emissive.setHex(0x000000);
+          m.material.emissiveIntensity = 0;
+        }
+      });
+
+      document.querySelectorAll('.kit-item-btn').forEach(b => {
+        if (b.dataset.partKey === partKey) {
+          b.classList.add('border-sky-500', 'bg-sky-50');
+        } else {
+          b.classList.remove('border-sky-500', 'bg-sky-50');
+        }
+      });
+
+      if (!partKey) {
+        partDetailCardEl.classList.add('hidden');
+        return;
+      }
+
+      const opt = OPTIONS_DATA.find(o => o.id === state.activeOptionId);
+      const found = opt.kitParts.find(p => p.partKey === partKey);
+      if (found) {
+        document.getElementById('sel-part-name').textContent = found.name;
+        document.getElementById('sel-part-dims').textContent = found.dims;
+        document.getElementById('sel-part-note').textContent = found.note;
+        partDetailCardEl.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('btn-clear-part').addEventListener('click', () => highlightPartByKey(null));
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(selectableMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.partKey) {
+        highlightPartByKey(hits[0].object.userData.partKey);
+      } else {
+        highlightPartByKey(null);
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(selectableMeshes, false);
+      renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+    });
+
+    // Exploded View Slider & Presets
+    const explodeSlider = document.getElementById('explode-slider');
+    const explodeValueEl = document.getElementById('explode-value');
+
+    function setExplode(pct) {
+      explodeSlider.value = pct;
+      explodeValueEl.textContent = `${pct}%`;
+      state.targetExplode = pct / 100;
+    }
+
+    explodeSlider.addEventListener('input', (e) => setExplode(Number(e.target.value)));
+    document.querySelectorAll('.explode-preset').forEach(btn => {
+      btn.addEventListener('click', () => setExplode(Number(btn.dataset.explode)));
+    });
+
+    // CAD Toggles
+    function setToggleBtnState(btn, active) {
+      const dot = btn.querySelector('.dot');
+      if (active) {
+        btn.classList.add('border-sky-300', 'bg-sky-50', 'text-sky-800');
+        btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+        dot.classList.replace('bg-slate-300', 'bg-sky-500');
+      } else {
+        btn.classList.remove('border-sky-300', 'bg-sky-50', 'text-sky-800');
+        btn.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+        dot.classList.replace('bg-sky-500', 'bg-slate-300');
+      }
+    }
+
+    document.getElementById('toggle-xray').addEventListener('click', (e) => {
+      state.xray = !state.xray;
+      setToggleBtnState(e.currentTarget, state.xray);
+      xrayMaterials.forEach(mat => {
+        if (state.xray) {
+          mat.transparent = true;
+          mat.opacity = 0.22;
+          mat.depthWrite = false;
+        } else {
+          mat.transparent = mat.userData.origTransparent;
+          mat.opacity = mat.userData.origOpacity;
+          mat.depthWrite = !mat.userData.origTransparent;
+        }
+        mat.needsUpdate = true;
+      });
+    });
+
+    document.getElementById('toggle-wall').addEventListener('click', (e) => {
+      state.showArch = !state.showArch;
+      setToggleBtnState(e.currentTarget, state.showArch);
+      archMeshes.forEach(m => { m.visible = state.showArch; });
+    });
+
+    document.getElementById('toggle-dims').addEventListener('click', (e) => {
+      state.showDims = !state.showDims;
+      setToggleBtnState(e.currentTarget, state.showDims);
+      updateDimensionCallouts();
+    });
+
+    document.getElementById('toggle-airflow').addEventListener('click', (e) => {
+      state.showAirflow = !state.showAirflow;
+      setToggleBtnState(e.currentTarget, state.showAirflow);
+      airflowGroup.visible = state.showAirflow;
+    });
+
+    // Camera Presets
+    const CAM_PRESETS = {
+      overview: { pos: new THREE.Vector3(3.4, 5.2, 9.6), look: new THREE.Vector3(0.8, 3.0, 0) },
+      exterior: { pos: new THREE.Vector3(-6.2, 4.4, 5.4), look: new THREE.Vector3(0, 3.0, 0) },
+      interior: { pos: new THREE.Vector3(7.4, 4.4, 4.6), look: new THREE.Vector3(2.2, 2.8, 0) },
+      joint:    { pos: new THREE.Vector3(1.8, 3.2, 4.5), look: new THREE.Vector3(0.6, 2.3, 0.5) },
+    };
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = CAM_PRESETS[btn.dataset.cam];
+        if (!preset) return;
+        document.querySelectorAll('.cam-btn').forEach(b => {
+          b.classList.remove('bg-slate-900', 'text-white');
+          b.classList.add('text-slate-700', 'hover:bg-slate-100');
+        });
+        btn.classList.add('bg-slate-900', 'text-white');
+        btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
+
+        state.targetCamPos.copy(preset.pos);
+        state.targetCamLook.copy(preset.look);
+        state.camAnimating = true;
+      });
+    });
+
+    // Mobile Sidebars Toggle
+    const leftSidebar = document.getElementById('left-sidebar');
+    const rightSidebar = document.getElementById('right-sidebar');
+    let leftOpen = true;
+    let rightOpen = true;
+
+    document.getElementById('btn-toggle-left').addEventListener('click', () => {
+      leftOpen = !leftOpen;
+      leftSidebar.classList.toggle('-translate-x-[120%]', !leftOpen);
+    });
+    document.getElementById('btn-toggle-right').addEventListener('click', () => {
+      rightOpen = !rightOpen;
+      rightSidebar.classList.toggle('translate-x-[120%]', !rightOpen);
+    });
+
+    // Comparison Matrix Modal
+    const compareModal = document.getElementById('compare-modal');
+    const compareTbody = document.getElementById('compare-tbody');
+
+    OPTIONS_DATA.forEach(opt => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-sky-50/70 cursor-pointer transition';
+      tr.innerHTML = `
+        <td class="py-2.5 px-3 font-mono font-bold text-sky-700 whitespace-nowrap">${opt.code}</td>
+        <td class="py-2.5 px-3 font-semibold text-slate-900">${opt.fullName}</td>
+        <td class="py-2.5 px-3 text-slate-600">${opt.target}</td>
+        <td class="py-2.5 px-3 font-mono font-bold whitespace-nowrap">${opt.flowText} <span class="text-[10px] font-normal text-slate-500">(${opt.flowPct})</span></td>
+        <td class="py-2.5 px-3"><span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${opt.badgeClass}">${opt.badgeText}</span></td>
+      `;
+      tr.addEventListener('click', () => {
+        selectOption(opt.id);
+        compareModal.classList.add('hidden');
+        compareModal.classList.remove('flex');
+      });
+      compareTbody.appendChild(tr);
+    });
+
+    document.getElementById('btn-open-compare').addEventListener('click', () => {
+      compareModal.classList.remove('hidden');
+      compareModal.classList.add('flex');
+    });
+    ['btn-close-compare', 'btn-close-compare-2'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        compareModal.classList.add('hidden');
+        compareModal.classList.remove('flex');
+      });
+    });
+    compareModal.addEventListener('click', (e) => {
+      if (e.target === compareModal) {
+        compareModal.classList.add('hidden');
+        compareModal.classList.remove('flex');
+      }
+    });
+
+    // 13. UPDATE EXPLODED VIEW TRANSFORMS & ANIMATION LOOP
+    function updateExplodedTransforms() {
+      explodableItems.forEach(item => {
+        item.obj.position.copy(item.basePos).addScaledVector(item.explodeOffset, state.explode);
+      });
+      optionExplodables.forEach(item => {
+        item.obj.position.copy(item.basePos).addScaledVector(item.explodeOffset, state.explode);
+      });
+
+      guideLinesGroup.visible = state.explode > 0.015;
+      if (guideLinesGroup.visible) {
+        guideMachineAxis.geometry.setFromPoints([
+          new THREE.Vector3(2.35, 2.25, 0),
+          new THREE.Vector3(3.35 + 2.40 * state.explode, 2.25, 0),
+        ]);
+        guideMachineAxis.computeLineDistances();
+
+        const targetX = activeDuctTargetBase.x + activeDuctTargetExplode.x * state.explode;
+        guidePortAxis.geometry.setFromPoints([
+          new THREE.Vector3(targetX, activeDuctTargetBase.y, activeDuctTargetBase.z),
+          new THREE.Vector3(-2.60, activeDuctTargetBase.y, activeDuctTargetBase.z),
+        ]);
+        guidePortAxis.computeLineDistances();
+      }
+    }
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      const prevExplode = state.explode;
+      state.explode += (state.targetExplode - state.explode) * Math.min(1, dt * 8);
+      if (Math.abs(state.explode - prevExplode) > 0.0005) {
+        updateExplodedTransforms();
+        updateAirflowCurves();
+      }
+
+      const speedFactor = (state.activeOptionId === 4) ? 0.45 : (state.activeOptionId === 5) ? 0.60 : 1.0;
+      mateBlowerWheel.rotation.z -= dt * (11.0 * speedFactor);
+
+      if (state.showAirflow) {
+        particles.forEach(p => {
+          p.t += dt * p.baseSpeed * speedFactor;
+          if (p.t > 1) p.t -= 1;
+
+          const pt = p.curve.getPointAt(p.t);
+          p.mesh.position.set(
+            pt.x + p.jx * 0.45,
+            pt.y + p.jy * 0.45,
+            pt.z + p.jz * 0.45
+          );
+          const fade = Math.sin(p.t * Math.PI);
+          p.mesh.scale.setScalar(0.55 + fade * 0.65);
+        });
+      }
+
+      if (state.camAnimating) {
+        camera.position.lerp(state.targetCamPos, Math.min(1, dt * 5));
+        controls.target.lerp(state.targetCamLook, Math.min(1, dt * 5));
+        if (camera.position.distanceTo(state.targetCamPos) < 0.03) {
+          state.camAnimating = false;
+        }
+      }
+
+      controls.update();
+      updateDimensionCallouts();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.onload = function () {
+      selectOption(1);
+      animate();
+    };
+  </script>
+</body>
+</html>
