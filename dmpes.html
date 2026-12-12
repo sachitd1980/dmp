@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Mục Sản Phẩm - Công Ty TNHH Cân Điện Tử Đông Minh Phát</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- AOS Animation CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #0f4c81;
+            --primary-dark: #093154;
+            --primary-light: #e6f0f8;
+            --accent-color: #f59e0b;
+            --accent-hover: #d97706;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-dark);
+            background-color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6, .navbar-brand {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background-color: var(--primary-dark);
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            padding: 8px 0;
+        }
+        .top-bar a {
+            color: #ffffff;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .top-bar a:hover {
+            color: var(--accent-color);
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: #ffffff;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            padding: 12px 0;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: var(--primary-color) !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), #1d70b8);
+            color: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .nav-link {
+            font-weight: 600;
+            color: var(--text-dark) !important;
+            padding: 8px 16px !important;
+            transition: color 0.2s;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary-color) !important;
+        }
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            padding: 10px;
+        }
+        .dropdown-item {
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .dropdown-item:hover {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        /* Search & Cart Buttons */
+        .search-box {
+            position: relative;
+            width: 260px;
+        }
+        .search-box input {
+            border-radius: 50px;
+            padding-left: 18px;
+            padding-right: 40px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-light);
+            font-size: 0.9rem;
+        }
+        .search-box input:focus {
+            box-shadow: 0 0 0 3px var(--primary-light);
+            border-color: var(--primary-color);
+            background-color: #fff;
+        }
+        .search-box button {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: var(--text-muted);
+        }
+        .cart-btn {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: all 0.2s;
+        }
+        .cart-btn:hover {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+        .cart-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background-color: var(--accent-color);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hero Slider */
+        .hero-section {
+            position: relative;
+            background: linear-gradient(135deg, #093154 0%, #0f4c81 60%, #1a6fb5 100%);
+            color: #ffffff;
+            overflow: hidden;
+        }
+        .hero-slide {
+            padding: 80px 0;
+            min-height: 520px;
+            display: flex;
+            align-items: center;
+        }
+        .hero-badge {
+            display: inline-block;
+            background-color: rgba(245, 158, 11, 0.2);
+            border: 1px solid var(--accent-color);
+            color: #fbbf24;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+        .hero-desc {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            margin-bottom: 30px;
+            max-width: 540px;
+        }
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 12px 28px;
+            border-radius: 8px;
+            border: none;
+            transition: all 0.2s;
+        }
+        .btn-accent:hover {
+            background-color: var(--accent-hover);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+        .btn-outline-light-custom {
+            border: 2px solid rgba(255,255,255,0.3);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 10px 26px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .btn-outline-light-custom:hover {
+            background-color: #ffffff;
+            color: var(--primary-color);
+        }
+        .hero-visual-box {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+        }
+        .scale-mockup {
+            background: #1e293b;
+            border-radius: 14px;
+            padding: 25px;
+            border: 4px solid #334155;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .led-display {
+            background: #020617;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-family: 'Courier New', monospace;
+            color: #22c55e;
+            font-size: 2.2rem;
+            font-weight: bold;
+            text-align: right;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+            margin-bottom: 15px;
+        }
+
+        /* Features Strip */
+        .features-strip {
+            background-color: var(--bg-light);
+            border-bottom: 1px solid var(--border-color);
+            padding: 30px 0;
+        }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        /* Section Titles */
+        .section-header {
+            margin-bottom: 45px;
+        }
+        .section-subtitle {
+            color: var(--primary-color);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        /* Category Cards */
+        .category-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+        }
+        .category-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary-color);
+            box-shadow: 0 15px 30px rgba(15, 76, 129, 0.1);
+        }
+        .cat-icon-wrap {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 18px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary-light), #dbeafe);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            transition: all 0.3s;
+        }
+        .category-card:hover .cat-icon-wrap {
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+
+        /* Filter Tabs */
+        .filter-pills .nav-link {
+            border-radius: 50px;
+            padding: 8px 22px !important;
+            margin: 0 4px 8px;
+            background-color: var(--bg-light);
+            color: var(--text-muted) !important;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+        .filter-pills .nav-link.active, .filter-pills .nav-link:hover {
+            background-color: var(--primary-color) !important;
+            color: #ffffff !important;
+            border-color: var(--primary-color);
+        }
+
+        /* Product Cards */
+        .product-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+            transform: translateY(-5px);
+            border-color: #cbd5e1;
+        }
+        .product-img-box {
+            position: relative;
+            height: 210px;
+            background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .product-illustration {
+            width: 110px;
+            height: 110px;
+            border-radius: 20px;
+            background: #ffffff;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary-color);
+            transition: transform 0.3s;
+        }
+        .product-card:hover .product-illustration {
+            transform: scale(1.08);
+        }
+        .product-badge {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-hot {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+        .badge-new {
+            background-color: #dcfce7;
+            color: #16a34a;
+        }
+        .product-actions-overlay {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-icon-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .btn-icon-action:hover {
+            background: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--primary-color);
+        }
+        .product-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-cat-tag {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .product-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+        .product-title:hover {
+            color: var(--primary-color);
+        }
+        .product-specs-mini {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .spec-pill {
+            background: var(--bg-light);
+            padding: 3px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+        .product-footer {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .product-price {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+        .product-old-price {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            display: block;
+        }
+
+        /* Interactive Scale Selector Tool */
+        .advisor-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 24px;
+            padding: 45px;
+            border: 1px solid #cbd5e1;
+        }
+
+        /* Calibration & Service Banner */
+        .service-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            height: 100%;
+            transition: all 0.3s;
+        }
+        .service-card:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+        }
+
+        /* Footer */
+        footer {
+            background-color: #0f172a;
+            color: #94a3b8;
+            padding-top: 65px;
+            padding-bottom: 30px;
+        }
+        footer h5 {
+            color: #ffffff;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        footer ul {
+            list-style: none;
+            padding: 0;
+        }
+        footer ul li {
+            margin-bottom: 10px;
+        }
+        footer ul li a {
+            color: #94a3b8;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        footer ul li a:hover {
+            color: #ffffff;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            z-index: 1080;
+        }
+
+        /* Responsive Tweaks */
+        @media (max-width: 991px) {
+            .hero-title {
+                font-size: 2.1rem;
+            }
+            .search-box {
+                width: 100%;
+                margin: 12px 0;
+            }
+            .advisor-section {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-4">
+                <span><i class="fa-solid fa-phone-volume me-2 text-warning"></i>Điện thoại / Hotline: <a href="tel:02822202959" class="fw-bold">028 2220 2959</a> • <a href="tel:+84903690708" class="fw-bold">+84 90 369 07 08</a></span>
+                <span><i class="fa-solid fa-building me-2 text-warning"></i>MST: 0310280170</span>
+            </div>
+            <div class="d-flex gap-3 align-items-center">
+                <span><i class="fa-solid fa-certificate me-1 text-success"></i>Đạt chuẩn đo lường ĐLVN & OIML</span>
+                <span>|</span>
+                <a href="#calibration-section">Dịch vụ hiệu chuẩn</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <div class="brand-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                <div>
+                    <span class="d-block lh-1">ĐÔNG MINH PHÁT</span>
+                    <small class="text-muted fw-normal" style="font-size: 0.72rem; letter-spacing: 0.5px;">ELECTRONIC SCALE CO., LTD</small>
+                </div>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <i class="fa-solid fa-bars fs-4 text-dark"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Trang chủ</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle active" href="#" role="button" data-bs-toggle="dropdown">
+                            Danh mục sản phẩm
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#products-section" onclick="filterProductsByCategory('industrial')"><i class="fa-solid fa-industry me-2 text-primary"></i>Cân bàn, cân sàn & cân đếm công nghiệp</a></li>
+                            <li><a class="dropdown-item" href="#products-section" onclick="filterProductsByCategory('analytical')"><i class="fa-solid fa-flask me-2 text-primary"></i>Cân phân tích & kỹ thuật (từ 100g)</a></li>
+                            <li><a class="dropdown-item" href="#products-section" onclick="filterProductsByCategory('retail')"><i class="fa-solid fa-store me-2 text-primary"></i>Cân siêu thị & tính tiền</a></li>
+                            <li><a class="dropdown-item" href="#products-section" onclick="filterProductsByCategory('crane')"><i class="fa-solid fa-anchor me-2 text-primary"></i>Cân treo điện tử</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#products-section" onclick="filterProductsByCategory('accessories')"><i class="fa-solid fa-microchip me-2 text-primary"></i>Loadcell & Đầu cân hiển thị</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#advisor-tool">Tư vấn chọn cân</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#calibration-section">Hiệu chuẩn & Sửa chữa</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact-footer">Liên hệ</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Tìm mã cân, tải trọng..." onkeyup="handleSearch()">
+                        <button type="button" onclick="handleSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+
+                    <button class="cart-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-label="Giỏ hàng">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="cart-badge" id="cartCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header / Breadcrumb Banner -->
+    <section class="hero-section py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8" data-aos="fade-right">
+                    <nav aria-label="breadcrumb" class="mb-3">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="#" class="text-white-50 text-decoration-none">Trang chủ</a></li>
+                            <li class="breadcrumb-item active text-warning fw-semibold" aria-current="page">Danh mục sản phẩm</li>
+                        </ol>
+                    </nav>
+                    <h1 class="hero-title mb-3" style="font-size: 2.3rem;">Danh Mục Cân Điện Tử & Giải Pháp Đo Lường Đông Minh Phát</h1>
+                    <p class="hero-desc mb-0" style="max-width: 680px;">Cung cấp các dòng cân điện tử và thiết bị đo lường (từ khoảng 100g đến quy mô công nghiệp lớn): cân công nghiệp, cân bàn, cân sàn, cân treo, cân đếm, cân siêu thị, cân phân tích tại TP. Hồ Chí Minh.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0" data-aos="fade-left">
+                    <button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#quoteModal">
+                        <i class="fa-solid fa-file-invoice-dollar me-2"></i>Yêu Cầu Báo Giá Sỉ / Dự Án
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Category Cards -->
+    <section class="py-5 bg-light border-bottom">
+        <div class="container">
+            <div class="row g-3">
+                <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="50">
+                    <div class="category-card p-3" onclick="filterProductsByCategory('all')">
+                        <div class="cat-icon-wrap" style="width: 54px; height: 54px; font-size: 1.4rem; margin-bottom: 12px;">
+                            <i class="fa-solid fa-border-all"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Tất cả sản phẩm</h6>
+                        <small class="text-muted">Toàn bộ danh mục</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="100">
+                    <div class="category-card p-3" onclick="filterProductsByCategory('industrial')">
+                        <div class="cat-icon-wrap" style="width: 54px; height: 54px; font-size: 1.4rem; margin-bottom: 12px;">
+                            <i class="fa-solid fa-industry"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Cân công nghiệp</h6>
+                        <small class="text-muted">Cân bàn, sàn, đếm</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="150">
+                    <div class="category-card p-3" onclick="filterProductsByCategory('analytical')">
+                        <div class="cat-icon-wrap" style="width: 54px; height: 54px; font-size: 1.4rem; margin-bottom: 12px;">
+                            <i class="fa-solid fa-flask"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Cân phân tích</h6>
+                        <small class="text-muted">Từ ~100g, độ chia nhỏ</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="200">
+                    <div class="category-card p-3" onclick="filterProductsByCategory('retail')">
+                        <div class="cat-icon-wrap" style="width: 54px; height: 54px; font-size: 1.4rem; margin-bottom: 12px;">
+                            <i class="fa-solid fa-store"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Cân siêu thị</h6>
+                        <small class="text-muted">Tính tiền, in tem</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="250">
+                    <div class="category-card p-3" onclick="filterProductsByCategory('crane')">
+                        <div class="cat-icon-wrap" style="width: 54px; height: 54px; font-size: 1.4rem; margin-bottom: 12px;">
+                            <i class="fa-solid fa-anchor"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Cân treo điện tử</h6>
+                        <small class="text-muted">Quy mô công nghiệp</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2" data-aos="fade-up" data-aos-delay="300">
+                    <div class="category-card p-3" onclick="filterProductsByCategory('accessories')">
+                        <div class="cat-icon-wrap" style="width: 54px; height: 54px; font-size: 1.4rem; margin-bottom: 12px;">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <h6 class="fw-bold mb-1">Loadcell & Đầu cân</h6>
+                        <small class="text-muted">Linh kiện thay thế</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Product Catalog Section -->
+    <section id="products-section" class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Left Sidebar Filters -->
+                <div class="col-lg-3">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 sticky-lg-top" style="top: 90px; background-color: var(--bg-light); border: 1px solid var(--border-color) !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                            <h5 class="fw-bold mb-0"><i class="fa-solid fa-filter me-2 text-primary"></i>Bộ Lọc Sản Phẩm</h5>
+                            <button class="btn btn-sm btn-link text-decoration-none p-0 text-muted" onclick="resetCatalogFilters()">Đặt lại</button>
+                        </div>
+
+                        <!-- Category Radio Filter -->
+                        <div class="mb-4">
+                            <label class="fw-bold small text-uppercase text-muted mb-2 d-block">Nhóm thiết bị</label>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="sidebarCat" id="catAll" value="all" checked onchange="filterProductsByCategory(this.value)">
+                                <label class="form-check-label" for="catAll">Tất cả danh mục</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="sidebarCat" id="catInd" value="industrial" onchange="filterProductsByCategory(this.value)">
+                                <label class="form-check-label" for="catInd">Cân bàn, cân sàn & cân đếm</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="sidebarCat" id="catAna" value="analytical" onchange="filterProductsByCategory(this.value)">
+                                <label class="form-check-label" for="catAna">Cân phân tích & kỹ thuật</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="sidebarCat" id="catRet" value="retail" onchange="filterProductsByCategory(this.value)">
+                                <label class="form-check-label" for="catRet">Cân siêu thị & tính tiền</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="sidebarCat" id="catCra" value="crane" onchange="filterProductsByCategory(this.value)">
+                                <label class="form-check-label" for="catCra">Cân treo điện tử</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sidebarCat" id="catAcc" value="accessories" onchange="filterProductsByCategory(this.value)">
+                                <label class="form-check-label" for="catAcc">Loadcell & Đầu cân hiển thị</label>
+                            </div>
+                        </div>
+
+                        <!-- Brand Filter -->
+                        <div class="mb-4">
+                            <label class="fw-bold small text-uppercase text-muted mb-2 d-block">Thương hiệu</label>
+                            <select class="form-select form-select-sm" id="brandFilter" onchange="applyAdvancedFilters()">
+                                <option value="all">Tất cả thương hiệu</option>
+                                <option value="Yaohua">Yaohua (Đài Loan)</option>
+                                <option value="Ohaus">Ohaus (Mỹ)</option>
+                                <option value="METTLER TOLEDO">Mettler Toledo (Thụy Sĩ)</option>
+                                <option value="Keli">Keli Sensing</option>
+                                <option value="Jadever">Jadever (Đài Loan)</option>
+                                <option value="CAS">CAS (Hàn Quốc)</option>
+                            </select>
+                        </div>
+
+                        <!-- Price Range Filter -->
+                        <div class="mb-4">
+                            <label class="fw-bold small text-uppercase text-muted mb-2 d-block">Khoảng giá</label>
+                            <select class="form-select form-select-sm" id="priceFilter" onchange="applyAdvancedFilters()">
+                                <option value="all">Mọi mức giá</option>
+                                <option value="under3">Dưới 3.000.000₫</option>
+                                <option value="3to7">Từ 3.000.000₫ - 7.000.000₫</option>
+                                <option value="over7">Trên 7.000.000₫</option>
+                            </select>
+                        </div>
+
+                        <!-- Feature Checkboxes -->
+                        <div class="mb-4">
+                            <label class="fw-bold small text-uppercase text-muted mb-2 d-block">Tiêu chuẩn & Kết nối</label>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="chkRS232" onchange="applyAdvancedFilters()">
+                                <label class="form-check-label small" for="chkRS232">Cổng truyền thông RS232</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="chkWaterproof" onchange="applyAdvancedFilters()">
+                                <label class="form-check-label small" for="chkWaterproof">Chống nước / Inox 304</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="chkOIML" onchange="applyAdvancedFilters()">
+                                <label class="form-check-label small" for="chkOIML">Đạt chuẩn kiểm định OIML</label>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-3 text-white" style="background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));">
+                            <h6 class="fw-bold mb-1"><i class="fa-solid fa-headset me-2 text-warning"></i>Cần tư vấn kỹ thuật?</h6>
+                            <p class="small text-white-50 mb-3">Đông Minh Phát hỗ trợ chọn đúng tải trọng từ ~100g đến công nghiệp lớn.</p>
+                            <a href="tel:02822202959" class="btn btn-sm btn-accent w-100 fw-bold">Gọi ngay: 028 2220 2959</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Product Listing Grid -->
+                <div class="col-lg-9">
+                    <!-- Top Toolbar: Filter Pills + Sorting + Count -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center bg-light p-3 rounded-4 border mb-4 gap-3">
+                        <div>
+                            <span class="text-muted small">Hiển thị <strong id="visibleCount" class="text-dark">0</strong> sản phẩm phù hợp</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="sortSelect" class="small text-muted text-nowrap mb-0">Sắp xếp theo:</label>
+                            <select id="sortSelect" class="form-select form-select-sm" style="width: 190px;" onchange="applyAdvancedFilters()">
+                                <option value="default">Mặc định (Nổi bật)</option>
+                                <option value="price-asc">Giá: Thấp đến Cao</option>
+                                <option value="price-desc">Giá: Cao đến Thấp</option>
+                                <option value="name-asc">Tên sản phẩm: A - Z</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quick Filter Pills -->
+                    <ul class="nav nav-pills filter-pills mb-4" id="categoryTabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-cat="all" onclick="filterProductsByCategory('all', this)">Tất cả</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-cat="industrial" onclick="filterProductsByCategory('industrial', this)">Cân công nghiệp & đếm</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-cat="analytical" onclick="filterProductsByCategory('analytical', this)">Cân phân tích</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-cat="retail" onclick="filterProductsByCategory('retail', this)">Cân siêu thị</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-cat="crane" onclick="filterProductsByCategory('crane', this)">Cân treo</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-cat="accessories" onclick="filterProductsByCategory('accessories', this)">Loadcell & Đầu cân</button>
+                        </li>
+                    </ul>
+
+                    <!-- Product Grid -->
+                    <div class="row g-4" id="productGrid">
+                        <!-- Rendered dynamically by JS -->
+                    </div>
+
+                    <!-- Pagination UI -->
+                    <nav aria-label="Phân trang danh mục" class="mt-5">
+                        <ul class="pagination justify-content-center" id="catalogPagination">
+                            <li class="page-item disabled"><a class="page-link" href="#products-section">Trước</a></li>
+                            <li class="page-item active"><a class="page-link" href="#products-section" style="background-color: var(--primary-color); border-color: var(--primary-color);">1</a></li>
+                            <li class="page-item"><a class="page-link text-dark" href="#products-section" onclick="showToast('Đang hiển thị toàn bộ sản phẩm hiện có trong kho!')">2</a></li>
+                            <li class="page-item"><a class="page-link text-dark" href="#products-section" onclick="showToast('Đang hiển thị toàn bộ sản phẩm hiện có trong kho!')">Sau</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Scale Advisor Tool -->
+    <section id="advisor-tool" class="py-5">
+        <div class="container">
+            <div class="advisor-section" data-aos="fade-up">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-5">
+                        <span class="section-subtitle">Công cụ hỗ trợ kỹ thuật</span>
+                        <h2 class="section-title mb-3">Tư Vấn Chọn Cân Tự Động</h2>
+                        <p class="text-muted mb-4">Chọn môi trường sử dụng và mức tải trọng tối đa (từ khoảng 100g đến quy mô công nghiệp lớn) để hệ thống đề xuất dòng cân phù hợp nhất.</p>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">1. Môi trường & Mục đích sử dụng</label>
+                            <select class="form-select" id="advEnv">
+                                <option value="dry">Kho bãi khô ráo, đóng gói, cân đếm công nghiệp</option>
+                                <option value="wet">Thủy sản, thực phẩm ẩm ướt, hóa chất (Cần Inox/IP68)</option>
+                                <option value="lab">Phòng thí nghiệm, kiểm định mẫu vật chính xác cao</option>
+                                <option value="retail">Cửa hàng thực phẩm, siêu thị, tính tiền in tem</option>
+                                <option value="heavy">Xưởng cơ khí, sắt thép, cẩu hàng tải trọng lớn</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">2. Mức tải trọng tối đa (Max Capacity)</label>
+                            <select class="form-select" id="advCapacity">
+                                <option value="small">Khoảng 100g - Dưới 3kg (Phân tích / Kỹ thuật)</option>
+                                <option value="medium" selected>30kg - 500kg (Cân bàn / Cân đếm)</option>
+                                <option value="large">1 tấn - 5 tấn (Cân sàn công nghiệp)</option>
+                                <option value="xlarge">Trên 5 tấn (Cân treo móc cẩu / Công nghiệp lớn)</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-accent w-100" onclick="runScaleAdvisor()">
+                            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Phân Tích & Đề Xuất Cấu Hình
+                        </button>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="bg-white p-4 rounded-4 border shadow-sm">
+                            <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+                                <div class="feature-icon"><i class="fa-solid fa-microchip"></i></div>
+                                <div>
+                                    <h5 class="fw-bold mb-0">Kết Quả Đề Xuất Kỹ Thuật</h5>
+                                    <small class="text-muted">Dựa trên tiêu chuẩn đo lường Việt Nam ĐLVN</small>
+                                </div>
+                            </div>
+                            <div id="advisorContent">
+                                <div class="alert alert-info border-0 mb-3">
+                                    <strong>Cấu hình khuyến nghị:</strong> Cân bàn điện tử công nghiệp khung thép chịu lực (150kg - 500kg).
+                                </div>
+                                <ul class="list-unstyled mb-4">
+                                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i><strong>Độ bền:</strong> Khung thép sơn tĩnh điện dày dặn, chống quá tải cơ học.</li>
+                                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i><strong>Pin sạc:</strong> Dung lượng lớn hoạt động liên tục 72 giờ không cần cắm điện.</li>
+                                    <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i><strong>Ứng dụng:</strong> Lý tưởng cho kho vận, đóng gói hàng hóa, xưởng cơ khí.</li>
+                                </ul>
+                                <div class="p-3 bg-light rounded-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                                    <div>
+                                        <small class="text-muted d-block">Sản phẩm tiêu biểu phù hợp:</small>
+                                        <strong class="text-dark">Cân Bàn Công Nghiệp Yaohua A12E 300kg (3.450.000₫)</strong>
+                                    </div>
+                                    <button class="btn btn-sm btn-accent text-nowrap" onclick="addProductToCart(1)">Thêm vào giỏ</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calibration & Services Section -->
+    <section id="calibration-section" class="py-5 bg-light border-top">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="section-subtitle">Dịch vụ kỹ thuật chuyên sâu</span>
+                <h2 class="section-title">Kiểm Định, Hiệu Chuẩn & Bảo Trì Tận Nơi</h2>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4" data-aos="fade-up">
+                    <div class="service-card">
+                        <div class="feature-icon mb-3"><i class="fa-solid fa-stamp"></i></div>
+                        <h5 class="fw-bold">Kiểm Định Nhà Nước (ĐLVN)</h5>
+                        <p class="text-muted small mb-0">Cấp giấy chứng nhận và tem kiểm định hợp pháp cho cân thương mại, cân bàn, cân sàn, cân đếm và cân công nghiệp theo quy định đo lường.</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="service-card">
+                        <div class="feature-icon mb-3"><i class="fa-solid fa-weight-hanging"></i></div>
+                        <h5 class="fw-bold">Hiệu Chuẩn Quả Chuẩn F1/M1</h5>
+                        <p class="text-muted small mb-0">Sử dụng bộ quả cân chuẩn inox để hiệu chỉnh độ tuyến tính, độ lặp lại cho cân phân tích (từ ~100g) và dây chuyền sản xuất.</p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="service-card">
+                        <div class="feature-icon mb-3"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                        <h5 class="fw-bold">Sửa Chữa & Thay Thế Loadcell</h5>
+                        <p class="text-muted small mb-0">Sẵn kho linh kiện chính hãng Keli, Zemic, Mettler Toledo, Ohaus, Yaohua. Xử lý nhanh lỗi nhảy số, đứt tín hiệu loadcell, nâng cấp kết nối dữ liệu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact-footer">
+        <div class="container">
+            <div class="row g-4 pb-5 border-bottom border-secondary">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="brand-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                        <h4 class="text-white fw-bold mb-0">CÔNG TY TNHH CÂN ĐIỆN TỬ ĐÔNG MINH PHÁT</h4>
+                    </div>
+                    <p class="small mb-3">Dong Minh Phat Electronic Scale Company Limited • MST: <strong>0310280170</strong> (đăng ký ngày 26/09/2010). Doanh nghiệp cung cấp cân điện tử và giải pháp đo lường tại TP. Hồ Chí Minh.</p>
+                    <ul class="small">
+                        <li><i class="fa-solid fa-location-dot text-warning me-2"></i>Phòng 1901, Tầng 19, Tòa nhà Saigon Trade Center, 37 Tôn Đức Thắng, Phường Sài Gòn (trước đây thuộc P. Bến Nghé, Quận 1), TP. Hồ Chí Minh</li>
+                        <li><i class="fa-solid fa-map-pin text-warning me-2"></i>Địa chỉ hồ sơ/giao dịch khác ghi nhận: Tầng 2, tòa nhà Rosana (60 Nguyễn Đình Chiểu) hoặc P606, Khu B, tòa nhà Indochina (4 Nguyễn Đình Chiểu); ghi nhận cũ tại Bình Thạnh.</li>
+                        <li><i class="fa-solid fa-phone text-warning me-2"></i>Điện thoại bàn: 028 2220 2959 • Liên hệ / Facebook: +84 90 369 07 08</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-4">
+                    <h5>Danh Mục Chính</h5>
+                    <ul class="small">
+                        <li><a href="#products-section" onclick="filterProductsByCategory('industrial')">Cân bàn, cân sàn & cân đếm</a></li>
+                        <li><a href="#products-section" onclick="filterProductsByCategory('analytical')">Cân phân tích & kỹ thuật</a></li>
+                        <li><a href="#products-section" onclick="filterProductsByCategory('retail')">Cân siêu thị tính tiền</a></li>
+                        <li><a href="#products-section" onclick="filterProductsByCategory('crane')">Cân treo điện tử</a></li>
+                        <li><a href="#products-section" onclick="filterProductsByCategory('accessories')">Loadcell & đầu cân</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-4">
+                    <h5>Hỗ Trợ & Chính Sách</h5>
+                    <ul class="small">
+                        <li><a href="#calibration-section">Dịch vụ kiểm định & hiệu chuẩn</a></li>
+                        <li><a href="#advisor-tool">Tư vấn chọn cấu hình cân</a></li>
+                        <li><a href="#" data-bs-toggle="modal" data-bs-target="#quoteModal">Yêu cầu báo giá dự án</a></li>
+                        <li><a href="#">Chính sách bảo hành thiết bị</a></li>
+                        <li><a href="#">Hướng dẫn hiệu chuẩn đầu cân</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-4">
+                    <h5>Nhận Bảng Giá Ưu Đãi</h5>
+                    <p class="small">Đăng ký email để nhận catalogue mới nhất và báo giá chiết khấu cho đại lý, nhà máy.</p>
+                    <form onsubmit="handleNewsletter(event)">
+                        <div class="input-group mb-3">
+                            <input type="email" class="form-control form-control-sm" placeholder="Email của bạn..." required>
+                            <button class="btn btn-accent btn-sm" type="submit">Đăng ký</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-4 small">
+                <p class="mb-2 mb-md-0">&copy; 2026 Công Ty TNHH Cân Điện Tử Đông Minh Phát (MST: 0310280170). Bảo lưu mọi quyền.</p>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-white-50"><i class="fa-brands fa-facebook fs-5"></i></a>
+                    <a href="#" class="text-white-50"><i class="fa-brands fa-youtube fs-5"></i></a>
+                    <a href="#" class="text-white-50"><i class="fa-solid fa-comment-dots fs-5"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Offcanvas -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-cart-shopping me-2 text-primary"></i>Giỏ Hàng Báo Giá</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <div id="cartItemsContainer" class="flex-grow-1 overflow-auto">
+                <!-- Cart items rendered dynamically -->
+            </div>
+            <div class="border-top pt-3 mt-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold">Tạm tính (Chưa VAT):</span>
+                    <span class="fs-5 fw-bold text-primary" id="cartTotal">0₫</span>
+                </div>
+                <button class="btn btn-accent w-100 mb-2" data-bs-toggle="modal" data-bs-target="#quoteModal" data-bs-dismiss="offcanvas">
+                    Gửi Yêu Cầu Đặt Hàng / Báo Giá
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Quick View Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold" id="modalProdTitle">Chi tiết sản phẩm</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="modalProdBody">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quote Request Modal -->
+    <div class="modal fade" id="quoteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-file-signature me-2"></i>Yêu Cầu Báo Giá Nhanh</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form onsubmit="submitQuoteForm(event)">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Họ và tên / Đơn vị *</label>
+                            <input type="text" class="form-control" placeholder="VD: Anh Minh - Công ty Cơ Khí ABC" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại / Zalo *</label>
+                            <input type="tel" class="form-control" placeholder="028 2220 2959 / +84 90 369 07 08" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Sản phẩm / Nhu cầu cần tư vấn</label>
+                            <textarea class="form-control" rows="3" placeholder="Ghi rõ tải trọng cân (từ ~100g đến công nghiệp lớn), kích thước bàn cân hoặc mã sản phẩm..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-accent">Gửi Yêu Cầu Ngay</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast align-items-center text-bg-dark border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fa-solid fa-circle-check text-success me-2"></i>
+                    <span id="toastMessage">Thao tác thành công!</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AOS Animation JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 700,
+            once: true
+        });
+
+        // Product Database
+        const products = [
+            {
+                id: 1,
+                name: "Cân Bàn Công Nghiệp Yaohua A12E 300kg",
+                category: "industrial",
+                categoryName: "Cân công nghiệp",
+                brand: "Yaohua",
+                price: 3450000,
+                oldPrice: 3900000,
+                capacity: "300kg",
+                division: "50g",
+                badge: "Bán chạy",
+                badgeClass: "badge-hot",
+                icon: "fa-weight-scale",
+                rs232: true,
+                waterproof: false,
+                oiml: true,
+                specs: [
+                    "Mức cân tối đa: 300kg (Bước nhảy d = 50g)",
+                    "Kích thước bàn cân: 400 x 500 mm, mặt mâm Inox 304",
+                    "Đầu hiển thị XK3190-A12E LED xanh chống chói",
+                    "Pin sạc 6V/4.5Ah dùng liên tục 72 giờ",
+                    "Cổng giao tiếp RS232 kết nối máy tính, bảng đèn phụ"
+                ]
+            },
+            {
+                id: 2,
+                name: "Cân Phân Tích Kỹ Thuật Ohaus Pioneer PX224",
+                category: "analytical",
+                categoryName: "Cân phân tích",
+                brand: "Ohaus",
+                price: 18500000,
+                oldPrice: 20200000,
+                capacity: "220g",
+                division: "0.0001g",
+                badge: "Chuẩn OIML",
+                badgeClass: "badge-new",
+                icon: "fa-flask-vial",
+                rs232: true,
+                waterproof: false,
+                oiml: true,
+                specs: [
+                    "Khả năng cân: 220g (từ mức mẫu nhỏ ~100g trở lên) | Độ đọc: 0.1mg",
+                    "Chuẩn nội tự động (InCal) theo nhiệt độ môi trường",
+                    "Lồng kính chắn gió 3 cửa trượt chống tĩnh điện",
+                    "Cổng kết nối RS232 và USB Device xuất dữ liệu GLP/GMP",
+                    "Đĩa cân thép không gỉ đường kính 90mm"
+                ]
+            },
+            {
+                id: 3,
+                name: "Cân Siêu Thị In Tem Mã Vạch CAS CL5200",
+                category: "retail",
+                categoryName: "Cân siêu thị",
+                brand: "CAS",
+                price: 12900000,
+                oldPrice: 14500000,
+                capacity: "30kg",
+                division: "5g/10g",
+                badge: "Bán chạy",
+                badgeClass: "badge-hot",
+                icon: "fa-barcode",
+                rs232: true,
+                waterproof: false,
+                oiml: true,
+                specs: [
+                    "Tải trọng kép: 15kg (d=5g) / 30kg (d=10g)",
+                    "Bộ nhớ lưu trữ lên đến 10.000 mã hàng PLU",
+                    "Tích hợp máy in nhiệt tốc độ cao 100mm/s",
+                    "Kết nối mạng LAN Ethernet / Wi-Fi đồng bộ phần mềm POS",
+                    "Màn hình LCD 2 mặt hiển thị đầy đủ tên hàng, đơn giá, thành tiền"
+                ]
+            },
+            {
+                id: 4,
+                name: "Cân Treo Điện Tử Công Nghiệp OCS-XZ 5 Tấn",
+                category: "crane",
+                categoryName: "Cân treo điện tử",
+                brand: "Jadever",
+                price: 6850000,
+                oldPrice: 7600000,
+                capacity: "5000kg",
+                division: "2kg",
+                badge: "Mới",
+                badgeClass: "badge-new",
+                icon: "fa-anchor",
+                rs232: false,
+                waterproof: true,
+                oiml: true,
+                specs: [
+                    "Mức cân tối đa: 5 Tấn (Bước nhảy d = 2kg)",
+                    "Vỏ hợp kim nhôm đúc nguyên khối chống va đập, chống bụi",
+                    "Móc cẩu xoay 360 độ tiêu chuẩn an toàn quá tải 300%",
+                    "Màn hình LED đỏ cao 30mm nhìn rõ từ khoảng cách 25m",
+                    "Kèm điều khiển từ xa (Remote) trừ bì và giữ số Hold"
+                ]
+            },
+            {
+                id: 5,
+                name: "Cân Sàn Công Nghiệp Inox 304 Chống Nước 2 Tấn",
+                category: "industrial",
+                categoryName: "Cân công nghiệp",
+                brand: "METTLER TOLEDO",
+                price: 15400000,
+                oldPrice: 17000000,
+                capacity: "2000kg",
+                division: "0.5kg",
+                badge: "IP68",
+                badgeClass: "badge-new",
+                icon: "fa-industry",
+                rs232: true,
+                waterproof: true,
+                oiml: true,
+                specs: [
+                    "Kích thước sàn cân: 1.2m x 1.2m toàn bộ Inox 304 dày 5mm",
+                    "4 Loadcell hàn kín laser đạt chuẩn chống nước IP68",
+                    "Đầu cân Inox chuyên dụng cho nhà máy thủy sản, hóa chất",
+                    "Hộp nối tín hiệu chống ẩm mốc, chống nhiễu công nghiệp",
+                    "Hỗ trợ giao thức truyền thông RS232 / Modbus RTU"
+                ]
+            },
+            {
+                id: 6,
+                name: "Cảm Biến Lực Loadcell Keli SQB 1 Tấn - 5 Tấn",
+                category: "accessories",
+                categoryName: "Loadcell & Đầu cân",
+                brand: "Keli",
+                price: 1450000,
+                oldPrice: 1750000,
+                capacity: "1T - 5T",
+                division: "C3",
+                badge: "Chính hãng",
+                badgeClass: "badge-hot",
+                icon: "fa-microchip",
+                rs232: false,
+                waterproof: true,
+                oiml: true,
+                specs: [
+                    "Dạng thanh uốn (Shear Beam) hợp kim thép mạ Niken",
+                    "Cấp chính xác: OIML R60 C3",
+                    "Điện áp kích thích: 10V ~ 12V DC | Độ nhạy: 2.0 ± 0.002 mV/V",
+                    "Cấp bảo vệ chống nước, bụi bẩn chuẩn IP67",
+                    "Ứng dụng cho cân sàn, cân bồn, cân phễu định lượng"
+                ]
+            },
+            {
+                id: 7,
+                name: "Cân Tính Tiền Chống Nước JPA 30kg",
+                category: "retail",
+                categoryName: "Cân siêu thị",
+                brand: "Jadever",
+                price: 2150000,
+                oldPrice: 2500000,
+                capacity: "30kg",
+                division: "5g",
+                badge: "Giá tốt",
+                badgeClass: "badge-new",
+                icon: "fa-store",
+                rs232: false,
+                waterproof: true,
+                oiml: true,
+                specs: [
+                    "Mức cân tối đa: 30kg | Độ chia: 5g",
+                    "Bo mạch phủ keo chống ẩm chuyên dùng cho sạp hải sản, trái cây",
+                    "2 mặt màn hình LED đỏ siêu sáng tiết kiệm điện",
+                    "Đĩa cân Inox 304 bo góc an toàn, dễ vệ sinh",
+                    "Phím bấm cơ học bọc màng silicon chống thấm nước"
+                ]
+            },
+            {
+                id: 8,
+                name: "Cân Đếm Điện Tử Công Nghiệp Jadever JWL 30kg",
+                category: "industrial",
+                categoryName: "Cân công nghiệp",
+                brand: "Jadever",
+                price: 3850000,
+                oldPrice: 4300000,
+                capacity: "30kg",
+                division: "1g",
+                badge: "Cân đếm",
+                badgeClass: "badge-hot",
+                icon: "fa-calculator",
+                rs232: true,
+                waterproof: false,
+                oiml: true,
+                specs: [
+                    "Mức cân tối đa: 30kg | Bước nhảy: 1g (hỗ trợ đếm mẫu từ ~100g)",
+                    "3 màn hình LED hiển thị Trọng lượng - Đơn trọng lượng - Số lượng",
+                    "Tích hợp chức năng cảnh báo hi/lo/ok và cộng dồn số lượng",
+                    "Pin sạc tích hợp, bàn phím cơ dễ thao tác kiểm kê kho",
+                    "Cổng RS232 kết nối máy tính hoặc máy in tem"
+                ]
+            },
+            {
+                id: 9,
+                name: "Cân Kỹ Thuật Điện Tử Ohaus SPX2202 2200g",
+                category: "analytical",
+                categoryName: "Cân phân tích",
+                brand: "Ohaus",
+                price: 8900000,
+                oldPrice: 9800000,
+                capacity: "2200g",
+                division: "0.01g",
+                badge: "Chuẩn OIML",
+                badgeClass: "badge-new",
+                icon: "fa-flask",
+                rs232: true,
+                waterproof: false,
+                oiml: true,
+                specs: [
+                    "Mức cân tối đa: 2200g | Bước nhảy: 0.01g (2 số lẻ)",
+                    "Thời gian ổn định nhanh chỉ trong 1 giây",
+                    "Bảo vệ quá tải cơ học gấp 10 lần tải trọng danh định",
+                    "Màn hình LCD có đèn nền sáng rõ, dễ đọc",
+                    "Tùy chọn kết nối RS232, USB hoặc Bluetooth"
+                ]
+            }
+        ];
+
+        let currentCategory = 'all';
+        let cart = [];
+
+        function formatVND(amount) {
+            return amount.toLocaleString('vi-VN') + '₫';
+        }
+
+        function renderProducts(list = products) {
+            const grid = document.getElementById('productGrid');
+            const countEl = document.getElementById('visibleCount');
+            if (countEl) countEl.innerText = list.length;
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <div class="mb-3 text-muted" style="font-size: 3rem;"><i class="fa-solid fa-box-open"></i></div>
+                        <h5 class="fw-bold">Không tìm thấy sản phẩm phù hợp</h5>
+                        <p class="text-muted">Vui lòng thử điều chỉnh từ khóa tìm kiếm hoặc đặt lại bộ lọc danh mục.</p>
+                        <button class="btn btn-accent" onclick="resetCatalogFilters()">Xem tất cả sản phẩm</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(p => `
+                <div class="col-md-6 col-xl-4" data-aos="fade-up">
+                    <div class="product-card">
+                        <div class="product-img-box">
+                            <span class="product-badge ${p.badgeClass}">${p.badge}</span>
+                            <div class="product-actions-overlay">
+                                <button class="btn-icon-action" title="Xem thông số kỹ thuật" onclick="openProductModal(${p.id})">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button class="btn-icon-action" title="Thêm vào giỏ báo giá" onclick="addProductToCart(${p.id})">
+                                    <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                            </div>
+                            <div class="product-illustration" onclick="openProductModal(${p.id})" style="cursor: pointer;">
+                                <i class="fa-solid ${p.icon}"></i>
+                            </div>
+                        </div>
+                        <div class="product-body">
+                            <div class="product-cat-tag">${p.categoryName} • ${p.brand}</div>
+                            <h5 class="product-title" onclick="openProductModal(${p.id})">${p.name}</h5>
+                            <div class="product-specs-mini">
+                                <span class="spec-pill"><i class="fa-solid fa-weight-hanging me-1 text-primary"></i>Max: ${p.capacity}</span>
+                                <span class="spec-pill"><i class="fa-solid fa-ruler me-1 text-primary"></i>d = ${p.division}</span>
+                            </div>
+                            <div class="product-footer">
+                                <div>
+                                    <span class="product-old-price">${formatVND(p.oldPrice)}</span>
+                                    <span class="product-price">${formatVND(p.price)}</span>
+                                </div>
+                                <button class="btn btn-sm btn-accent" onclick="addProductToCart(${p.id})">
+                                    <i class="fa-solid fa-plus me-1"></i>Chọn mua
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterProductsByCategory(cat, btnEl = null) {
+            currentCategory = cat;
+
+            // Sync pill tabs
+            document.querySelectorAll('#categoryTabs .nav-link').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-cat') === cat) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Sync sidebar radios
+            const radioEl = document.querySelector(`input[name="sidebarCat"][value="${cat}"]`);
+            if (radioEl) radioEl.checked = true;
+
+            applyAdvancedFilters();
+        }
+
+        function applyAdvancedFilters() {
+            const keyword = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const brand = document.getElementById('brandFilter')?.value || 'all';
+            const priceRange = document.getElementById('priceFilter')?.value || 'all';
+            const reqRS232 = document.getElementById('chkRS232')?.checked || false;
+            const reqWaterproof = document.getElementById('chkWaterproof')?.checked || false;
+            const reqOIML = document.getElementById('chkOIML')?.checked || false;
+            const sortBy = document.getElementById('sortSelect')?.value || 'default';
+
+            let filtered = products.filter(p => {
+                if (currentCategory !== 'all' && p.category !== currentCategory) return false;
+                if (brand !== 'all' && p.brand !== brand) return false;
+                if (priceRange === 'under3' && p.price >= 3000000) return false;
+                if (priceRange === '3to7' && (p.price < 3000000 || p.price > 7000000)) return false;
+                if (priceRange === 'over7' && p.price <= 7000000) return false;
+                if (reqRS232 && !p.rs232) return false;
+                if (reqWaterproof && !p.waterproof) return false;
+                if (reqOIML && !p.oiml) return false;
+                if (keyword) {
+                    const matchName = p.name.toLowerCase().includes(keyword);
+                    const matchBrand = p.brand.toLowerCase().includes(keyword);
+                    const matchCap = p.capacity.toLowerCase().includes(keyword);
+                    if (!matchName && !matchBrand && !matchCap) return false;
+                }
+                return true;
+            });
+
+            if (sortBy === 'price-asc') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (sortBy === 'price-desc') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (sortBy === 'name-asc') {
+                filtered.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+            }
+
+            renderProducts(filtered);
+        }
+
+        function resetCatalogFilters() {
+            currentCategory = 'all';
+            if (document.getElementById('searchInput')) document.getElementById('searchInput').value = '';
+            if (document.getElementById('brandFilter')) document.getElementById('brandFilter').value = 'all';
+            if (document.getElementById('priceFilter')) document.getElementById('priceFilter').value = 'all';
+            if (document.getElementById('chkRS232')) document.getElementById('chkRS232').checked = false;
+            if (document.getElementById('chkWaterproof')) document.getElementById('chkWaterproof').checked = false;
+            if (document.getElementById('chkOIML')) document.getElementById('chkOIML').checked = false;
+            if (document.getElementById('sortSelect')) document.getElementById('sortSelect').value = 'default';
+            filterProductsByCategory('all');
+            showToast('Đã đặt lại toàn bộ bộ lọc danh mục!');
+        }
+
+        function handleSearch() {
+            applyAdvancedFilters();
+        }
+
+        function openProductModal(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+
+            document.getElementById('modalProdTitle').innerText = prod.name;
+            document.getElementById('modalProdBody').innerHTML = `
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-5 text-center">
+                        <div class="p-5 rounded-4 bg-light border d-flex align-items-center justify-content-center">
+                            <i class="fa-solid ${prod.icon} text-primary" style="font-size: 5rem;"></i>
+                        </div>
+                        <div class="mt-3">
+                            <span class="badge bg-primary-subtle text-primary me-1">${prod.brand}</span>
+                            <span class="badge bg-success-subtle text-success">Đông Minh Phát • Chuẩn ĐLVN/OIML</span>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="mb-2">
+                            <span class="text-muted text-decoration-line-through me-2">${formatVND(prod.oldPrice)}</span>
+                            <span class="fs-4 fw-bold text-primary">${formatVND(prod.price)}</span>
+                        </div>
+                        <h6 class="fw-bold mt-3 mb-2">Thông số kỹ thuật nổi bật:</h6>
+                        <ul class="small text-muted ps-3 mb-4">
+                            ${prod.specs.map(s => `<li class="mb-1">${s}</li>`).join('')}
+                        </ul>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-accent flex-fill" onclick="addProductToCart(${prod.id})" data-bs-dismiss="modal">
+                                <i class="fa-solid fa-cart-plus me-2"></i>Thêm vào giỏ báo giá
+                            </button>
+                            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#quoteModal" data-bs-dismiss="modal">
+                                Tư vấn nhanh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            new bootstrap.Modal(document.getElementById('productModal')).show();
+        }
+
+        function addProductToCart(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...prod, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`Đã thêm "${prod.name}" vào giỏ hàng!`);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const countEl = document.getElementById('cartCount');
+            const container = document.getElementById('cartItemsContainer');
+            const totalEl = document.getElementById('cartTotal');
+
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+            countEl.innerText = totalQty;
+            totalEl.innerText = formatVND(totalPrice);
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="fa-solid fa-cart-arrow-down fs-1 mb-3 opacity-50"></i>
+                        <p class="mb-0">Chưa có thiết bị nào trong giỏ báo giá.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="d-flex align-items-center justify-content-between border-bottom py-3 gap-2">
+                    <div>
+                        <h6 class="fw-bold mb-1 small">${item.name}</h6>
+                        <small class="text-primary fw-semibold">${formatVND(item.price)} x ${item.qty}</small>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${item.id})">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function runScaleAdvisor() {
+            const env = document.getElementById('advEnv').value;
+            const cap = document.getElementById('advCapacity').value;
+            const content = document.getElementById('advisorContent');
+
+            let recTitle = "";
+            let recBullets = [];
+            let suggestedProdId = 1;
+
+            if (env === 'lab' || cap === 'small') {
+                recTitle = "Cân phân tích / kỹ thuật độ chính xác cao (từ ~100g, chuẩn OIML).";
+                recBullets = [
+                    "<strong>Cảm biến lực:</strong> Độ phân giải cao, ổn định nhanh cho mẫu vật nhỏ.",
+                    "<strong>Thiết kế:</strong> Lồng kính chắn gió hoặc đĩa cân Inox 304 không gỉ.",
+                    "<strong>Kết nối:</strong> Cổng RS232 xuất dữ liệu trực tiếp ra máy tính / máy in phiếu."
+                ];
+                suggestedProdId = 2;
+            } else if (env === 'retail') {
+                recTitle = "Cân điện tử thương mại tích hợp tính tiền & in tem mã vạch.";
+                recBullets = [
+                    "<strong>Tốc độ xử lý:</strong> Chốt số nhanh trong 0.5 giây, bộ nhớ lưu mã hàng PLU.",
+                    "<strong>Thiết kế:</strong> Màn hình hiển thị 2 mặt rõ nét cho người bán và khách hàng.",
+                    "<strong>Tiện ích:</strong> Kết nối phần mềm quản lý bán hàng POS qua LAN/Wi-Fi."
+                ];
+                suggestedProdId = 3;
+            } else if (env === 'wet') {
+                recTitle = "Cân sàn / Cân bàn toàn bộ Inox 304 chống nước đạt chuẩn IP68.";
+                recBullets = [
+                    "<strong>Vật liệu:</strong> Khung và mặt bàn cân Inox 304 chống ăn mòn muối, axit nhẹ.",
+                    "<strong>Loadcell:</strong> Cảm biến lực hàn kín laser chống thấm nước tuyệt đối.",
+                    "<strong>Bảo trì:</strong> Dễ dàng xịt rửa vệ sinh cuối ca sản xuất."
+                ];
+                suggestedProdId = 5;
+            } else if (env === 'heavy' || cap === 'xlarge') {
+                recTitle = "Cân treo móc cẩu công nghiệp tải trọng lớn hoặc Cân sàn chịu lực.";
+                recBullets = [
+                    "<strong>An toàn:</strong> Hệ số quá tải an toàn cao, móc cẩu thép hợp kim đúc.",
+                    "<strong>Hiển thị:</strong> Màn hình LED đỏ siêu sáng đọc rõ trong nhà xưởng và ngoài trời.",
+                    "<strong>Điều khiển:</strong> Tích hợp Remote điều khiển trừ bì từ xa tiện lợi."
+                ];
+                suggestedProdId = 4;
+            } else {
+                recTitle = "Cân bàn / cân đếm điện tử công nghiệp khung thép chịu lực (150kg - 500kg).";
+                recBullets = [
+                    "<strong>Độ bền:</strong> Khung thép sơn tĩnh điện dày dặn, chống quá tải cơ học.",
+                    "<strong>Pin sạc:</strong> Dung lượng lớn hoạt động liên tục 72 giờ không cần cắm điện.",
+                    "<strong>Ứng dụng:</strong> Lý tưởng cho kho vận, cân đếm linh kiện, đóng gói hàng hóa."
+                ];
+                suggestedProdId = 1;
+            }
+
+            const prod = products.find(p => p.id === suggestedProdId);
+
+            content.innerHTML = `
+                <div class="alert alert-info border-0 mb-3">
+                    <strong>Cấu hình khuyến nghị:</strong> ${recTitle}
+                </div>
+                <ul class="list-unstyled mb-4">
+                    ${recBullets.map(b => `<li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i>${b}</li>`).join('')}
+                </ul>
+                <div class="p-3 bg-light rounded-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                    <div>
+                        <small class="text-muted d-block">Sản phẩm tiêu biểu phù hợp:</small>
+                        <strong class="text-dark">${prod.name} (${formatVND(prod.price)})</strong>
+                    </div>
+                    <button class="btn btn-sm btn-accent text-nowrap" onclick="addProductToCart(${prod.id})">Thêm vào giỏ</button>
+                </div>
+            `;
+            showToast("Đã cập nhật cấu hình cân đề xuất!");
+        }
+
+        // Form Submissions & Toast
+        function submitQuoteForm(e) {
+            e.preventDefault();
+            bootstrap.Modal.getInstance(document.getElementById('quoteModal')).hide();
+            e.target.reset();
+            showToast("Đã gửi yêu cầu thành công! Đông Minh Phát sẽ liên hệ hỗ trợ sớm nhất.");
+        }
+
+        function handleNewsletter(e) {
+            e.preventDefault();
+            e.target.reset();
+            showToast("Đăng ký nhận bảng giá ưu đãi thành công!");
+        }
+
+        function showToast(msg) {
+            document.getElementById('toastMessage').innerText = msg;
+            const toast = new bootstrap.Toast(document.getElementById('liveToast'));
+            toast.show();
+        }
+
+        // Initial Render
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+        });
+    </script>
+</body>
+</html>
