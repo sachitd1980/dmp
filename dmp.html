@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công Ty TNHH Cân Điện Tử Đông Minh Phát | Dong Minh Phat Electronic Scale</title>
+    <meta name="description" content="Công Ty TNHH Cân Điện Tử Đông Minh Phát (MST: 0310280170) - Doanh nghiệp cung cấp cân điện tử và giải pháp đo lường chính xác từ 100g đến quy mô công nghiệp lớn tại TP. Hồ Chí Minh từ năm 2010.">
+
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', '"Space Grotesk"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#050a14',
+                        slateDeep: '#0b1324',
+                        slateCard: '#0f1b33',
+                        cyanTech: '#38bdf8',
+                        amberTech: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --bg-obsidian: #050a14;
+            --bg-deep: #0b1324;
+            --cyan-glow: #38bdf8;
+            --amber-glow: #f59e0b;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: #e2e8f0;
+            overflow-x: hidden;
+            selection-background-color: rgba(56, 189, 248, 0.3);
+        }
+
+        /* Subtle Engineering Grid Background */
+        .bg-eng-grid {
+            background-image: 
+                linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+            background-size: 48px 48px;
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(11, 19, 36, 0.68);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .glass-panel-bright {
+            background: linear-gradient(145deg, rgba(15, 27, 51, 0.82), rgba(7, 13, 26, 0.92));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        /* 3D Perspective Tilt Card */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+            will-change: transform;
+        }
+        .tilt-card:hover {
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 25px 50px -12px rgba(56, 189, 248, 0.14);
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glow Accents */
+        .text-gradient-tech {
+            background: linear-gradient(135deg, #ffffff 0%, #bae6fd 50%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-amber {
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050a14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+
+        /* Radar Pulse Animation for Saigon Trade Center SVG */
+        @keyframes radarPing {
+            0% { transform: scale(0.6); opacity: 0.9; }
+            100% { transform: scale(2.8); opacity: 0; }
+        }
+        .radar-ring {
+            transform-origin: center;
+            animation: radarPing 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+        .radar-ring-delay {
+            transform-origin: center;
+            animation: radarPing 2.6s cubic-bezier(0, 0, 0.2, 1) 1.3s infinite;
+        }
+
+        /* Active 3D Studio Tab */
+        .studio-tab.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(56, 189, 248, 0.06));
+            border-color: rgba(56, 189, 248, 0.6);
+            color: #ffffff;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+        }
+
+        /* Studio Toggle Button Active */
+        .studio-toggle.active-cyan {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: #38bdf8;
+            color: #e0f2fe;
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+        }
+        .studio-toggle.active-amber {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: #f59e0b;
+            color: #fef3c7;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.28);
+        }
+
+        /* Canvas container cursor */
+        #studioCanvasWrap {
+            cursor: grab;
+            touch-action: none;
+        }
+        #studioCanvasWrap:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- ==================== FLOATING GLASS HEADER ==================== -->
+    <header class="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 pt-4 transition-all duration-300" id="mainHeader">
+        <div class="max-w-7xl mx-auto glass-panel rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between shadow-2xl shadow-black/40">
+            <!-- Brand Monogram + Title -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-slate-900 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-sky-500/10 group-hover:border-sky-300 transition-colors">
+                    <!-- Custom Geometric SVG Monogram "DMP" -->
+                    <svg viewBox="0 0 40 40" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke="#38bdf8" stroke-width="1.8" fill="rgba(56,189,248,0.08)"/>
+                        <line x1="11" y1="20" x2="29" y2="20" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="20" cy="20" r="2.5" fill="#38bdf8"/>
+                        <path d="M13 20 L11 26 L15 26 Z" fill="#38bdf8" opacity="0.85"/>
+                        <path d="M27 20 L25 26 L29 26 Z" fill="#38bdf8" opacity="0.85"/>
+                        <text x="20" y="15.5" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="7.5" letter-spacing="0.8">DMP</text>
+                    </svg>
+                </div>
+                <div>
+                    <div class="font-display font-extrabold text-sm sm:text-base tracking-wide text-white leading-tight">ĐÔNG MINH PHÁT</div>
+                    <div class="font-mono text-[10px] tracking-[0.18em] text-sky-400/90 uppercase">Electronic Scale Co., Ltd.</div>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center gap-1" aria-label="Điều hướng chính">
+                <a href="#hero" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Trang đầu</a>
+                <a href="#brand-identity" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Nhận diện thương hiệu</a>
+                <a href="#studio-3d" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Phòng trưng bày 3D</a>
+                <a href="#solutions" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Giải pháp đo lường</a>
+                <a href="#corporate-dossier" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Thông tin pháp lý</a>
+            </nav>
+
+            <!-- Right Tax Code Active Badge + Mobile Menu Button -->
+            <div class="flex items-center gap-3">
+                <a href="#corporate-dossier" class="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 hover:border-emerald-400/60 transition-colors">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span class="font-mono text-xs font-semibold text-slate-200 tracking-wider">MST: 0310280170</span>
+                </a>
+
+                <button id="mobileMenuBtn" type="button" class="lg:hidden w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-200 hover:bg-white/10 transition-colors" aria-label="Mở menu">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobileMenu" class="hidden lg:hidden max-w-7xl mx-auto mt-2 glass-panel rounded-2xl p-4 shadow-2xl">
+            <div class="flex flex-col gap-1">
+                <a href="#hero" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-sky-500/15 hover:text-sky-300">Trang đầu</a>
+                <a href="#brand-identity" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-sky-500/15 hover:text-sky-300">Nhận diện thương hiệu</a>
+                <a href="#studio-3d" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-sky-500/15 hover:text-sky-300">Phòng trưng bày 3D</a>
+                <a href="#solutions" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-sky-500/15 hover:text-sky-300">Giải pháp đo lường</a>
+                <a href="#corporate-dossier" class="mobile-nav-link px-4 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-sky-500/15 hover:text-sky-300">Thông tin pháp lý</a>
+                <div class="mt-2 pt-2 border-t border-white/10 px-4 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="font-mono text-xs text-slate-300">MST: 0310280170 • Đang hoạt động</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== SECTION 1: HERO WITH 3D AMBIENT WEBGL ==================== -->
+    <section id="hero" class="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden bg-obsidian">
+        <!-- WebGL 3D Ambient Canvas -->
+        <div id="hero3dContainer" class="absolute inset-0 z-0"></div>
+
+        <!-- Subtle Radial Vignette Overlays -->
+        <div class="absolute inset-0 z-10 pointer-events-none bg-[radial-gradient(circle_at_70%_40%,rgba(56,189,248,0.08),transparent_55%),linear-gradient(to_bottom,rgba(5,10,20,0.2)_0%,rgba(5,10,20,0.85)_88%,#050a14_100%)]"></div>
+
+        <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 w-full">
+            <div class="max-w-3xl">
+                <!-- Eyebrow Badge -->
+                <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 mb-6 backdrop-blur-md">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span class="font-mono text-xs font-semibold tracking-[0.16em] text-sky-300 uppercase">Thành lập từ 26/09/2010 • TP. Hồ Chí Minh</span>
+                </div>
+
+                <!-- Main Display Headline -->
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.5rem] leading-[1.12] tracking-tight text-white mb-4">
+                    CÔNG TY TNHH CÂN ĐIỆN TỬ <span class="text-gradient-tech">ĐÔNG MINH PHÁT</span>
+                </h1>
+
+                <!-- International Name Subtitle -->
+                <p class="font-mono text-sm sm:text-base text-amber-400/95 tracking-wider uppercase mb-6">
+                    Dong Minh Phat Electronic Scale Company Limited
+                </p>
+
+                <!-- Corporate Value Statement -->
+                <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mb-9">
+                    Doanh nghiệp chuyên cung cấp các dòng cân điện tử và giải pháp đo lường chính xác toàn diện — từ phân khúc phòng thí nghiệm khoảng <span class="text-white font-semibold">100g</span> đến các hệ thống cân quy mô <span class="text-white font-semibold">công nghiệp lớn</span> tại TP. Hồ Chí Minh.
+                </p>
+
+                <!-- Pure Navigation CTAs (No commerce, no forms) -->
+                <div class="flex flex-wrap items-center gap-4 mb-12">
+                    <a href="#studio-3d" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-sky-500/25 transition-all hover:-translate-y-0.5">
+                        <i class="fa-solid fa-cube"></i>
+                        <span>Khám Phá Mô Hình 3D</span>
+                    </a>
+                    <a href="#corporate-dossier" class="inline-flex items-center gap-3 px-7 py-3.5 rounded-xl glass-panel hover:bg-white/10 text-slate-100 font-semibold text-sm sm:text-base border border-slate-500/40 hover:border-sky-400/50 transition-all hover:-translate-y-0.5">
+                        <i class="fa-solid fa-building-shield text-amber-400"></i>
+                        <span>Hồ Sơ Doanh Nghiệp</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Decorative HUD Telemetry Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl">
+                <div class="glass-panel rounded-2xl px-5 py-4 border-l-2 border-l-sky-400">
+                    <div class="font-mono text-[11px] text-slate-400 uppercase tracking-widest mb-1">Dải Đo Lường</div>
+                    <div class="font-mono text-sm sm:text-base font-bold text-white">100g <span class="text-sky-400">→</span> CÔNG NGHIỆP LỚN</div>
+                </div>
+                <div class="glass-panel rounded-2xl px-5 py-4 border-l-2 border-l-amber-400">
+                    <div class="font-mono text-[11px] text-slate-400 uppercase tracking-widest mb-1">Bề Dày Hoạt Động</div>
+                    <div class="font-mono text-sm sm:text-base font-bold text-white">16+ NĂM <span class="text-xs font-normal text-slate-400">(Từ 26/09/2010)</span></div>
+                </div>
+                <div class="glass-panel rounded-2xl px-5 py-4 border-l-2 border-l-emerald-400">
+                    <div class="font-mono text-[11px] text-slate-400 uppercase tracking-widest mb-1">Trạng Thái Pháp Lý</div>
+                    <div class="font-mono text-sm sm:text-base font-bold text-emerald-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ĐANG HOẠT ĐỘNG
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 2: NHẬN DIỆN & GIÁ TRỊ THƯƠNG HIỆU ==================== -->
+    <section id="brand-identity" class="relative py-24 bg-slateDeep bg-eng-grid border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="max-w-3xl mb-14 reveal">
+                <div class="font-mono text-xs font-semibold tracking-[0.2em] text-sky-400 uppercase mb-3">01 / Nhận Diện & Di Sản Thương Hiệu</div>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-4">
+                    Chuẩn Mực Đo Lường Vững Bền Tại TP. Hồ Chí Minh
+                </h2>
+                <p class="text-slate-400 text-base sm:text-lg leading-relaxed">
+                    Xây dựng niềm tin bằng sự chính xác kỹ thuật và minh bạch pháp lý, Đông Minh Phát là đối tác cung cấp thiết bị đo lường chuyên biệt cho phòng thí nghiệm, thương mại và nhà máy công nghiệp.
+                </p>
+            </div>
+
+            <!-- 4 Interactive 3D Perspective-Tilt Glass Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
+                <!-- Card 1 -->
+                <div class="tilt-card glass-panel-bright rounded-2xl p-6 reveal">
+                    <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 text-xl mb-5">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div class="font-mono text-xs text-amber-400 mb-2">26/09/2010 — NAY</div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2.5">Hơn 16 Năm Vững Bền</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Đăng ký hoạt động từ ngày 26/09/2010, duy trì uy tín và kinh nghiệm thực tiễn sâu rộng trong lĩnh vực thiết bị đo lường điện tử.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="tilt-card glass-panel-bright rounded-2xl p-6 reveal" style="transition-delay: 80ms;">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 text-xl mb-5">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <div class="font-mono text-xs text-sky-400 mb-2">100G → CÔNG NGHIỆP</div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2.5">Hệ Sinh Thái Toàn Diện</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Đáp ứng trọn vẹn dải đo từ cân phân tích siêu nhạy khoảng 100g đến cân bàn, cân sàn, cân treo quy mô công nghiệp lớn.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="tilt-card glass-panel-bright rounded-2xl p-6 reveal" style="transition-delay: 160ms;">
+                    <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 text-xl mb-5">
+                        <i class="fa-solid fa-city"></i>
+                    </div>
+                    <div class="font-mono text-xs text-amber-400 mb-2">SAIGON TRADE CENTER</div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2.5">Vị Thế Trung Tâm TP.HCM</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Trụ sở ghi nhận tại Phòng 1901, Tầng 19, Tòa nhà Saigon Trade Center, 37 Tôn Đức Thắng — tâm điểm tài chính thương mại TP.HCM.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="tilt-card glass-panel-bright rounded-2xl p-6 reveal" style="transition-delay: 240ms;">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 text-xl mb-5">
+                        <i class="fa-solid fa-shield-check"></i>
+                    </div>
+                    <div class="font-mono text-xs text-emerald-400 mb-2">MST: 0310280170</div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2.5">Minh Bạch Pháp Lý</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Doanh nghiệp đang hoạt động chính thức với mã số thuế 0310280170, thông tin định danh rõ ràng và nhất quán.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Brand Identity Visual Strip -->
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 reveal">
+                <div class="flex items-center gap-4">
+                    <div class="font-mono text-xs uppercase tracking-widest text-slate-400">Ngôn ngữ nhận diện</div>
+                    <div class="h-4 w-px bg-white/15"></div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-[#050a14] border border-white/30" title="Obsidian Precision"></span>
+                        <span class="w-5 h-5 rounded-full bg-[#38bdf8] shadow-sm shadow-sky-400/50" title="Sensor Cyan"></span>
+                        <span class="w-5 h-5 rounded-full bg-[#f59e0b] shadow-sm shadow-amber-400/50" title="Calibration Amber"></span>
+                        <span class="w-5 h-5 rounded-full bg-slate-300" title="Brushed Titanium"></span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-slate-300">
+                    <span><i class="fa-solid fa-crosshairs text-sky-400 mr-1.5"></i>PRECISION ENGINEERING</span>
+                    <span><i class="fa-solid fa-microchip text-amber-400 mr-1.5"></i>LOADCELL TECHNOLOGY</span>
+                    <span><i class="fa-solid fa-globe text-emerald-400 mr-1.5"></i>HO CHI MINH CITY, VIETNAM</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 3: TRIỂN LÃM KỸ THUẬT 3D TƯƠNG TÁC ==================== -->
+    <section id="studio-3d" class="relative py-24 bg-obsidian border-t border-white/5 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal">
+                <div class="max-w-2xl">
+                    <div class="font-mono text-xs font-semibold tracking-[0.2em] text-sky-400 uppercase mb-3">02 / Triển Lãm Kỹ Thuật WebGL 3D</div>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-3">
+                        Phòng Trưng Bày Mô Hình Cân 3D Tương Tác
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base">
+                        Xoay 360° bằng chuột hoặc thao tác chạm để quan sát kết cấu cơ khí, kích hoạt chế độ <span class="text-sky-300 font-medium">X-Ray Cảm Biến Loadcell</span> và <span class="text-amber-300 font-medium">Mô Phỏng Đặt Quả Chuẩn</span> theo thời gian thực.
+                    </p>
+                </div>
+
+                <!-- 3 Model Selector Tabs -->
+                <div class="flex flex-wrap gap-2" role="tablist" aria-label="Chọn mô hình cân 3D">
+                    <button type="button" class="studio-tab active px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs sm:text-sm font-semibold text-slate-300 transition-all" data-model="analytical" onclick="selectStudioModel('analytical', this)">
+                        <i class="fa-solid fa-flask mr-1.5 text-sky-400"></i>Cân Phân Tích
+                    </button>
+                    <button type="button" class="studio-tab px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs sm:text-sm font-semibold text-slate-300 transition-all" data-model="industrial" onclick="selectStudioModel('industrial', this)">
+                        <i class="fa-solid fa-industry mr-1.5 text-sky-400"></i>Cân Bàn / Sàn Công Nghiệp
+                    </button>
+                    <button type="button" class="studio-tab px-4 py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs sm:text-sm font-semibold text-slate-300 transition-all" data-model="crane" onclick="selectStudioModel('crane', this)">
+                        <i class="fa-solid fa-anchor mr-1.5 text-sky-400"></i>Cân Treo Điện Tử
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive 3D Viewport Container -->
+            <div class="glass-panel-bright rounded-3xl overflow-hidden border border-sky-500/25 shadow-2xl reveal">
+                <div class="relative w-full h-[460px] sm:h-[540px] lg:h-[600px] bg-[radial-gradient(ellipse_at_center,#10203d_0%,#050a14_75%)]" id="studioCanvasWrap">
+                    <!-- Three.js Canvas Mounts Here -->
+
+                    <!-- Top-Left Live HUD Telemetry -->
+                    <div class="absolute top-4 left-4 z-10 pointer-events-none flex flex-col gap-2 max-w-[260px] sm:max-w-xs">
+                        <div class="glass-panel rounded-xl px-4 py-2.5 border border-sky-400/25">
+                            <div class="font-mono text-[10px] text-sky-400 uppercase tracking-widest">Mô hình đang hiển thị</div>
+                            <div id="hudModelName" class="font-display font-bold text-sm sm:text-base text-white">Cân Phân Tích Phòng Thí Nghiệm</div>
+                            <div id="hudModelSpec" class="font-mono text-[11px] text-slate-400 mt-0.5">Dải đo: 100g – 220g • Độ chia: 0.0001g</div>
+                        </div>
+                        <div class="glass-panel rounded-xl px-4 py-2.5 border border-white/10">
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="font-mono text-[10px] text-slate-400 uppercase">Tín hiệu cảm biến</span>
+                                <span id="hudStatusDot" class="font-mono text-[10px] text-emerald-400">● STABLE</span>
+                            </div>
+                            <div id="hudLiveReadout" class="font-mono text-xl sm:text-2xl font-bold text-sky-300 tracking-wider mt-0.5">0.0000 g</div>
+                        </div>
+                    </div>
+
+                    <!-- Top-Right Camera Utility Buttons -->
+                    <div class="absolute top-4 right-4 z-10 flex flex-col gap-2">
+                        <button type="button" onclick="studioZoom(-1.2)" class="w-10 h-10 rounded-xl glass-panel hover:bg-sky-500/20 text-slate-200 hover:text-white flex items-center justify-center transition-colors" title="Phóng to">
+                            <i class="fa-solid fa-magnifying-glass-plus text-sm"></i>
+                        </button>
+                        <button type="button" onclick="studioZoom(1.2)" class="w-10 h-10 rounded-xl glass-panel hover:bg-sky-500/20 text-slate-200 hover:text-white flex items-center justify-center transition-colors" title="Thu nhỏ">
+                            <i class="fa-solid fa-magnifying-glass-minus text-sm"></i>
+                        </button>
+                        <button type="button" id="btnAutoRotate" onclick="toggleAutoRotate()" class="w-10 h-10 rounded-xl glass-panel active-cyan text-sky-300 flex items-center justify-center transition-colors" title="Bật/Tắt tự động xoay">
+                            <i class="fa-solid fa-rotate text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- Bottom Interactive Engineering Controls -->
+                    <div class="absolute bottom-4 inset-x-4 z-10 flex flex-col sm:flex-row items-center justify-between gap-3 pointer-events-none">
+                        <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5">
+                            <button type="button" id="btnXray" onclick="toggleXrayMode()" class="studio-toggle px-4 py-2.5 rounded-xl glass-panel border border-white/15 text-xs sm:text-sm font-semibold text-slate-200 hover:border-sky-400/60 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-wave-square text-sky-400"></i>
+                                <span>Chế độ X-Ray Cảm Biến (Loadcell)</span>
+                            </button>
+                            <button type="button" id="btnCalWeight" onclick="toggleCalibrationWeight()" class="studio-toggle px-4 py-2.5 rounded-xl glass-panel border border-white/15 text-xs sm:text-sm font-semibold text-slate-200 hover:border-amber-400/60 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-weight-hanging text-amber-400"></i>
+                                <span>Mô Phỏng Đặt Quả Chuẩn</span>
+                            </button>
+                        </div>
+                        <div class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl glass-panel font-mono text-[11px] text-slate-400">
+                            <i class="fa-solid fa-hand-pointer text-sky-400"></i>
+                            <span>Kéo để xoay 360°</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 4: HỆ SINH THÁI GIẢI PHÁP ĐO LƯỜNG (7 DANH MỤC) ==================== -->
+    <section id="solutions" class="relative py-24 bg-slateDeep bg-eng-grid border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="max-w-3xl mb-10 reveal">
+                <div class="font-mono text-xs font-semibold tracking-[0.2em] text-sky-400 uppercase mb-3">03 / Lĩnh Vực & Giải Pháp Đo Lường</div>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-4">
+                    7 Nhóm Thiết Bị Cân Điện Tử Chủ Lực
+                </h2>
+                <p class="text-slate-400 text-base">
+                    Hệ sinh thái thiết bị của Đông Minh Phát phủ rộng toàn bộ phổ tải trọng từ phòng thí nghiệm siêu vi đến hạ tầng công nghiệp nặng. Nhấn vào từng danh mục để xem tổng quan kỹ thuật.
+                </p>
+            </div>
+
+            <!-- Interactive Measurement Spectrum Bar -->
+            <div class="glass-panel rounded-2xl p-5 sm:p-6 mb-10 reveal">
+                <div class="flex items-center justify-between font-mono text-xs text-slate-400 mb-3">
+                    <span>PHỔ TẢI TRỌNG ĐO LƯỜNG</span>
+                    <span class="text-sky-400 font-semibold">100g — QUY MÔ CÔNG NGHIỆP LỚN</span>
+                </div>
+                <div class="relative h-3 rounded-full bg-slate-900 overflow-hidden border border-white/10">
+                    <div class="absolute inset-y-0 left-0 w-full bg-gradient-to-r from-sky-400 via-blue-500 to-amber-500 opacity-90"></div>
+                </div>
+                <div class="grid grid-cols-4 gap-2 mt-3 font-mono text-[11px] sm:text-xs text-slate-300">
+                    <div><span class="text-sky-400 font-bold">~100g</span><br><span class="text-slate-500">Phân tích Lab</span></div>
+                    <div class="text-center"><span class="text-sky-300 font-bold">15kg – 30kg</span><br><span class="text-slate-500">Đếm & Siêu thị</span></div>
+                    <div class="text-center"><span class="text-blue-300 font-bold">60kg – 500kg</span><br><span class="text-slate-500">Cân bàn</span></div>
+                    <div class="text-right"><span class="text-amber-400 font-bold">1 Tấn – Công nghiệp lớn</span><br><span class="text-slate-500">Cân sàn & Cân treo</span></div>
+                </div>
+            </div>
+
+            <!-- Bento Grid for 7 Exact Categories (Pure Information, NO Prices, NO Buy Buttons) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="solutionsGrid">
+                <!-- Rendered by JS for clean modal inspection -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SECTION 5: HỒ SƠ PHÁP LÝ & THÔNG TIN LIÊN HỆ ==================== -->
+    <section id="corporate-dossier" class="relative py-24 bg-obsidian border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="max-w-3xl mb-12 reveal">
+                <div class="font-mono text-xs font-semibold tracking-[0.2em] text-amber-400 uppercase mb-3">04 / Hồ Sơ Doanh Nghiệp & Định Danh</div>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-4">
+                    Thông Tin Pháp Lý & Kênh Liên Hệ Tham Khảo
+                </h2>
+                <p class="text-slate-400 text-base">
+                    Thông tin định danh doanh nghiệp được công bố minh bạch giúp đối tác và khách hàng dễ dàng tra cứu, đối chiếu và kết nối trực tiếp.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Left Column: Verified Corporate Passport (7 cols) -->
+                <div class="lg:col-span-7 glass-panel-bright rounded-3xl p-6 sm:p-8 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-6 mb-6 border-b border-white/10">
+                            <div>
+                                <div class="font-mono text-xs text-sky-400 uppercase tracking-widest mb-1">Brand Passport • Hồ sơ doanh nghiệp</div>
+                                <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Công Ty TNHH Cân Điện Tử Đông Minh Phát</h3>
+                                <p class="font-mono text-xs sm:text-sm text-slate-400 mt-1">Dong Minh Phat Electronic Scale Company Limited</p>
+                            </div>
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 font-mono text-xs font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Đang hoạt động
+                            </span>
+                        </div>
+
+                        <!-- Legal Data Rows with One-Click Copy -->
+                        <div class="space-y-4">
+                            <!-- MST -->
+                            <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <div class="font-mono text-[11px] text-slate-400 uppercase tracking-wider">Mã số thuế (Đăng ký ngày 26/09/2010)</div>
+                                    <div class="font-mono text-lg font-bold text-amber-400 mt-0.5 tracking-wider">0310280170</div>
+                                </div>
+                                <button type="button" onclick="copyText('0310280170', 'Đã sao chép Mã số thuế 0310280170')" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 hover:border-sky-400/40 text-xs font-medium text-slate-200 transition-colors flex items-center gap-2">
+                                    <i class="fa-regular fa-copy text-sky-400"></i> Sao chép
+                                </button>
+                            </div>
+
+                            <!-- Primary Address -->
+                            <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div>
+                                    <div class="font-mono text-[11px] text-sky-400 uppercase tracking-wider mb-1">
+                                        <i class="fa-solid fa-location-dot mr-1"></i> Địa chỉ trụ sở chính ghi nhận
+                                    </div>
+                                    <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">
+                                        Phòng 1901, Tầng 19, Tòa nhà Saigon Trade Center, 37 Tôn Đức Thắng, Phường Sài Gòn (trước đây thuộc P. Bến Nghé, Quận 1), TP. Hồ Chí Minh.
+                                    </p>
+                                </div>
+                                <button type="button" onclick="copyText('Phòng 1901, Tầng 19, Tòa nhà Saigon Trade Center, 37 Tôn Đức Thắng, Phường Sài Gòn, TP. Hồ Chí Minh', 'Đã sao chép địa chỉ Saigon Trade Center')" class="shrink-0 self-start px-3.5 py-2 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 hover:border-sky-400/40 text-xs font-medium text-slate-200 transition-colors flex items-center gap-2">
+                                    <i class="fa-regular fa-copy text-sky-400"></i> Sao chép
+                                </button>
+                            </div>
+
+                            <!-- Historical / Reference Addresses -->
+                            <div class="p-4 rounded-2xl bg-slate-900/40 border border-white/5">
+                                <div class="font-mono text-[11px] text-slate-400 uppercase tracking-wider mb-2">
+                                    <i class="fa-solid fa-clock-rotate-left mr-1 text-slate-500"></i> Địa chỉ giao dịch / Hồ sơ lịch sử tham khảo
+                                </div>
+                                <ul class="text-xs sm:text-sm text-slate-400 space-y-1.5 list-disc list-inside">
+                                    <li>Tầng 2, Tòa nhà Rosana, 60 Nguyễn Đình Chiểu, TP. Hồ Chí Minh.</li>
+                                    <li>P606, Khu B, Tòa nhà Indochina, 4 Nguyễn Đình Chiểu, TP. Hồ Chí Minh.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Direct Contact Channels + Isometric Architectural SVG (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col gap-6 reveal" style="transition-delay: 120ms;">
+                    <!-- Contact Reference Card (Click-to-call & Copy only, ZERO forms) -->
+                    <div class="glass-panel-bright rounded-3xl p-6 sm:p-7">
+                        <div class="font-mono text-xs text-amber-400 uppercase tracking-widest mb-4">Kênh liên hệ tham khảo</div>
+                        <div class="space-y-3.5">
+                            <!-- Landline -->
+                            <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10 flex items-center justify-between gap-3">
+                                <a href="tel:02822202959" class="flex items-center gap-3.5 group">
+                                    <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 group-hover:bg-sky-500 group-hover:text-white transition-colors">
+                                        <i class="fa-solid fa-phone"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-mono text-[11px] text-slate-400">Điện thoại bàn</div>
+                                        <div class="font-mono text-base font-bold text-white group-hover:text-sky-300 transition-colors">028 2220 2959</div>
+                                    </div>
+                                </a>
+                                <button type="button" onclick="copyText('028 2220 2959', 'Đã sao chép số 028 2220 2959')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center" title="Sao chép">
+                                    <i class="fa-regular fa-copy text-xs"></i>
+                                </button>
+                            </div>
+
+                            <!-- Hotline -->
+                            <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10 flex items-center justify-between gap-3">
+                                <a href="tel:+84903690708" class="flex items-center gap-3.5 group">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                                        <i class="fa-solid fa-mobile-screen-button"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-mono text-[11px] text-slate-400">Hotline / Di động</div>
+                                        <div class="font-mono text-base font-bold text-white group-hover:text-amber-300 transition-colors">+84 90 369 07 08</div>
+                                    </div>
+                                </a>
+                                <button type="button" onclick="copyText('+84 90 369 07 08', 'Đã sao chép số +84 90 369 07 08')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center" title="Sao chép">
+                                    <i class="fa-regular fa-copy text-xs"></i>
+                                </button>
+                            </div>
+
+                            <!-- Facebook Reference -->
+                            <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-blue-400">
+                                        <i class="fa-brands fa-facebook-f"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-mono text-[11px] text-slate-400">Trang Facebook tham khảo</div>
+                                        <div class="text-sm font-semibold text-white">Công Ty Cân Điện Tử Đông Minh Phát</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bespoke Animated 3D Isometric SVG: Saigon Trade Center -->
+                    <div class="glass-panel rounded-3xl p-5 border border-sky-500/20 flex-1 flex flex-col justify-between overflow-hidden relative">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono text-[11px] text-sky-400 uppercase tracking-widest">Saigon Trade Center • 37 Tôn Đức Thắng</span>
+                            <span class="font-mono text-[10px] text-amber-400">10.7829° N, 106.7059° E</span>
+                        </div>
+                        <svg viewBox="0 0 380 210" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Đồ họa kiến trúc Saigon Trade Center">
+                            <!-- Isometric Base Grid -->
+                            <g stroke="rgba(56,189,248,0.16)" stroke-width="1">
+                                <path d="M40 160 L190 95 L340 160 L190 205 Z" fill="rgba(56,189,248,0.04)"/>
+                                <line x1="90" y1="138" x2="240" y2="190"/>
+                                <line x1="140" y1="117" x2="290" y2="175"/>
+                                <line x1="140" y1="190" x2="290" y2="138"/>
+                                <line x1="90" y1="175" x2="240" y2="117"/>
+                            </g>
+
+                            <!-- Radar Pulse Beacon at Base -->
+                            <g transform="translate(190, 152)">
+                                <ellipse rx="24" ry="11" stroke="#38bdf8" stroke-width="1.2" class="radar-ring"/>
+                                <ellipse rx="24" ry="11" stroke="#f59e0b" stroke-width="1" class="radar-ring-delay"/>
+                            </g>
+
+                            <!-- Isometric Tower: Saigon Trade Center -->
+                            <!-- Left Facade -->
+                            <polygon points="155,48 190,64 190,162 155,146" fill="url(#towerLeft)" stroke="#38bdf8" stroke-width="1"/>
+                            <!-- Right Facade -->
+                            <polygon points="190,64 225,48 225,146 190,162" fill="url(#towerRight)" stroke="#38bdf8" stroke-width="1"/>
+                            <!-- Roof Crown -->
+                            <polygon points="155,48 190,32 225,48 190,64" fill="#1e3a5f" stroke="#7dd3fc" stroke-width="1.2"/>
+                            <!-- Spire -->
+                            <line x1="190" y1="48" x2="190" y2="14" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+                            <circle cx="190" cy="14" r="3.5" fill="#f59e0b"/>
+
+                            <!-- Floor 19 Highlight Band -->
+                            <polygon points="155,94 190,110 225,94 225,103 190,119 155,103" fill="rgba(245,158,11,0.55)" stroke="#fde68a" stroke-width="0.9"/>
+
+                            <!-- Callout Line to Floor 19 -->
+                            <polyline points="225,98 258,82 346,82" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 3"/>
+                            <circle cx="225" cy="98" r="3" fill="#f59e0b"/>
+                            <text x="262" y="76" fill="#fde68a" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">TẦNG 19 • PHÒNG 1901</text>
+                            <text x="262" y="94" fill="#94a3b8" font-family="Inter, sans-serif" font-size="8.5">Đông Minh Phát</text>
+
+                            <defs>
+                                <linearGradient id="towerLeft" x1="155" y1="48" x2="190" y2="162" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#1e3a5f"/>
+                                    <stop offset="1" stop-color="#0b1324"/>
+                                </linearGradient>
+                                <linearGradient id="towerRight" x1="190" y1="64" x2="225" y2="146" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#0f294a"/>
+                                    <stop offset="1" stop-color="#050a14"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER (ZERO FORMS, PURE BRAND SUMMARY) ==================== -->
+    <footer class="bg-[#03060d] border-t border-white/10 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-white/10">
+                <div>
+                    <div class="font-display font-extrabold text-lg text-white tracking-wide">CÔNG TY TNHH CÂN ĐIỆN TỬ ĐÔNG MINH PHÁT</div>
+                    <div class="font-mono text-xs text-sky-400/90 mt-0.5">Dong Minh Phat Electronic Scale Company Limited</div>
+                    <p class="text-xs text-slate-400 mt-2 max-w-xl">
+                        Phòng 1901, Tầng 19, Tòa nhà Saigon Trade Center, 37 Tôn Đức Thắng, Phường Sài Gòn, TP. Hồ Chí Minh.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 font-mono text-xs text-slate-300">
+                    <span class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">MST: 0310280170</span>
+                    <a href="tel:02822202959" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-sky-400/50 transition-colors">028 2220 2959</a>
+                    <a href="tel:+84903690708" class="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 hover:border-amber-400/50 transition-colors">+84 90 369 07 08</a>
+                </div>
+            </div>
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <p>&copy; 2010 – 2026 Công Ty TNHH Cân Điện Tử Đông Minh Phát. Bảo lưu mọi quyền.</p>
+                <p class="font-mono text-[11px]">Trang giới thiệu nhận diện thương hiệu • Không thu thập dữ liệu cá nhân</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== TECHNICAL OVERVIEW MODAL (PURE INFO) ==================== -->
+    <div id="techModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="techModalTitle">
+        <div class="glass-panel-bright rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-sky-400/30 shadow-2xl relative">
+            <button type="button" onclick="closeTechModal()" class="absolute top-5 right-5 w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 flex items-center justify-center transition-colors" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="techModalBadge" class="font-mono text-xs text-sky-400 uppercase tracking-widest mb-2"></div>
+            <h3 id="techModalTitle" class="font-display font-extrabold text-2xl text-white mb-3"></h3>
+            <p id="techModalDesc" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
+            <div class="p-4 rounded-2xl bg-slate-900/75 border border-white/10 mb-5">
+                <div class="font-mono text-[11px] text-amber-400 uppercase tracking-wider mb-2">Đặc điểm kỹ thuật & Ứng dụng</div>
+                <ul id="techModalSpecs" class="text-sm text-slate-300 space-y-2"></ul>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+                <span class="font-mono text-xs text-slate-400">Đông Minh Phát • Giải pháp đo lường</span>
+                <button type="button" onclick="closeTechModal()" class="px-5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-sm font-semibold transition-colors">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== COPY TOAST NOTIFICATION ==================== -->
+    <div id="toastBox" class="fixed bottom-6 right-6 z-50 translate-y-16 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="glass-panel-bright px-4 py-3 rounded-xl border border-emerald-400/40 flex items-center gap-2.5 shadow-2xl">
+            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastText" class="text-sm font-medium text-white">Đã sao chép!</span>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT: 3D WEBGL ENGINES & INTERACTIONS ==================== -->
+    <script>
+        /* =====================================================================
+           1. DATA: 7 CORE PRODUCT CATEGORIES (PURE INFORMATION, ZERO PRICES)
+        ===================================================================== */
+        const solutionCategories = [
+            {
+                id: 'industrial',
+                name: 'Cân Công Nghiệp',
+                range: 'Tải trọng lớn • Nhà máy',
+                icon: 'fa-industry',
+                accent: 'sky',
+                shortDesc: 'Hệ thống cân chịu tải cao cho dây chuyền sản xuất, kho vận và nhà máy công nghiệp.',
+                specs: [
+                    'Kết cấu khung thép chịu lực hoặc Inox chống ăn mòn cho môi trường công nghiệp.',
+                    'Tích hợp cảm biến lực (Loadcell) độ ổn định cao, chống quá tải cơ học.',
+                    'Ứng dụng rộng rãi trong kiểm soát nguyên liệu, đóng gói và quản trị sản xuất.'
+                ]
+            },
+            {
+                id: 'bench',
+                name: 'Cân Bàn Điện Tử',
+                range: '30kg – 500kg',
+                icon: 'fa-weight-scale',
+                accent: 'sky',
+                shortDesc: 'Kết cấu vững chắc, linh hoạt cho đóng gói, xuất nhập kho và xưởng sản xuất.',
+                specs: [
+                    'Mặt bàn cân thép không gỉ, trụ đầu hiển thị tách rời dễ quan sát.',
+                    'Tốc độ ổn định số nhanh, hỗ trợ trừ bì và kiểm tra trọng lượng.',
+                    'Phù hợp cho kho vận, logistics, nông sản và xưởng gia công.'
+                ]
+            },
+            {
+                id: 'floor',
+                name: 'Cân Sàn Điện Tử',
+                range: '500kg – 10 Tấn+',
+                icon: 'fa-layer-group',
+                accent: 'amber',
+                shortDesc: 'Mặt sàn chịu lực lớn, chuyên dụng cho pallet, kiện hàng và xe nâng công nghiệp.',
+                specs: [
+                    'Thiết kế sàn thấp với hệ thống 4 Loadcell cân bằng lực đồng đều tại 4 góc.',
+                    'Mặt sàn gân chống trượt, dễ dàng kết hợp dốc lên xuống cho xe nâng tay.',
+                    'Phục vụ hiệu quả cho nhà xưởng, kho bãi và trung tâm phân phối.'
+                ]
+            },
+            {
+                id: 'crane',
+                name: 'Cân Treo Điện Tử',
+                range: '1 Tấn – 30 Tấn+',
+                icon: 'fa-anchor',
+                accent: 'amber',
+                shortDesc: 'Giải pháp cân móc cẩu an toàn cho ngành thép, cơ khí, cảng biển và vật liệu nặng.',
+                specs: [
+                    'Vỏ hợp kim đúc nguyên khối chống va đập, móc cẩu xoay 360° chịu tải an toàn.',
+                    'Màn hình LED công nghiệp cường độ sáng cao, quan sát rõ từ khoảng cách xa.',
+                    'Tối ưu quy trình cẩu chuyển và cân trực tiếp tại xưởng cơ khí, kho thép.'
+                ]
+            },
+            {
+                id: 'counting',
+                name: 'Cân Đếm Điện Tử',
+                range: 'Độ phân giải đếm cao',
+                icon: 'fa-calculator',
+                accent: 'sky',
+                shortDesc: 'Đếm số lượng linh kiện, ốc vít, chi tiết nhỏ với độ đồng nhất và tốc độ cao.',
+                specs: [
+                    'Hiển thị đồng thời 3 thông số: Tổng trọng lượng, trọng lượng đơn vị và tổng số lượng.',
+                    'Giảm thiểu sai sót kiểm kê thủ công trong ngành điện tử, cơ khí, bao bì.',
+                    'Tối ưu hóa khâu đóng gói định lượng theo số chiếc/linh kiện.'
+                ]
+            },
+            {
+                id: 'retail',
+                name: 'Cân Siêu Thị',
+                range: 'Thương mại & Bán lẻ',
+                icon: 'fa-store',
+                accent: 'sky',
+                shortDesc: 'Thiết kế trực quan, tốc độ ổn định nhanh cho chuỗi bán lẻ, siêu thị và thực phẩm.',
+                specs: [
+                    'Màn hình hiển thị 2 mặt rõ nét cho cả nhân viên vận hành và khách hàng.',
+                    'Hỗ trợ quản lý mã hàng, tính toán nhanh chóng tại quầy thực phẩm tươi sống.',
+                    'Đáp ứng tiêu chuẩn vệ sinh và thẩm mỹ hiện đại của hệ thống bán lẻ.'
+                ]
+            },
+            {
+                id: 'analytical',
+                name: 'Cân Phân Tích',
+                range: 'Từ ~100g • Độ nhạy siêu vi',
+                icon: 'fa-flask',
+                accent: 'amber',
+                shortDesc: 'Độ nhạy siêu vi từ mức khoảng 100g cho phòng thí nghiệm, nghiên cứu và kiểm định.',
+                specs: [
+                    'Trang bị lồng kính chắn gió bảo vệ mẫu cân khỏi luồng khí và nhiễu động môi trường.',
+                    'Độ chia siêu nhỏ đáp ứng yêu cầu phân tích hóa học, dược phẩm và kiểm nghiệm chất lượng.',
+                    'Đảm bảo độ lặp lại và tính chính xác cao trong các phép đo vi lượng.'
+                ]
+            }
+        ];
+
+        function renderSolutions() {
+            const grid = document.getElementById('solutionsGrid');
+            if (!grid) return;
+            grid.innerHTML = solutionCategories.map((cat, idx) => {
+                const isWide = idx === 6 ? 'md:col-span-2 lg:col-span-3' : '';
+                const iconBg = cat.accent === 'amber'
+                    ? 'bg-amber-500/15 border-amber-400/30 text-amber-400'
+                    : 'bg-sky-500/15 border-sky-400/30 text-sky-400';
+                return `
+                    <article onclick="openTechModal('${cat.id}')" class="tilt-card glass-panel-bright rounded-2xl p-6 cursor-pointer group ${isWide} reveal">
+                        <div class="flex items-start justify-between gap-4 mb-4">
+                            <div class="w-12 h-12 rounded-xl border ${iconBg} flex items-center justify-center text-xl">
+                                <i class="fa-solid ${cat.icon}"></i>
+                            </div>
+                            <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">${cat.range}</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white group-hover:text-sky-300 transition-colors mb-2">${cat.name}</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed mb-4">${cat.shortDesc}</p>
+                        <div class="inline-flex items-center gap-2 font-mono text-xs text-sky-400 group-hover:translate-x-1 transition-transform">
+                            <span>Xem tổng quan kỹ thuật</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function openTechModal(id) {
+            const cat = solutionCategories.find(c => c.id === id);
+            if (!cat) return;
+            document.getElementById('techModalBadge').textContent = `GIẢI PHÁP ĐO LƯỜNG • ${cat.range}`;
+            document.getElementById('techModalTitle').textContent = cat.name;
+            document.getElementById('techModalDesc').textContent = cat.shortDesc;
+            document.getElementById('techModalSpecs').innerHTML = cat.specs
+                .map(s => `<li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-sky-400 mt-1 text-xs"></i><span>${s}</span></li>`)
+                .join('');
+            const modal = document.getElementById('techModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTechModal() {
+            const modal = document.getElementById('techModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('techModal').addEventListener('click', (e) => {
+            if (e.target.id === 'techModal') closeTechModal();
+        });
+
+        /* =====================================================================
+           2. UTILITIES: COPY TO CLIPBOARD & TOAST (NO ALERT)
+        ===================================================================== */
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            box.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('translate-y-16', 'opacity-0');
+            }, 2600);
+        }
+
+        function copyText(text, successMsg) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg || 'Đã sao chép vào bộ nhớ tạm!');
+            } catch (err) {
+                showToast('Không thể sao chép tự động trên trình duyệt này.');
+            }
+        }
+
+        /* =====================================================================
+           3. MOBILE MENU, SCROLL REVEAL & 3D TILT CARDS
+        ===================================================================== */
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobileMenu').classList.add('hidden');
+            });
+        });
+
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        function initTiltCards() {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-3px)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+                });
+            });
+        }
+
+        /* =====================================================================
+           4. HERO 3D AMBIENT WEBGL SCENE (THREE.JS)
+        ===================================================================== */
+        let heroScene, heroCamera, heroRenderer, heroSculpture, heroParticles;
+        let heroMouseX = 0, heroMouseY = 0;
+
+        function initHero3D() {
+            const container = document.getElementById('hero3dContainer');
+            if (!container || typeof THREE === 'undefined') return;
+
+            heroScene = new THREE.Scene();
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            heroCamera = new THREE.PerspectiveCamera(48, w / h, 0.1, 100);
+            heroCamera.position.set(0, 1.4, 8.5);
+
+            heroRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            heroRenderer.setSize(w, h);
+            heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(heroRenderer.domElement);
+
+            // Lights
+            heroScene.add(new THREE.AmbientLight(0x94a3b8, 0.6));
+            const pLight1 = new THREE.PointLight(0x38bdf8, 2.2, 30);
+            pLight1.position.set(6, 5, 6);
+            heroScene.add(pLight1);
+            const pLight2 = new THREE.PointLight(0xf59e0b, 1.4, 25);
+            pLight2.position.set(-6, -2, 4);
+            heroScene.add(pLight2);
+
+            // Glowing Measurement Floor Grid
+            const gridHelper = new THREE.GridHelper(28, 36, 0x38bdf8, 0x0f294a);
+            gridHelper.position.y = -2.6;
+            gridHelper.material.opacity = 0.25;
+            gridHelper.material.transparent = true;
+            heroScene.add(gridHelper);
+
+            // Sleek Geometric Precision Balance Sculpture (Right side on desktop)
+            heroSculpture = new THREE.Group();
+            heroSculpture.position.set(w > 900 ? 2.8 : 0, 0.2, 0);
+
+            const wireMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.45,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.55
+            });
+            const metalMat = new THREE.MeshStandardMaterial({
+                color: 0xe2e8f0,
+                metalness: 0.85,
+                roughness: 0.2
+            });
+            const amberMat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                emissive: 0xd97706,
+                emissiveIntensity: 0.6,
+                metalness: 0.6,
+                roughness: 0.25
+            });
+
+            // Outer gyroscopic precision ring
+            const outerRing = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.025, 16, 80), wireMat);
+            heroSculpture.add(outerRing);
+
+            const innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.02, 16, 64), amberMat);
+            innerRing.rotation.x = Math.PI / 3;
+            heroSculpture.add(innerRing);
+
+            // Central octahedron core
+            const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), wireMat);
+            heroSculpture.add(core);
+
+            // Precision balance beam inside sculpture
+            const beam = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.06, 0.06), metalMat);
+            heroSculpture.add(beam);
+
+            const leftNode = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24), metalMat);
+            leftNode.position.set(-1.15, -0.35, 0);
+            heroSculpture.add(leftNode);
+
+            const rightNode = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24), metalMat);
+            rightNode.position.set(1.15, -0.35, 0);
+            heroSculpture.add(rightNode);
+
+            heroScene.add(heroSculpture);
+
+            // Floating Precision Particles
+            const pCount = 140;
+            const pGeo = new THREE.BufferGeometry();
+            const pPos = new Float32Array(pCount * 3);
+            for (let i = 0; i < pCount; i++) {
+                pPos[i * 3] = (Math.random() - 0.5) * 18;
+                pPos[i * 3 + 1] = (Math.random() - 0.5) * 9;
+                pPos[i * 3 + 2] = (Math.random() - 0.5) * 10;
+            }
+            pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            const pMat = new THREE.PointsMaterial({
+                color: 0x38bdf8,
+                size: 0.055,
+                transparent: true,
+                opacity: 0.65
+            });
+            heroParticles = new THREE.Points(pGeo, pMat);
+            heroScene.add(heroParticles);
+
+            window.addEventListener('mousemove', (e) => {
+                heroMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                heroMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+            });
+        }
+
+        /* =====================================================================
+           5. INTERACTIVE 3D SCALE ENGINEERING STUDIO (3 PROCEDURAL MODELS)
+        ===================================================================== */
+        let studioScene, studioCamera, studioRenderer;
+        let studioRoot, currentModelGroup = null;
+        let currentModelType = 'analytical';
+        let isXray = false;
+        let isCalWeightActive = false;
+        let isAutoRotate = true;
+
+        // Orbit state
+        let orbitTheta = 0.65;
+        let orbitPhi = 1.18;
+        let orbitRadius = 6.2;
+        let isDragging = false;
+        let prevX = 0, prevY = 0;
+
+        // Dynamic animation references
+        let shellMeshes = [];
+        let loadcellMeshes = [];
+        let calWeightMesh = null;
+        let panGroup = null;
+        let displayCanvas = null;
+        let displayCtx = null;
+        let displayTexture = null;
+        let currentDisplayVal = 0;
+        let targetDisplayVal = 0;
+        let calAnimProgress = 0;
+
+        const modelMetadata = {
+            analytical: {
+                name: 'Cân Phân Tích Phòng Thí Nghiệm',
+                spec: 'Dải đo: 100g – 220g • Độ chia: 0.0001g',
+                targetWeight: 100.0,
+                unit: 'g',
+                decimals: 4,
+                ledColor: '#38bdf8'
+            },
+            industrial: {
+                name: 'Cân Bàn / Cân Sàn Công Nghiệp',
+                spec: 'Dải đo: 60kg – 500kg • Khung thép Inox 304',
+                targetWeight: 250.0,
+                unit: 'kg',
+                decimals: 2,
+                ledColor: '#22c55e'
+            },
+            crane: {
+                name: 'Cân Treo Điện Tử Công Nghiệp',
+                spec: 'Dải đo: 1 Tấn – 30 Tấn • Móc cẩu xoay 360°',
+                targetWeight: 3000,
+                unit: 'kg',
+                decimals: 0,
+                ledColor: '#ef4444'
+            }
+        };
+
+        function createLedTexture(text, colorHex) {
+            if (!displayCanvas) {
+                displayCanvas = document.createElement('canvas');
+                displayCanvas.width = 512;
+                displayCanvas.height = 160;
+                displayCtx = displayCanvas.getContext('2d');
+                displayTexture = new THREE.CanvasTexture(displayCanvas);
+            }
+            displayCtx.fillStyle = '#030712';
+            displayCtx.fillRect(0, 0, 512, 160);
+            displayCtx.strokeStyle = 'rgba(56,189,248,0.35)';
+            displayCtx.lineWidth = 4;
+            displayCtx.strokeRect(4, 4, 504, 152);
+
+            displayCtx.fillStyle = colorHex;
+            displayCtx.font = 'bold 68px "JetBrains Mono", monospace';
+            displayCtx.textAlign = 'right';
+            displayCtx.textBaseline = 'middle';
+            displayCtx.shadowColor = colorHex;
+            displayCtx.shadowBlur = 14;
+            displayCtx.fillText(text, 480, 86);
+            displayCtx.shadowBlur = 0;
+
+            displayTexture.needsUpdate = true;
+            return displayTexture;
+        }
+
+        function formatReadout(val, meta) {
+            if (meta.decimals === 0) {
+                return Math.round(val).toLocaleString('en-US') + ' ' + meta.unit;
+            }
+            return val.toFixed(meta.decimals) + ' ' + meta.unit;
+        }
+
+        function registerShell(mesh) {
+            mesh.userData.origMaterial = mesh.material;
+            shellMeshes.push(mesh);
+            return mesh;
+        }
+
+        function buildAnalyticalModel() {
+            const g = new THREE.Group();
+            const chassisMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.55, roughness: 0.3 });
+            const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 });
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xbae6fd,
+                transparent: true,
+                opacity: 0.22,
+                roughness: 0.05,
+                metalness: 0.1
+            });
+            const sensorMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0ea5e9,
+                emissiveIntensity: 0.85,
+                metalness: 0.4,
+                roughness: 0.2
+            });
+
+            // Base Chassis
+            const base = registerShell(new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.55, 3.0), chassisMat));
+            base.position.y = 0.35;
+            g.add(base);
+
+            // Sloped Front Console
+            const consoleBox = registerShell(new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.42, 0.85), chassisMat));
+            consoleBox.position.set(0, 0.28, 1.75);
+            consoleBox.rotation.x = 0.28;
+            g.add(consoleBox);
+
+            // LED Screen
+            const ledMat = new THREE.MeshBasicMaterial({ map: createLedTexture('0.0000 g', '#38bdf8') });
+            const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.45), ledMat);
+            screen.position.set(0, 0.46, 1.98);
+            screen.rotation.x = -1.28;
+            g.add(screen);
+
+            // 4 Leveling Feet
+            [[-1.1, -1.2], [1.1, -1.2], [-1.1, 1.2], [1.1, 1.2]].forEach(([x, z]) => {
+                const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.14, 16), steelMat);
+                foot.position.set(x, 0.07, z);
+                g.add(foot);
+            });
+
+            // Internal Loadcell Core (Revealed in X-Ray)
+            const loadcell = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.28, 1.4), sensorMat);
+            loadcell.position.set(0, 0.36, -0.1);
+            loadcellMeshes.push(loadcell);
+            g.add(loadcell);
+
+            // Draft Shield Glass Chamber
+            const chamber = registerShell(new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.0, 2.2), glassMat));
+            chamber.position.set(0, 1.62, -0.15);
+            g.add(chamber);
+
+            // Chamber Frame Edges
+            const edges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(new THREE.BoxGeometry(2.22, 2.02, 2.22)),
+                new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 })
+            );
+            edges.position.copy(chamber.position);
+            g.add(edges);
+
+            // Weighing Pan Group (animates slightly when weight drops)
+            panGroup = new THREE.Group();
+            panGroup.position.set(0, 0.72, -0.15);
+            const panStem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.25, 20), steelMat);
+            panGroup.add(panStem);
+            const panDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.06, 36), steelMat);
+            panDisc.position.y = 0.14;
+            panGroup.add(panDisc);
+            g.add(panGroup);
+
+            // Calibration Weight (Polished Chrome)
+            calWeightMesh = new THREE.Group();
+            const wBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.45, 28), steelMat);
+            const wKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.08, 0.15, 20), steelMat);
+            wKnob.position.y = 0.3;
+            calWeightMesh.add(wBody, wKnob);
+            calWeightMesh.position.set(0, 2.4, -0.15);
+            calWeightMesh.visible = false;
+            g.add(calWeightMesh);
+
+            g.position.y = -1.1;
+            return g;
+        }
+
+        function buildIndustrialModel() {
+            const g = new THREE.Group();
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.65, roughness: 0.35 });
+            const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.22 });
+            const sensorMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.9,
+                metalness: 0.5,
+                roughness: 0.2
+            });
+
+            // Heavy Platform Frame
+            const subFrame = registerShell(new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.28, 3.2), frameMat));
+            subFrame.position.set(0, 0.24, 0.2);
+            g.add(subFrame);
+
+            // Internal Shear-Beam Loadcell
+            const loadcell = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.2, 1.5), sensorMat);
+            loadcell.position.set(0, 0.26, 0.2);
+            loadcellMeshes.push(loadcell);
+            g.add(loadcell);
+
+            // Stainless Steel Weighing Platform (moves slightly on load)
+            panGroup = new THREE.Group();
+            panGroup.position.set(0, 0.43, 0.2);
+            const platformTop = registerShell(new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.1, 3.3), steelMat));
+            panGroup.add(platformTop);
+            g.add(panGroup);
+
+            // Vertical Chrome Column
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.9, 20), steelMat);
+            pole.position.set(0, 1.75, -1.5);
+            g.add(pole);
+
+            // Digital Indicator Head
+            const head = registerShell(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.72, 0.42), frameMat));
+            head.position.set(0, 3.2, -1.38);
+            head.rotation.x = 0.22;
+            g.add(head);
+
+            // Green Industrial LED Screen
+            const ledMat = new THREE.MeshBasicMaterial({ map: createLedTexture('0.00 kg', '#22c55e') });
+            const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.42), ledMat);
+            screen.position.set(0, 3.22, -1.16);
+            screen.rotation.x = 0.22;
+            g.add(screen);
+
+            // Heavy Calibration Weight (Cast Chrome Block)
+            calWeightMesh = new THREE.Group();
+            const wBlock = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 0.8), steelMat);
+            const wHandle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.05, 12, 24, Math.PI), steelMat);
+            wHandle.position.y = 0.32;
+            calWeightMesh.add(wBlock, wHandle);
+            calWeightMesh.position.set(0, 2.5, 0.2);
+            calWeightMesh.visible = false;
+            g.add(calWeightMesh);
+
+            g.position.y = -1.35;
+            return g;
+        }
+
+        function buildCraneModel() {
+            const g = new THREE.Group();
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.45, roughness: 0.35 });
+            const darkSteel = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.25 });
+            const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 });
+            const sensorMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.95
+            });
+
+            // Top Shackle Ring
+            const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.1, 16, 32), darkSteel);
+            shackle.position.y = 1.65;
+            g.add(shackle);
+
+            // Cast Industrial Housing
+            const housing = registerShell(new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.5, 0.85), bodyMat));
+            housing.position.y = 0.55;
+            g.add(housing);
+
+            // Internal S-Type Tension Loadcell
+            const loadcell = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.2, 20), sensorMat);
+            loadcell.position.y = 0.55;
+            loadcellMeshes.push(loadcell);
+            g.add(loadcell);
+
+            // Bright Red Industrial LED Display
+            const ledMat = new THREE.MeshBasicMaterial({ map: createLedTexture('0 kg', '#ef4444') });
+            const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.52), ledMat);
+            screen.position.set(0, 0.65, 0.44);
+            g.add(screen);
+
+            // Bottom Hook Group
+            panGroup = new THREE.Group();
+            panGroup.position.y = -0.35;
+            const hookStem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.4, 16), darkSteel);
+            panGroup.add(hookStem);
+            const hookCurve = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 14, 28, Math.PI * 1.35), darkSteel);
+            hookCurve.position.y = -0.45;
+            hookCurve.rotation.z = Math.PI * 0.75;
+            panGroup.add(hookCurve);
+            g.add(panGroup);
+
+            // Hanging Calibration Weight
+            calWeightMesh = new THREE.Group();
+            const wRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 12, 20), chromeMat);
+            wRing.position.y = 0.52;
+            const wCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.9, 28), chromeMat);
+            calWeightMesh.add(wRing, wCyl);
+            calWeightMesh.position.set(0, -1.65, 0);
+            calWeightMesh.visible = false;
+            g.add(calWeightMesh);
+
+            g.position.y = 0.2;
+            return g;
+        }
+
+        function loadStudioModel(type) {
+            currentModelType = type;
+            if (currentModelGroup) {
+                studioRoot.remove(currentModelGroup);
+            }
+            shellMeshes = [];
+            loadcellMeshes = [];
+            calAnimProgress = 0;
+            currentDisplayVal = 0;
+            isCalWeightActive = false;
+            targetDisplayVal = 0;
+
+            const btnCal = document.getElementById('btnCalWeight');
+            if (btnCal) btnCal.classList.remove('active-amber');
+
+            if (type === 'analytical') currentModelGroup = buildAnalyticalModel();
+            else if (type === 'industrial') currentModelGroup = buildIndustrialModel();
+            else currentModelGroup = buildCraneModel();
+
+            studioRoot.add(currentModelGroup);
+
+            // Re-apply X-Ray if currently active
+            applyXrayVisuals();
+
+            // Update HUD
+            const meta = modelMetadata[type];
+            document.getElementById('hudModelName').textContent = meta.name;
+            document.getElementById('hudModelSpec').textContent = meta.spec;
+            const zeroStr = formatReadout(0, meta);
+            document.getElementById('hudLiveReadout').textContent = zeroStr;
+            createLedTexture(zeroStr, meta.ledColor);
+        }
+
+        function applyXrayVisuals() {
+            const xrayMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.24
+            });
+            shellMeshes.forEach(mesh => {
+                mesh.material = isXray ? xrayMat : mesh.userData.origMaterial;
+            });
+            loadcellMeshes.forEach(mesh => {
+                if (mesh.material && mesh.material.emissiveIntensity !== undefined) {
+                    mesh.material.emissiveIntensity = isXray ? 1.8 : 0.7;
+                }
+            });
+        }
+
+        function selectStudioModel(type, btnEl) {
+            document.querySelectorAll('.studio-tab').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            loadStudioModel(type);
+        }
+
+        function toggleXrayMode() {
+            isXray = !isXray;
+            const btn = document.getElementById('btnXray');
+            btn.classList.toggle('active-cyan', isXray);
+            applyXrayVisuals();
+        }
+
+        function toggleCalibrationWeight() {
+            isCalWeightActive = !isCalWeightActive;
+            const btn = document.getElementById('btnCalWeight');
+            btn.classList.toggle('active-amber', isCalWeightActive);
+            const meta = modelMetadata[currentModelType];
+            targetDisplayVal = isCalWeightActive ? meta.targetWeight : 0;
+            if (calWeightMesh) {
+                calWeightMesh.visible = true;
+            }
+        }
+
+        function toggleAutoRotate() {
+            isAutoRotate = !isAutoRotate;
+            document.getElementById('btnAutoRotate').classList.toggle('active-cyan', isAutoRotate);
+        }
+
+        function studioZoom(delta) {
+            orbitRadius = Math.max(3.8, Math.min(10.5, orbitRadius + delta));
+        }
+
+        function initStudio3D() {
+            const wrap = document.getElementById('studioCanvasWrap');
+            if (!wrap || typeof THREE === 'undefined') return;
+
+            studioScene = new THREE.Scene();
+            const w = wrap.clientWidth;
+            const h = wrap.clientHeight;
+            studioCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+
+            studioRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            studioRenderer.setSize(w, h);
+            studioRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            wrap.appendChild(studioRenderer.domElement);
+
+            // Studio Rim Lighting
+            studioScene.add(new THREE.AmbientLight(0xcbd5e1, 0.65));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
+            keyLight.position.set(5, 8, 6);
+            studioScene.add(keyLight);
+
+            const rimCyan = new THREE.DirectionalLight(0x38bdf8, 1.1);
+            rimCyan.position.set(-6, 4, -5);
+            studioScene.add(rimCyan);
+
+            const rimAmber = new THREE.PointLight(0xf59e0b, 0.9, 18);
+            rimAmber.position.set(4, -2, -4);
+            studioScene.add(rimAmber);
+
+            // Studio Floor Pedestal Ring
+            const pedestal = new THREE.Mesh(
+                new THREE.RingGeometry(2.3, 2.38, 64),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+            );
+            pedestal.rotation.x = -Math.PI / 2;
+            pedestal.position.y = -1.45;
+            studioScene.add(pedestal);
+
+            studioRoot = new THREE.Group();
+            studioScene.add(studioRoot);
+
+            loadStudioModel('analytical');
+
+            // Pointer & Touch Drag Orbit Controls
+            const onStart = (x, y) => {
+                isDragging = true;
+                prevX = x;
+                prevY = y;
+            };
+            const onMove = (x, y) => {
+                if (!isDragging) return;
+                const dx = x - prevX;
+                const dy = y - prevY;
+                prevX = x;
+                prevY = y;
+                orbitTheta -= dx * 0.008;
+                orbitPhi = Math.max(0.35, Math.min(2.1, orbitPhi - dy * 0.008));
+            };
+            const onEnd = () => { isDragging = false; };
+
+            wrap.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
+
+            wrap.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            wrap.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            wrap.addEventListener('touchend', onEnd);
+        }
+
+        /* =====================================================================
+           6. MASTER ANIMATION LOOP & RESPONSIVE RESIZE
+        ===================================================================== */
+        function animateAll() {
+            requestAnimationFrame(animateAll);
+            const t = performance.now() * 0.001;
+
+            // Hero 3D Animation
+            if (heroRenderer && heroScene && heroCamera) {
+                if (heroSculpture) {
+                    heroSculpture.rotation.y = t * 0.25 + heroMouseX * 0.35;
+                    heroSculpture.rotation.x = Math.sin(t * 0.5) * 0.1 + heroMouseY * 0.2;
+                }
+                if (heroParticles) {
+                    heroParticles.rotation.y = t * 0.03;
+                }
+                heroRenderer.render(heroScene, heroCamera);
+            }
+
+            // Studio 3D Animation
+            if (studioRenderer && studioScene && studioCamera) {
+                if (isAutoRotate && !isDragging) {
+                    orbitTheta += 0.0045;
+                }
+                studioCamera.position.x = orbitRadius * Math.sin(orbitPhi) * Math.sin(orbitTheta);
+                studioCamera.position.y = orbitRadius * Math.cos(orbitPhi) + 0.4;
+                studioCamera.position.z = orbitRadius * Math.sin(orbitPhi) * Math.cos(orbitTheta);
+                studioCamera.lookAt(0, 0.2, 0);
+
+                // Calibration Weight Smooth Drop & Spring Deflection
+                const targetProg = isCalWeightActive ? 1 : 0;
+                calAnimProgress += (targetProg - calAnimProgress) * 0.08;
+
+                if (calWeightMesh) {
+                    if (calAnimProgress < 0.02 && !isCalWeightActive) {
+                        calWeightMesh.visible = false;
+                    } else {
+                        calWeightMesh.visible = true;
+                        if (currentModelType === 'analytical') {
+                            calWeightMesh.position.y = 2.2 - calAnimProgress * 1.12;
+                        } else if (currentModelType === 'industrial') {
+                            calWeightMesh.position.y = 2.4 - calAnimProgress * 1.58;
+                        } else if (currentModelType === 'crane') {
+                            calWeightMesh.position.y = -2.3 + calAnimProgress * 0.65;
+                        }
+                    }
+                }
+
+                // Subtle Pan Deflection
+                if (panGroup) {
+                    const deflect = calAnimProgress * 0.045;
+                    if (currentModelType === 'analytical') panGroup.position.y = 0.72 - deflect;
+                    else if (currentModelType === 'industrial') panGroup.position.y = 0.43 - deflect;
+                    else if (currentModelType === 'crane') panGroup.position.y = -0.35 - deflect;
+                }
+
+                // Live Digital Display Smooth Stabilization
+                const meta = modelMetadata[currentModelType];
+                const diff = targetDisplayVal - currentDisplayVal;
+                if (Math.abs(diff) > 0.0005) {
+                    currentDisplayVal += diff * 0.1;
+                    const txt = formatReadout(currentDisplayVal, meta);
+                    document.getElementById('hudLiveReadout').textContent = txt;
+                    document.getElementById('hudStatusDot').textContent = '● MEASURING...';
+                    createLedTexture(txt, meta.ledColor);
+                } else if (Math.abs(diff) > 0) {
+                    currentDisplayVal = targetDisplayVal;
+                    const txt = formatReadout(currentDisplayVal, meta);
+                    document.getElementById('hudLiveReadout').textContent = txt;
+                    document.getElementById('hudStatusDot').textContent = '● STABLE';
+                    createLedTexture(txt, meta.ledColor);
+                }
+
+                studioRenderer.render(studioScene, studioCamera);
+            }
+        }
+
+        function handleResize() {
+            const heroWrap = document.getElementById('hero3dContainer');
+            if (heroWrap && heroRenderer && heroCamera) {
+                const w = heroWrap.clientWidth;
+                const h = heroWrap.clientHeight;
+                heroCamera.aspect = w / h;
+                heroCamera.updateProjectionMatrix();
+                heroRenderer.setSize(w, h);
+                if (heroSculpture) heroSculpture.position.x = w > 900 ? 2.8 : 0;
+            }
+            const studioWrap = document.getElementById('studioCanvasWrap');
+            if (studioWrap && studioRenderer && studioCamera) {
+                const w = studioWrap.clientWidth;
+                const h = studioWrap.clientHeight;
+                studioCamera.aspect = w / h;
+                studioCamera.updateProjectionMatrix();
+                studioRenderer.setSize(w, h);
+            }
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        window.onload = function () {
+            renderSolutions();
+            initScrollReveal();
+            initTiltCards();
+            initHero3D();
+            initStudio3D();
+            animateAll();
+        };
+    </script>
+</body>
+</html>
